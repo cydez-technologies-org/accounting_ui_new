@@ -1,9 +1,10 @@
 name: Deploy Billing API
 
-# main -> dev, uat -> uat, prod -> prod (production); or pick manually.
+# Push to main -> deploy DEV -> on success, auto-merge main into uat.
+# UAT and PROD deploy only via workflow_dispatch (manual).
 on:
   push:
-    branches: [main, uat, prod]
+    branches: [main]
     paths:
       - 'accounting_backend/**'
   workflow_dispatch:
@@ -29,14 +30,27 @@ jobs:
       group: billing-dev
       cancel-in-progress: false
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Placeholder
         run: echo "Dev not configured yet"
 
+      - name: Auto-merge main into uat
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin
+          git checkout uat || git checkout -b uat origin/uat
+          git reset --hard origin/uat
+          git merge origin/main --no-edit -m "Auto-merge main into uat after successful DEV deploy"
+          git push origin uat
+
   # ── UAT (cydezprod1, 103.160.145.114:22) — not configured yet ──────────────
   deploy-uat:
-    if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/uat') ||
-      (github.event_name == 'workflow_dispatch' && inputs.environment == 'uat')
+    if: github.event_name == 'workflow_dispatch' && inputs.environment == 'uat'
     # TODO: switch to [self-hosted, billing-uat] once a runner is registered on cydezprod1
     runs-on: ubuntu-latest
     concurrency:
@@ -48,9 +62,7 @@ jobs:
 
   # ── PROD (interface360, 103.176.85.96:22874) ───────────────────────────────
   deploy-prod:
-    if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/prod') ||
-      (github.event_name == 'workflow_dispatch' && inputs.environment == 'prod')
+    if: github.event_name == 'workflow_dispatch' && inputs.environment == 'prod'
     runs-on: [self-hosted, billing-prod]
     concurrency:
       group: billing-prod
