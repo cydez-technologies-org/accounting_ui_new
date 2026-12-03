@@ -1,0 +1,196 @@
+<div class="purchase-invoice-page">
+  <div class="purchase-invoice-content">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="invoice-loading">
+      <div class="spinner"></div>
+      <p>Loading quotation details...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error && !loading" class="invoice-error">
+      <i class="bi bi-exclamation-circle"></i>
+      <p>{{error}}</p>
+      <button class="btn-action btn-primary-action" (click)="backToList()">Back to List</button>
+    </div>
+
+    <!-- Quotation Content -->
+    <div *ngIf="quotation && !loading" class="invoice-layout">
+
+      <!-- Banner -->
+      <div class="success-banner">
+        <div class="banner-left">
+          <div class="banner-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none">
+              <rect width="24" height="24" rx="6" fill="#2563eb"/>
+              <path d="M7 12.5L10.5 16L17 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="banner-text">
+            <h2>Quotation</h2>
+            <p>{{quotation.customerName || 'Walk-in Customer'}}</p>
+          </div>
+        </div>
+        <div class="banner-right">
+          <span class="banner-order-no">{{quotation.quotationNo}}</span>
+          <span class="banner-date">{{quotationDate}}</span>
+        </div>
+      </div>
+
+      <!-- Two Column Layout -->
+      <div class="invoice-columns">
+
+        <!-- Left Column -->
+        <div class="col-left">
+
+          <!-- Quotation Details -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Quotation Details</h3>
+              <span class="badge" [class.badge-blue]="!quotation.isConvertedToSale" [class.badge-green]="quotation.isConvertedToSale">
+                {{statusLabel}}
+              </span>
+            </div>
+            <div class="details-grid">
+              <div class="detail-item">
+                <span class="detail-label">QUOTATION NO.</span>
+                <span class="detail-value order-no-value">{{quotation.quotationNo}}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">CUSTOMER</span>
+                <span class="detail-value">{{quotation.customerName || 'Walk-in Customer'}}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">QUOTATION DATE</span>
+                <span class="detail-value">{{quotationDate}}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">BRANCH</span>
+                <span class="detail-value">{{quotation.branchName || '-'}}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">STATUS</span>
+                <span class="detail-value">
+                  <span class="status-badge" [class.status-open]="!quotation.isConvertedToSale" [class.status-converted]="quotation.isConvertedToSale">
+                    {{statusLabel}}
+                  </span>
+                </span>
+              </div>
+              <div class="detail-item" *ngIf="quotation.customerMobile">
+                <span class="detail-label">MOBILE</span>
+                <span class="detail-value">{{quotation.customerMobile}}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quotation Items -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Quotation Items</h3>
+              <span class="badge badge-teal">{{quotation.items?.length || 0}} item{{(quotation.items?.length || 0) > 1 ? 's' : ''}}</span>
+            </div>
+            <div class="items-table-wrapper">
+              <table class="items-table">
+                <thead>
+                  <tr>
+                    <th class="col-item">ITEM</th>
+                    <th class="col-qty">QTY</th>
+                    <th class="col-rate">RATE</th>
+                    <th class="col-tax">TAX%</th>
+                    <th class="col-amount">AMOUNT</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of quotation.items">
+                    <td class="col-item">
+                      <span class="item-name">{{item.itemName}}</span>
+                      <span *ngIf="item.variantName" class="variant-tag"> — {{item.variantName}}</span>
+                    </td>
+                    <td class="col-qty">
+                      <span class="qty-badge">{{item.quantity}}</span>
+                    </td>
+                    <td class="col-rate">₹{{formatCurrency(item.rate)}}</td>
+                    <td class="col-tax">{{item.tax}}%</td>
+                    <td class="col-amount">
+                      <span class="amount-value">₹{{formatCurrency(item.amount)}}</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-right">
+
+          <!-- Quotation Summary -->
+          <div class="card summary-card">
+            <div class="card-header">
+              <h3>Quotation Summary</h3>
+            </div>
+            <div class="summary-rows">
+              <div class="summary-row">
+                <span>Taxable Amount</span>
+                <span>₹{{formatCurrency(quotation.subTotal)}}</span>
+              </div>
+              <div class="summary-row" *ngIf="cgstAmount > 0">
+                <span>CGST</span>
+                <span>₹{{formatCurrency(cgstAmount)}}</span>
+              </div>
+              <div class="summary-row" *ngIf="sgstAmount > 0">
+                <span>SGST</span>
+                <span>₹{{formatCurrency(sgstAmount)}}</span>
+              </div>
+              <div class="summary-row">
+                <span>Tax Amount</span>
+                <span>₹{{formatCurrency(quotation.taxAmount)}}</span>
+              </div>
+            </div>
+
+            <div class="total-payable">
+              <span class="total-payable-label">Grand Total</span>
+              <span class="total-payable-value">₹{{formatCurrency(quotation.grandTotal)}}</span>
+            </div>
+          </div>
+
+          <!-- Remarks -->
+          <div class="card" *ngIf="quotation.remarks">
+            <div class="card-header">
+              <h3>📝 Remarks</h3>
+            </div>
+            <div class="remarks-content">
+              <p>{{quotation.remarks}}</p>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="card actions-card">
+            <div class="card-header">
+              <h3>Quick Actions</h3>
+            </div>
+            <div class="actions-list">
+              <button class="btn-action btn-new-purchase" (click)="newQuotation()">
+                New Quotation
+              </button>
+              <div class="actions-row">
+                <button class="btn-action btn-edit" (click)="editQuotation()" *ngIf="!quotation.isConvertedToSale">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M11 4H4C3.46957 4 2.96086 4.21071 2.58579 4.58579C2.21071 4.96086 2 5.46957 2 6V20C2 20.5304 2.21071 21.0391 2.58579 21.4142C2.96086 21.7893 3.46957 22 4 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M18.5 2.50001C18.8978 2.10219 19.4374 1.87869 20 1.87869C20.5626 1.87869 21.1022 2.10219 21.5 2.50001C21.8978 2.89784 22.1213 3.4374 22.1213 4.00001C22.1213 4.56262 21.8978 5.10219 21.5 5.50001L12 15L8 16L9 12L18.5 2.50001Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  Edit Quotation
+                </button>
+                <button class="btn-action btn-back" (click)="backToList()">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  Back to List
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,317 @@
+<div class="invoice-page">
+    <div class="invoice-page-content">
+        <!-- Loading State -->
+        <div *ngIf="loading" class="invoice-loading">
+            <div class="spinner"></div>
+            <p>Loading invoice...</p>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="error && !loading" class="invoice-error">
+            <i class="bi bi-exclamation-circle"></i>
+            <p>{{error}}</p>
+            <button class="btn-action btn-primary-action" (click)="newSale()">Back to POS</button>
+        </div>
+
+        <!-- Invoice Content -->
+        <div *ngIf="invoice && !loading" class="invoice-layout">
+
+            <!-- Success Banner -->
+            <div class="success-banner">
+                <div class="banner-left">
+                    <div class="banner-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none">
+                            <rect width="24" height="24" rx="6" fill="#28a745"/>
+                            <path d="M7 12.5L10.5 16L17 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="banner-text">
+                        <h2>Sale Completed Successfully</h2>
+                        <p>Payment received via {{invoice.paymentMethod}} · Transaction verified</p>
+                    </div>
+                </div>
+                <div class="banner-right">
+                    <span class="banner-invoice-no">{{invoice.billNo}}</span>
+                    <span class="banner-date">📅 {{formattedDate}}</span>
+                </div>
+            </div>
+
+            <!-- Two Column Layout -->
+            <div class="invoice-columns">
+
+                <!-- Left Column -->
+                <div class="col-left">
+
+                    <!-- Customer & Invoice Details -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>👤 Customer & Invoice Details</h3>
+                            <span class="badge badge-purple">Sale</span>
+                        </div>
+                        <div class="details-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">INVOICE NO.</span>
+                                <span class="detail-value invoice-no-value">{{invoice.billNo}}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">CUSTOMER</span>
+                                <span class="detail-value">{{invoice.customerName || 'Walk-In Customer'}}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">DATE & TIME</span>
+                                <span class="detail-value">{{formattedDate}}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">PAYMENT METHOD</span>
+                                <span class="detail-value payment-method">
+                                    <span class="payment-icon">💳</span> {{invoice.paymentMethod}}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Items -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🛍️ Order Items</h3>
+                            <span class="badge badge-teal">{{invoice.items.length}} item{{invoice.items.length > 1 ? 's' : ''}}</span>
+                        </div>
+                        <div class="items-table-wrapper">
+                            <table class="items-table">
+                                <thead>
+                                    <tr>
+                                        <th class="col-item">ITEM</th>
+                                        <th class="col-qty">QTY</th>
+                                        <th class="col-mrp">MRP</th>
+                                        <th class="col-rate">RATE</th>
+                                        <th class="col-amount">AMOUNT</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of invoice.items">
+                                        <td class="col-item">
+                                            <span class="item-name">{{getItemDisplayName(item)}}</span>
+                                        </td>
+                                        <td class="col-qty">
+                                            <span class="qty-badge">{{item.quantity}}</span>
+                                        </td>
+                                        <td class="col-mrp">₹{{item.mrp | number:'1.2-2'}}</td>
+                                        <td class="col-rate">₹{{item.rate | number:'1.2-2'}}</td>
+                                        <td class="col-amount">
+                                            <span class="amount-value">₹{{item.amount | number:'1.2-2'}}</span>
+                                            <span class="discount-pct" *ngIf="item.discountPercent > 0">-{{item.discountPercent}}%</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="col-right">
+
+                    <!-- Invoice Summary -->
+                    <div class="card summary-card">
+                        <div class="card-header">
+                            <h3>🧾 Invoice Summary</h3>
+                        </div>
+                        <div class="summary-rows">
+                            <div class="summary-row">
+                                <span>Total MRP</span>
+                                <span>₹{{totalMRP | number:'1.2-2'}}</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Subtotal</span>
+                                <span>₹{{invoice.subtotal | number:'1.2-2'}}</span>
+                            </div>
+                            <div class="summary-row" *ngIf="invoice.taxType === 'GST'">
+                                <span>CGST</span>
+                                <span>₹{{invoice.cgstAmount | number:'1.2-2'}}</span>
+                            </div>
+                            <div class="summary-row" *ngIf="invoice.taxType === 'GST'">
+                                <span>SGST</span>
+                                <span>₹{{invoice.sgstAmount | number:'1.2-2'}}</span>
+                            </div>
+                            <div class="summary-row" *ngIf="invoice.taxType === 'IGST'">
+                                <span>IGST</span>
+                                <span>₹{{invoice.igstAmount | number:'1.2-2'}}</span>
+                            </div>
+                            <div class="summary-row discount-row" *ngIf="invoice.discount > 0">
+                                <span>Discount</span>
+                                <span class="discount-value">- ₹{{invoice.discount | number:'1.2-2'}}</span>
+                            </div>
+                        </div>
+
+                        <div class="total-payable">
+                            <span class="total-payable-label">Total Payable</span>
+                            <span class="total-payable-value">₹{{invoice.total | number:'1.2-2'}}</span>
+                        </div>
+
+                        <div *ngIf="invoice.totalSavings > 0" class="savings-badge">
+                            🎉 Customer saved ₹{{invoice.totalSavings | number:'1.2-2'}} on this order!
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card actions-card">
+                        <div class="card-header">
+                            <h3>⚡ Quick Actions</h3>
+                        </div>
+                        <div class="actions-list">
+                            <button class="btn-action btn-new-sale" (click)="newSale()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                    <rect width="24" height="24" rx="4" fill="rgba(255,255,255,0.2)"/>
+                                    <path d="M12 6V18M6 12H18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                                New Sale
+                            </button>
+                            <div class="actions-row">
+                                <button class="btn-action btn-print" (click)="printInvoice()">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                        <path d="M6 9V2H18V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M6 18H4C3.46957 18 2.96086 17.7893 2.58579 17.4142C2.21071 17.0391 2 16.5304 2 16V11C2 10.4696 2.21071 9.96086 2.58579 9.58579C2.96086 9.21071 3.46957 9 4 9H20C20.5304 9 21.0391 9.21071 21.4142 9.58579C21.7893 9.96086 22 10.4696 22 11V16C22 16.5304 21.7893 17.0391 21.4142 17.4142C21.0391 17.7893 20.5304 18 20 18H18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M18 14H6V22H18V14Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    Print
+                                </button>
+                                <button class="btn-action btn-share" (click)="openShareOptions()">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                        <circle cx="18" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/>
+                                        <circle cx="6" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/>
+                                        <circle cx="18" cy="19" r="3" stroke="currentColor" stroke-width="1.5"/>
+                                        <path d="M8.59 13.51L15.42 17.49" stroke="currentColor" stroke-width="1.5"/>
+                                        <path d="M15.41 6.51L8.59 10.49" stroke="currentColor" stroke-width="1.5"/>
+                                    </svg>
+                                    Share
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Print Options Bottom Sheet -->
+<div *ngIf="showPrintOptions" class="bottom-sheet-backdrop" (click)="closePrintOptions()">
+    <div class="bottom-sheet" (click)="$event.stopPropagation()">
+        <div class="bottom-sheet-handle"></div>
+        <h3 class="bottom-sheet-title">Print Options</h3>
+
+        <div class="bottom-sheet-option toggle-option">
+            <div class="option-left">
+                <div class="option-icon regional-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path d="M5 8L10 13M4 14L10 8" stroke="#333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M13 5H21M17 5V19" stroke="#333" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M14 19H20" stroke="#333" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="option-text">
+                    <span class="option-label">Regional Language</span>
+                    <span class="option-desc">Print item names in regional language</span>
+                </div>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox" [checked]="useRegionalLanguage" (change)="toggleRegionalLanguage()" />
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+
+        <div class="bottom-sheet-option" (click)="previewThermalReceipt()">
+            <div class="option-left">
+                <div class="option-icon thermal-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="4" stroke="#e67e22" stroke-width="1.5"/>
+                        <circle cx="12" cy="12" r="9" stroke="#e67e22" stroke-width="1.5" stroke-dasharray="3 3"/>
+                    </svg>
+                </div>
+                <div class="option-text">
+                    <span class="option-label">Preview Thermal Receipt</span>
+                    <span class="option-desc">View the actual print layout</span>
+                </div>
+            </div>
+            <svg class="option-arrow" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M9 18L15 12L9 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+
+        <div class="bottom-sheet-option" (click)="printPdfInvoice()">
+            <div class="option-left">
+                <div class="option-icon pdf-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="#e74c3c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M14 2V8H20" stroke="#e74c3c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="option-text">
+                    <span class="option-label">PDF Invoice</span>
+                    <span class="option-desc">Print A4 size PDF document</span>
+                </div>
+            </div>
+            <svg class="option-arrow" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M9 18L15 12L9 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<!-- Share Invoice Bottom Sheet -->
+<div *ngIf="showShareOptions" class="bottom-sheet-backdrop" (click)="closeShareOptions()">
+    <div class="bottom-sheet" (click)="$event.stopPropagation()">
+        <div class="bottom-sheet-handle"></div>
+        <h3 class="bottom-sheet-title">Share Invoice</h3>
+        <p class="bottom-sheet-subtitle" *ngIf="invoice">Share invoice with {{invoice.customerName || 'customer'}}</p>
+
+        <div *ngIf="invoice?.customerPhone" class="share-phone-box">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M22 16.92V19.92C22 20.48 21.56 20.93 21 20.97C20.13 21.04 19.27 20.97 18.44 20.76C15.74 20.07 13.24 18.7 11.17 16.83C9.23 15.07 7.68 12.9 6.64 10.5C6.19 9.41 5.89 8.27 5.76 7.1C5.72 6.54 6.17 6.06 6.73 6.06H9.73C10.19 6.06 10.59 6.37 10.69 6.82C10.81 7.41 11 7.98 11.24 8.53L9.78 9.99C10.62 11.63 12.37 13.38 14.01 14.22L15.47 12.76C16.02 13 16.59 13.19 17.18 13.31C17.63 13.41 17.94 13.81 17.94 14.27V16.92" stroke="#333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>{{invoice?.customerPhone}}</span>
+        </div>
+
+        <div class="share-buttons">
+            <button class="share-btn whatsapp" (click)="shareViaWhatsApp()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" fill="#25D366"/>
+                    <path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.832-1.438A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z" stroke="#25D366" stroke-width="1.5"/>
+                </svg>
+                <span>WhatsApp</span>
+            </button>
+            <button class="share-btn sms" (click)="shareViaSMS()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <rect x="2" y="4" width="20" height="14" rx="3" stroke="#2563eb" stroke-width="1.5"/>
+                    <path d="M8 10H8.01M12 10H12.01M16 10H16.01" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span>SMS</span>
+            </button>
+            <button class="share-btn email" (click)="shareViaEmail()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <rect x="2" y="4" width="20" height="16" rx="3" stroke="#ea5455" stroke-width="1.5"/>
+                    <path d="M2 7L12 13L22 7" stroke="#ea5455" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Email</span>
+            </button>
+        </div>
+
+        <div class="bottom-sheet-option" (click)="sharePdfInvoice()">
+            <div class="option-left">
+                <div class="option-icon pdf-share-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="#7c3aed" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M14 2V8H20" stroke="#7c3aed" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="option-text">
+                    <span class="option-label">Share PDF Invoice</span>
+                    <span class="option-desc">Share invoice as PDF attachment</span>
+                </div>
+            </div>
+            <svg class="option-arrow" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M9 18L15 12L9 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+    </div>
+</div>

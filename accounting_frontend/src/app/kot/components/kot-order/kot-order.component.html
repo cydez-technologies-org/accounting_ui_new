@@ -1,0 +1,780 @@
+<div class="main-section">
+  <!-- Back Button -->
+  <div class="kot-back-bar">
+    <button type="button" class="kot-back-btn" (click)="goBack()">
+      <i class="bi bi-arrow-left"></i> Back to Tables
+    </button>
+  </div>
+
+  <div *ngIf="errorMsg" class="alert alert-danger mt-2">{{ errorMsg }}</div>
+  <div *ngIf="successMsg" class="alert alert-success mt-2">{{ successMsg }}
+    <button type="button" class="btn-close btn-close-sm ms-2" (click)="successMsg = ''"></button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="state-box">
+    <div class="spinner"></div>
+    <p>Loading...</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+    <div class="boxHeightMainAll">
+      <div class="pos-layout">
+
+        <!-- ── LEFT: Category Panel ── -->
+        <div class="category-panel">
+          <h4 class="category-panel-title">Categories</h4>
+          <div class="category-list">
+            <div class="category-item" *ngFor="let cat of categories"
+              [class.active]="selectedCategoryId === cat.id"
+              (click)="selectCategory(cat.id)">
+              <span class="cat-name">{{ cat.categoryName }}</span>
+              <span class="cat-count">({{ cat.itemCount }})</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── MIDDLE: Items Panel ── -->
+        <div class="items-panel">
+          <div class="single-container">
+            <!-- Search bar -->
+            <div class="custom-header searchBtn">
+              <div class="search-box d-flex align-items-center">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search items..." [(ngModel)]="searchTerm" (input)="onSearch()" />
+                <i class="bi bi-x-circle-fill search-clear" *ngIf="searchTerm" (click)="searchTerm = ''; onSearch()"></i>
+              </div>
+            </div>
+
+            <!-- Items grid -->
+            <div class="items-container">
+              <div *ngIf="items.length === 0 && !itemsLoading" class="no-items-message">
+                <i class="bi bi-inbox"></i>
+                <p>No items found</p>
+              </div>
+              <div *ngIf="itemsLoading" class="no-items-message">
+                <div class="spinner-sm"></div>
+              </div>
+              <div class="item-card" *ngFor="let item of items" (click)="addToCart(item)">
+                <div class="item-qty-badge" *ngIf="cartLine(item) as line">{{ line.qty }}</div>
+                <img *ngIf="item.imageUrl" [src]="getImageUrl(item.imageUrl)" [alt]="item.itemName"
+                    class="item-image" />
+                <i *ngIf="!item.imageUrl" class="bi bi-box" style="font-size:2rem;"></i>
+                <h4>{{ getItemDisplayName(item) }}</h4>
+                <p class="price" *ngIf="!item.hasVariants">₹{{ getItemDisplayPrice(item) | number:'1.2-2' }}</p>
+                <p class="variant-label" *ngIf="item.hasVariants">Variant</p>
+                <button class="pos-add-btn" type="button">{{ item.hasVariants ? 'Select' : 'Add' }}</button>
+              </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pos-pagination" *ngIf="totalItemPages > 1 && !itemsLoading">
+              <button class="pos-page-btn" [disabled]="currentItemPage === 1" (click)="loadItems(currentItemPage - 1)">&laquo;</button>
+              <span class="pos-page-info">{{ currentItemPage }} / {{ totalItemPages }}</span>
+              <button class="pos-page-btn" [disabled]="currentItemPage === totalItemPages" (click)="loadItems(currentItemPage + 1)">&raquo;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── RIGHT: Cart Panel ── -->
+        <div class="cart-panel">
+          <div class="single-container">
+            <!-- Cart header -->
+            <div class="cart-section-header">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M6 2L3 6V20C3 20.5304 3.21071 21.0391 3.58579 21.4142C3.96086 21.7893 4.46957 22 5 22H19C19.5304 22 20.0391 21.7893 20.4142 21.4142C20.7893 21.0391 21 20.5304 21 20V6L18 2H6Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M3 6H21" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M16 10C16 11.0609 15.5786 12.0783 14.8284 12.8284C14.0783 13.5786 13.0609 14 12 14C10.9391 14 9.92172 13.5786 9.17157 12.8284C8.42143 12.0783 8 11.0609 8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <h3>KOT Cart</h3>
+              <span class="cart-count-badge" *ngIf="cart.length > 0">{{ cartItemCount }}</span>
+            </div>
+
+            <!-- Order Info (Table, Order Type) -->
+            <div class="custom-header">
+              <div class="kot-info-row">
+                <div class="kot-info-item" (click)="openOrderTypePicker()">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 5H7C5.89543 5 5 5.89543 5 7V19C5 20.1046 5.89543 21 7 21H17C18.1046 21 19 20.1046 19 19V7C19 5.89543 18.1046 5 17 5H15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <rect x="9" y="3" width="6" height="4" rx="1" stroke="currentColor" stroke-width="1.5"/>
+                  </svg>
+                  <span>{{ orderTypeName || 'Order Type' }}</span>
+                  <i class="bi bi-chevron-down"></i>
+                </div>
+                <div class="kot-info-item" *ngIf="!isTakeaway || isTableOrderType" (click)="openTablePicker()">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/>
+                  </svg>
+                  <span>{{ isMerged ? mergedTablesDisplay : (tableName || tableNo || 'Table') }}</span>
+                  <i class="bi bi-chevron-down"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inline order type picker -->
+            <div class="inline-picker" *ngIf="showOrderTypePicker">
+              <button *ngFor="let ot of availableOrderTypes" type="button" class="inline-chip"
+                [class.active]="orderTypeId === ot.id" (click)="selectNewOrderType(ot)">
+                {{ ot.name }}
+                <i class="bi bi-check-lg" *ngIf="orderTypeId === ot.id"></i>
+              </button>
+            </div>
+
+            <!-- Inline table picker -->
+            <div class="inline-picker" *ngIf="showTablePicker && (!isTakeaway || isTableOrderType)">
+              <input type="text" class="inline-picker-search" [(ngModel)]="tableSearchTerm" placeholder="Search table..." autocomplete="off"/>
+              <div class="inline-table-grid">
+                <button *ngFor="let t of filteredPickerTables" type="button" class="inline-table-btn"
+                  [class.active]="tableNo === t.label" (click)="selectNewTable(t)">
+                  {{ t.tableName || t.label }}
+                </button>
+              </div>
+              <div *ngIf="filteredPickerTables.length === 0" class="inline-empty">No tables found</div>
+            </div>
+
+            <!-- Scrollable cart + summary area -->
+            <div class="cart-scroll-area">
+
+              <!-- Customer row (only for new KOT) -->
+              <div class="kot-customer-row" [class.disabled-section]="!!targetKotId">
+                <div class="customer-search-outer">
+                  <div class="customer-search-wrap">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                    <input type="text" [(ngModel)]="customerSearch" (input)="onCustomerSearch()" (focus)="onCustomerFocus()" (blur)="closeCustomerDropdown()" placeholder="Search Customer" autocomplete="off" [disabled]="!!targetKotId"/>
+                    <button *ngIf="customerSearch && !targetKotId" type="button" class="search-clear-btn" (click)="walkIn()">
+                      <i class="bi bi-x"></i>
+                    </button>
+                  </div>
+                  <div class="customer-dropdown" *ngIf="showCustomerDropdown && !targetKotId">
+                    <button *ngFor="let c of customerResults" type="button" class="customer-dropdown-item" (mousedown)="selectCustomer(c); $event.preventDefault()">
+                      <span class="cd-name">{{ c.name }}</span>
+                      <span class="cd-mobile" *ngIf="c.mobileNumber">{{ c.mobileNumber }}</span>
+                    </button>
+                  </div>
+                </div>
+                <button class="icon-btn" type="button" title="Add Customer" (click)="openAddCustomer()" [disabled]="!!targetKotId">
+                  <i class="bi bi-person-plus-fill"></i>
+                </button>
+                <button class="walk-in-btn" type="button" (click)="walkIn()" [disabled]="!!targetKotId">Walk In</button>
+              </div>
+              <div class="customer-selected-tag" *ngIf="customerName !== 'Walk In' && !targetKotId">
+                <i class="bi bi-person-fill"></i> {{ customerName }}
+                <span *ngIf="selectedCustomerMobile"> · {{ selectedCustomerMobile }}</span>
+              </div>
+
+              <!-- Existing KOTs -->
+              <div class="existing-kots-section" *ngIf="existingKots.length > 0 && !isTakeaway">
+                <div class="existing-kots-label">
+                  <i class="bi bi-clock-history"></i>
+                  Previous Orders for {{ isMerged ? mergedTablesDisplay : (tableName || tableNo) }}
+                  <button *ngIf="mergeableKots.length >= 2" type="button"
+                    class="merge-kots-btn" [class.active]="isMergeKotMode"
+                    (click)="toggleMergeKotMode()">
+                    <i class="bi" [ngClass]="isMergeKotMode ? 'bi-x-lg' : 'bi-link-45deg'"></i>
+                    {{ isMergeKotMode ? 'Cancel' : 'Merge KOTs' }}
+                  </button>
+                  <button type="button" class="new-kot-btn" (click)="clearTargetKot()" [class.active]="!targetKotId" *ngIf="!isMergeKotMode">
+                    <i class="bi bi-plus-lg"></i> New KOT
+                  </button>
+                </div>
+
+                <!-- Merge KOTs action bar -->
+                <div class="merge-kots-bar" *ngIf="isMergeKotMode">
+                  <div class="merge-kots-info">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <span *ngIf="mergeKotIds.size < 2">Select at least 2 completed KOTs to merge</span>
+                    <span *ngIf="mergeKotIds.size >= 2">{{ mergeKotIds.size }} KOTs selected</span>
+                  </div>
+                  <button type="button" class="merge-kots-confirm-btn"
+                    [disabled]="!canMergeKots || isMergingKots"
+                    (click)="confirmMergeKots()">
+                    <i class="bi bi-link-45deg"></i>
+                    {{ isMergingKots ? 'Merging...' : 'Merge Selected' }}
+                  </button>
+                </div>
+
+                <div *ngFor="let kot of existingKots; let ki = index" class="existing-kot-block"
+                  [class.target-kot]="targetKotId === kot.kotId"
+                  [class.merge-selected]="isMergeKotMode && isMergeKotSelected(kot.kotId)"
+                  (click)="isMergeKotMode && kot.status === 'Completed' ? toggleMergeKot(kot.kotId) : null">
+                  <div class="existing-kot-header">
+                    <!-- Merge checkbox (only for Completed KOTs) -->
+                    <label *ngIf="isMergeKotMode && kot.status === 'Completed'" class="merge-kot-checkbox"
+                      (click)="$event.stopPropagation()">
+                      <input type="checkbox" [checked]="isMergeKotSelected(kot.kotId)"
+                        (change)="toggleMergeKot(kot.kotId)" />
+                      <span class="merge-check-mark"></span>
+                    </label>
+                    <span class="kot-no-badge">{{ kot.kotNo }}</span>
+                    <span class="kot-customer-badge" [class.walk-in]="kot.customerName === 'Walk In'">
+                      <i class="bi bi-person"></i> {{ kot.customerName }}
+                    </span>
+                    <span class="kot-merged-badge" *ngIf="kot.invoiceStatus === 'Merged'">
+                      <i class="bi bi-link-45deg"></i> Merged
+                    </span>
+                    <div class="kot-status-dropdown" *ngIf="kot.status === 'Pending' && !isMergeKotMode">
+                      <button type="button" class="kot-status-badge kot-status-pending" (click)="toggleStatusDropdown(ki)">
+                        {{ kot.status }} <i class="bi bi-chevron-down"></i>
+                      </button>
+                      <div class="kot-status-options" *ngIf="statusDropdownIndex === ki">
+                        <button type="button" class="kot-status-option" (click)="changeKotStatus(kot.kotId, ki, 'Completed')">
+                          <i class="bi bi-check2-all"></i> Completed
+                        </button>
+                      </div>
+                    </div>
+                    <span class="kot-status-badge" *ngIf="kot.status !== 'Pending' || isMergeKotMode"
+                      [class]="'kot-status-' + kot.status.toLowerCase()">{{ kot.status }}</span>
+                    <span class="kot-time">{{ kot.minutesElapsed }}m ago</span>
+                    <span class="kot-total">₹{{ kot.total | number:'1.2-2' }}</span>
+                    <button *ngIf="kot.status === 'Pending' && !isMergeKotMode" type="button" class="kot-delete-btn" (click)="cancelKot(kot.kotId, ki)">
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                    <button *ngIf="kot.status === 'Completed' && !isMergeKotMode" type="button" class="kot-generate-bill-btn" (click)="generateBillForKot(kot.kotId, ki)">
+                      <i class="bi bi-receipt"></i> Generate Bill
+                    </button>
+                    <button *ngIf="kot.invoiceStatus === 'Merged' && kot.status !== 'Billed' && !isMergeKotMode"
+                      type="button" class="kot-unmerge-btn" (click)="unmergeKot(kot.kotId)">
+                      <i class="bi bi-link-break"></i> Unmerge
+                    </button>
+                  </div>
+                  <div *ngFor="let item of kot.items; let ii = index" class="existing-item-row">
+                    <span class="ei-num">{{ ii + 1 }}.</span>
+                    <div class="ei-info">
+                      <span class="ei-name">{{ item.itemName }}<span *ngIf="item.variantName" class="ei-variant"> ({{ item.variantName }})</span></span>
+                      <span class="ei-price">₹{{ item.rate | number:'1.2-2' }}</span>
+                    </div>
+                    <span class="ei-qty">× {{ item.quantity }}</span>
+                    <button *ngIf="item.status === 'Pending' && kot.status === 'Pending'" type="button" class="ei-delete-btn" (click)="openCancelItemModal(ki, ii)">
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                    <span class="ei-status" [class]="'item-status-' + item.status.toLowerCase()">{{ item.status }}</span>
+                  </div>
+                  <button *ngIf="kot.status !== 'Billed' && kot.status !== 'Cancelled' && !isMergeKotMode" type="button" class="kot-add-items-btn"
+                    [class.active]="targetKotId === kot.kotId"
+                    (click)="targetKotId === kot.kotId ? clearTargetKot() : setTargetKot(kot)">
+                    <i class="bi" [class.bi-plus-circle-fill]="targetKotId !== kot.kotId" [class.bi-check-circle-fill]="targetKotId === kot.kotId"></i>
+                    {{ targetKotId === kot.kotId ? 'Selected — pick items' : 'Add Items' }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Cart Empty -->
+              <div *ngIf="cart.length === 0 && existingKots.length === 0" class="cart-empty">
+                <i class="bi bi-cart3"></i>
+                <p>Cart is empty</p>
+              </div>
+
+              <!-- Cart Items -->
+              <div class="pos-item-wrap" *ngFor="let line of cart; let i = index">
+                <div class="pos-item">
+                  <div class="pos-item-info">
+                    <h4>{{ getItemDisplayName(line.item) }}<span *ngIf="line.variantName" class="cart-variant-tag"> ({{ line.variantName }})</span></h4>
+                    <div class="pos-item-cols">
+                      <span class="pic-qty">{{ line.qty }}</span>
+                      <span class="pic-sep">×</span>
+                      <span class="pic-rate">₹{{ line.item.salesRate | number:'1.0-0' }}</span>
+                      <span class="pic-tax" [class.zero-tax]="!(line.item.tax > 0)">
+                        <ng-container *ngIf="line.item.tax > 0">
+                          <ng-container *ngIf="line.item.salesInclusive">₹{{ (line.item.salesRate * line.item.tax / (100 + line.item.tax)) * line.qty | number:'1.0-0' }}</ng-container>
+                          <ng-container *ngIf="!line.item.salesInclusive">₹{{ (line.item.salesRate * line.qty * line.item.tax / 100) | number:'1.0-0' }}</ng-container>
+                        </ng-container>
+                        <ng-container *ngIf="!(line.item.tax > 0)">—</ng-container>
+                      </span>
+                      <span class="pic-total">
+                        <ng-container *ngIf="line.item.salesInclusive">₹{{ (line.item.salesRate * line.qty) | number:'1.0-0' }}</ng-container>
+                        <ng-container *ngIf="!line.item.salesInclusive">₹{{ (line.item.salesRate * line.qty) + (line.item.salesRate * line.qty * line.item.tax / 100) | number:'1.0-0' }}</ng-container>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="pos-controls">
+                    <button class="qty" type="button" (click)="changeQty(line, -1)">−</button>
+                    <span class="qty count">{{ line.qty }}</span>
+                    <button class="qty" type="button" (click)="changeQty(line, 1)">+</button>
+                    <button class="delete" type="button" (click)="removeLine(line)">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M6.66663 10L6.66663 8" stroke="#EA5455" stroke-linecap="round"/>
+                        <path d="M9.33337 10L9.33337 8" stroke="#EA5455" stroke-linecap="round"/>
+                        <path d="M2 4.66602H14C12.8954 4.66602 12 5.56145 12 6.66602V9.33268C12 11.2183 12 12.1611 11.4142 12.7469C10.8284 13.3327 9.88562 13.3327 8 13.3327C6.11438 13.3327 5.17157 13.3327 4.58579 12.7469C4 12.1611 4 11.2183 4 9.33268V6.66602C4 5.56145 3.10457 4.66602 2 4.66602Z" stroke="#EA5455" stroke-linecap="round"/>
+                        <path d="M6.71214 2.24706C6.78811 2.17618 6.9555 2.11355 7.18836 2.06888C7.42122 2.02421 7.70653 2 8.00004 2C8.29355 2 8.57886 2.02421 8.81172 2.06888C9.04458 2.11355 9.21198 2.17618 9.28794 2.24706" stroke="#EA5455" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="item-note-row">
+                  <i class="bi bi-chat-left-text"></i>
+                  <input type="text" [(ngModel)]="line.note" placeholder="Add note (e.g. no onion, extra spicy...)" autocomplete="off"/>
+                </div>
+              </div>
+
+              <ng-container *ngIf="cart.length > 0">
+                <hr>
+                <!-- Summary -->
+                <div class="pos-summary">
+                  <div class="line">
+                    <span>Sub</span>
+                    <p>₹{{ subtotal | number:'1.2-2' }}</p>
+                  </div>
+                  <div class="line" *ngIf="totalTax > 0">
+                    <span>Tax</span>
+                    <p>₹{{ totalTax | number:'1.2-2' }}</p>
+                  </div>
+                  <div class="line discount" *ngIf="isTakeaway && discountAmount > 0">
+                    <span>Discount ({{ invoiceDiscountPercent }}%)</span>
+                    <p>- ₹{{ discountAmount | number:'1.2-2' }}</p>
+                  </div>
+                  <hr>
+                  <div class="line total">
+                    <span>Total</span>
+                    <p>₹{{ total | number:'1.2-2' }}</p>
+                  </div>
+                </div>
+              </ng-container>
+
+              <!-- Target KOT banner -->
+              <div class="target-kot-banner new-kot-banner" *ngIf="!targetKotId && existingKots.length > 0 && !isTakeaway">
+                <i class="bi bi-plus-circle-fill"></i>
+                Creating <strong>New KOT</strong>
+              </div>
+              <div class="target-kot-banner" *ngIf="targetKotId">
+                <i class="bi bi-arrow-return-right"></i>
+                Adding items to <strong>{{ targetKotNo }}</strong>
+                <button type="button" class="banner-cancel" (click)="clearTargetKot()"><i class="bi bi-x"></i></button>
+              </div>
+
+              <!-- Tax & Discount (Takeaway) -->
+              <div class="takeaway-payment-section" *ngIf="isTakeaway && cart.length > 0">
+                <div class="takeaway-payment-label">Tax Type</div>
+                <div class="takeaway-payment-methods">
+                  <button type="button" class="takeaway-pm-btn" [class.active]="taxType === 'GST'" (click)="taxType = 'GST'">GST</button>
+                  <button type="button" class="takeaway-pm-btn" [class.active]="taxType === 'IGST'" (click)="taxType = 'IGST'">IGST</button>
+                </div>
+              </div>
+
+              <div class="takeaway-payment-section" *ngIf="isTakeaway && cart.length > 0">
+                <div class="takeaway-payment-label">Discount %</div>
+                <div class="takeaway-discount-row">
+                  <input type="number" class="takeaway-discount-input" [(ngModel)]="invoiceDiscountPercent"
+                    placeholder="0" min="0" max="100" autocomplete="off" />
+                  <div class="takeaway-discount-presets">
+                    <button *ngFor="let p of discountPresets" type="button" class="takeaway-preset-btn"
+                      [class.active]="invoiceDiscountPercent === p"
+                      (click)="invoiceDiscountPercent = invoiceDiscountPercent === p ? null : p">
+                      {{ p }}%
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Payment method (Takeaway/Delivery) -->
+              <div class="takeaway-payment-section" *ngIf="isTakeaway && cart.length > 0">
+                <div class="takeaway-payment-label">Payment Method</div>
+                <div class="takeaway-payment-methods">
+                  <button *ngFor="let pm of (isDelivery ? deliveryPaymentMethods : paymentMethods)" type="button" class="takeaway-pm-btn"
+                    [class.active]="paymentMethod === pm || (pm === 'Split' && paymentMethod === 'Split Payment')" (click)="selectPaymentMethod(pm)">
+                    <i class="bi" [ngClass]="{'bi-cash-stack': pm === 'Cash', 'bi-credit-card': pm === 'Credit', 'bi-arrow-left-right': pm === 'Split', 'bi-truck': pm === 'Cash on Delivery'}"></i>
+                    {{ pm }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Cash Payment (Takeaway) -->
+              <div class="cash-payment-section" *ngIf="isTakeaway && cart.length > 0 && paymentMethod === 'Cash'">
+                <div class="cash-payment-header">
+                  <span class="cash-payment-title">Cash Payment</span>
+                  <span class="cash-payment-total">Total: ₹{{ total | number:'1.2-2' }}</span>
+                </div>
+                <div class="cash-payment-body">
+                  <div class="cash-denominations">
+                    <button type="button" class="cash-denom-btn exact"
+                      [class.active]="cashGiven === total" (click)="cashGiven = total">
+                      Exact
+                    </button>
+                    <button *ngFor="let d of cashPresets" type="button" class="cash-denom-btn"
+                      [class.active]="cashGiven === d" (click)="cashGiven = d">
+                      ₹{{ d }}
+                    </button>
+                  </div>
+                  <div class="cash-fields-row">
+                    <div class="cash-field">
+                      <label class="cash-field-label">Cash Received</label>
+                      <input type="number" class="cash-input" [(ngModel)]="cashGiven"
+                        placeholder="₹ 0.00" min="0" autocomplete="off" />
+                    </div>
+                    <div class="cash-field">
+                      <label class="cash-field-label">Balance</label>
+                      <input type="text" class="cash-input balance-input" readonly
+                        [value]="'₹ ' + (balanceAmount | number:'1.2-2')"
+                        [class.negative]="balanceAmount < 0"
+                        [class.positive]="balanceAmount > 0" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Split breakdown (Takeaway) -->
+              <div class="split-summary" *ngIf="isTakeaway && paymentMethod === 'Split Payment' && splitEntries.length > 0">
+                <div class="split-summary-label">Split Breakdown</div>
+                <div class="split-summary-entries">
+                  <span *ngFor="let e of splitEntries">
+                    <ng-container *ngIf="e.amount && e.amount > 0">{{ e.method }}: ₹{{ e.amount | number:'1.2-2' }}</ng-container>
+                  </span>
+                </div>
+                <button type="button" class="split-edit-link" (click)="openSplitModal()"><i class="bi bi-pencil-square"></i> Edit</button>
+              </div>
+
+              <!-- Action buttons -->
+              <ng-container *ngIf="!targetKotId && !isTakeaway">
+                <button class="pos-complete" type="button"
+                  [disabled]="cart.length === 0 || isSubmitting"
+                  (click)="generateKot()">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="6" y="13" width="12" height="8" rx="1" stroke="currentColor" stroke-width="1.5"/>
+                  </svg>
+                  {{ isSubmitting ? 'Processing...' : 'Generate New KOT' }}
+                </button>
+              </ng-container>
+              <!-- Quick Bill button (Takeaway/Delivery) -->
+              <ng-container *ngIf="isTakeaway">
+                <button class="pos-complete takeaway-bill-btn" type="button"
+                  [disabled]="cart.length === 0 || isSubmitting"
+                  (click)="quickBill()">
+                  <i class="bi" [ngClass]="isDelivery ? 'bi-truck' : 'bi-bag-check-fill'"></i>
+                  {{ isSubmitting ? 'Processing...' : (isDelivery ? 'Place Delivery' : 'Quick Bill') }}
+                </button>
+              </ng-container>
+              <ng-container *ngIf="targetKotId">
+                <button class="pos-complete add-kot-btn" type="button"
+                  [disabled]="cart.length === 0 || isSubmitting"
+                  (click)="addItemsToKot()">
+                  <i class="bi bi-plus-circle-fill"></i>
+                  {{ isSubmitting ? 'Processing...' : 'Add to ' + targetKotNo }}
+                </button>
+                <button class="pos-complete new-kot-generate-btn" type="button"
+                  [disabled]="cart.length === 0 || isSubmitting"
+                  (click)="clearTargetKot(); generateKot()">
+                  <i class="bi bi-plus-lg"></i>
+                  New KOT
+                </button>
+              </ng-container>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </ng-container>
+</div>
+
+<!-- ── Quick Add Customer Modal ─────────────────────────── -->
+<div class="qac-overlay" *ngIf="showAddCustomerModal">
+  <div class="qac-backdrop" (click)="closeAddCustomer()"></div>
+  <div class="qac-modal">
+    <div class="qac-header">
+      <span class="qac-title">Quick Add Customer</span>
+      <button type="button" class="qac-close-btn" (click)="closeAddCustomer()" aria-label="Close">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <div class="qac-body">
+      <div class="qac-field">
+        <label class="qac-label">Customer Name <span class="req">*</span></label>
+        <div class="qac-input-wrap">
+          <input type="text" [(ngModel)]="addCustomerName" placeholder="Enter customer name" class="qac-input"/>
+        </div>
+      </div>
+      <div class="qac-field">
+        <label class="qac-label">Mobile Number <span class="req">*</span></label>
+        <div class="qac-input-wrap">
+          <input type="tel" [(ngModel)]="addCustomerMobile" placeholder="Enter 10-digit mobile number" class="qac-input" maxlength="10"/>
+        </div>
+      </div>
+      <div class="qac-error" *ngIf="addCustomerError">
+        <i class="bi bi-exclamation-circle-fill"></i> {{ addCustomerError }}
+      </div>
+    </div>
+    <div class="qac-actions">
+      <button type="button" class="qac-cancel-btn" (click)="closeAddCustomer()" [disabled]="addCustomerSubmitting">Cancel</button>
+      <button type="button" class="qac-submit-btn"
+        [disabled]="!addCustomerName.trim() || !addCustomerMobile.trim() || addCustomerSubmitting"
+        (click)="submitAddCustomer()">
+        <span *ngIf="!addCustomerSubmitting">Add Customer</span>
+        <span *ngIf="addCustomerSubmitting">Adding...</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Variant Selector Popup ──────────────────────────────── -->
+<div class="variant-overlay" *ngIf="showVariantSelector && variantDialogItem">
+  <div class="variant-backdrop" (click)="closeVariantSelector()"></div>
+  <div class="variant-popup">
+    <div class="variant-popup-header">
+      <div class="variant-popup-title">
+        <img *ngIf="variantDialogItem.imageUrl" [src]="getImageUrl(variantDialogItem.imageUrl)"
+            alt="Item" class="item-image" style="width:2rem; height:2rem; border-radius:6px;" />
+        <i *ngIf="!variantDialogItem.imageUrl" class="bi bi-box" style="font-size:1.5rem; color:#6366f1;"></i>
+        <div>
+          <h4>{{ getItemDisplayName(variantDialogItem) }}</h4>
+          <p>Select variant</p>
+        </div>
+      </div>
+      <button type="button" class="variant-close-btn" (click)="closeVariantSelector()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="variant-popup-body">
+      <div class="variant-option" *ngFor="let v of dialogVariants"
+        [class.variant-selected]="variantQuantities[v.id] > 0">
+        <div class="variant-info">
+          <span class="variant-name">{{ v.name }}</span>
+          <span class="variant-price">₹{{ getVariantDisplayPrice(v) | number:'1.2-2' }}</span>
+        </div>
+        <div class="variant-qty-controls">
+          <button type="button" class="variant-qty-btn" (click)="changeVariantQty(v.id, -1)">−</button>
+          <span class="variant-qty-count">{{ variantQuantities[v.id] || 0 }}</span>
+          <button type="button" class="variant-qty-btn variant-qty-plus" (click)="changeVariantQty(v.id, 1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="variant-popup-footer">
+      <button type="button" class="variant-add-btn" [disabled]="!hasAnyVariantSelected()" (click)="addSelectedVariantsToCart()">
+        <i class="bi bi-cart-plus"></i> Add to Cart
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Cancel Item Modal ──────────────────────────────────── -->
+<div class="qac-overlay" *ngIf="cancelItemModal">
+  <div class="qac-backdrop" (click)="closeCancelItemModal()"></div>
+  <div class="qac-modal cancel-item-modal">
+    <div class="qac-header">
+      <h3><i class="bi bi-trash3"></i> Cancel Item</h3>
+      <button type="button" class="qac-close" (click)="closeCancelItemModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="qac-body">
+      <div class="cancel-item-name">{{ cancelItemModal.itemName }}</div>
+      <div class="cancel-item-detail">
+        Current Qty: <strong>{{ cancelItemModal.currentQty }}</strong> &nbsp;|&nbsp;
+        Rate: <strong>₹{{ cancelItemModal.rate | number:'1.2-2' }}</strong>
+      </div>
+      <div class="qac-field">
+        <label class="qac-label">Quantity to Remove <span class="req">*</span></label>
+        <div class="cancel-qty-row">
+          <button type="button" class="cancel-qty-btn" (click)="changeCancelQty(-1)" [disabled]="cancelItemModal.cancelQty <= 1">
+            <i class="bi bi-dash"></i>
+          </button>
+          <span class="cancel-qty-value">{{ cancelItemModal.cancelQty }}</span>
+          <button type="button" class="cancel-qty-btn" (click)="changeCancelQty(1)" [disabled]="cancelItemModal.cancelQty >= cancelItemModal.currentQty">
+            <i class="bi bi-plus"></i>
+          </button>
+        </div>
+        <span class="cancel-qty-hint" *ngIf="cancelItemModal.cancelQty === cancelItemModal.currentQty">
+          This will remove the item entirely.
+        </span>
+      </div>
+      <div class="qac-field">
+        <label class="qac-label">Reason</label>
+        <textarea class="cancel-reason-input" rows="2" placeholder="Enter reason for cancellation (optional)"
+          [(ngModel)]="cancelItemModal.reason"></textarea>
+      </div>
+    </div>
+    <div class="qac-actions">
+      <button type="button" class="qac-cancel-btn" (click)="closeCancelItemModal()">Cancel</button>
+      <button type="button" class="qac-submit-btn cancel-confirm-btn" (click)="confirmCancelItem()" [disabled]="cancelItemSubmitting">
+        <span *ngIf="!cancelItemSubmitting"><i class="bi bi-trash3"></i> Remove {{ cancelItemModal.cancelQty }} item{{ cancelItemModal.cancelQty > 1 ? 's' : '' }}</span>
+        <span *ngIf="cancelItemSubmitting">Removing...</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Split Payment Modal ───────────────────────────────── -->
+<div class="split-overlay" *ngIf="showSplitModal" (click)="$event.stopPropagation()">
+  <div class="split-modal">
+    <div class="split-modal-header">
+      <h3><i class="bi bi-arrow-left-right"></i> Split Payment</h3>
+      <button type="button" class="split-close-btn" (click)="closeSplitModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="split-modal-total">
+      Bill Total: <strong>₹{{ total | number:'1.2-2' }}</strong>
+    </div>
+    <div class="split-modal-body">
+      <div class="split-row" *ngFor="let entry of splitEntries">
+        <div class="split-row-label">
+          <i class="bi" [ngClass]="{
+            'bi-cash-stack': entry.method === 'Cash',
+            'bi-credit-card-2-front': entry.method === 'Card',
+            'bi-phone': entry.method === 'UPI',
+            'bi-person-lines-fill': entry.method === 'Credit'
+          }"></i>
+          {{ entry.method }}
+        </div>
+        <div class="split-row-input">
+          <span class="rupee-prefix">₹</span>
+          <input type="number" [(ngModel)]="entry.amount" placeholder="0.00" min="0" autocomplete="off" />
+        </div>
+      </div>
+    </div>
+    <div class="split-modal-remaining" [class.exact]="splitRemaining === 0" [class.over]="splitRemaining < 0">
+      <span *ngIf="splitRemaining > 0.01">Remaining: ₹{{ splitRemaining | number:'1.2-2' }}</span>
+      <span *ngIf="splitRemaining <= 0.01 && splitRemaining >= -0.01"><i class="bi bi-check-circle-fill"></i> Fully allocated</span>
+      <span *ngIf="splitRemaining < -0.01">Over by: ₹{{ (splitRemaining * -1) | number:'1.2-2' }}</span>
+    </div>
+    <div class="split-modal-error" *ngIf="splitError">{{ splitError }}</div>
+    <div class="split-modal-actions">
+      <button type="button" class="split-cancel-btn" (click)="closeSplitModal()">Cancel</button>
+      <button type="button" class="split-confirm-btn" (click)="confirmSplit()" [disabled]="splitRemaining !== 0">
+        <i class="bi bi-check2"></i> Confirm Split
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Print Modal ───────────────────────────────────────── -->
+<div class="print-overlay" *ngIf="printModal" (click)="$event.stopPropagation()">
+  <div class="print-modal">
+    <div class="pm-header">
+      <div class="pm-success-icon" [class.cancel-icon]="printModal.printType === 'cancel'">
+        <i class="bi" [ngClass]="printModal.printType === 'cancel' ? 'bi-x-circle-fill' : 'bi-check-circle-fill'"></i>
+      </div>
+      <div class="pm-title-wrap">
+        <h3>{{ printModal.printType === 'cancel' ? 'KOT Cancelled' : 'KOT Generated' }}</h3>
+        <span class="pm-kot-no">{{ printModal.kotNo }}</span>
+        <span class="pm-bill-no" *ngIf="printModal.billNo">Bill: {{ printModal.billNo }}</span>
+      </div>
+    </div>
+    <div class="pm-printer-hint">
+      <i class="bi bi-printer"></i>
+      <span *ngIf="!isTakeaway || printModal.printType === 'cancel'">Click <strong>Print</strong> to select a printer from your system</span>
+      <span *ngIf="isTakeaway && printModal.printType !== 'cancel'">Print <strong>Kitchen KOT</strong> for the kitchen and <strong>Customer Bill</strong> for the customer</span>
+    </div>
+
+    <!-- Kitchen KOT Slip (always shown) -->
+    <div class="kot-print-slip" [class.print-kitchen]="activePrintSlip === 'kitchen'">
+      <div class="slip-header">
+        <p class="slip-title">{{ printModal.printType === 'cancel' ? 'KOT CANCELLED' : 'KOT — KITCHEN' }}</p>
+        <p class="slip-kot-no">KOT No: {{ printModal.kotNo }}</p>
+        <p class="slip-meta" *ngIf="printModal.tableNo">Table: {{ printModal.tableName || printModal.tableNo }}</p>
+        <p class="slip-meta" *ngIf="isTakeaway">{{ orderTypeName || 'Takeaway' }}</p>
+        <p class="slip-meta">Date: {{ printModal.date | date:'dd-MM-yyyy' }}</p>
+        <p class="slip-meta" *ngIf="loggedInUser">By: {{ loggedInUser }}</p>
+      </div>
+      <div class="slip-divider"></div>
+
+      <!-- Grouped by printer -->
+      <ng-container *ngIf="printerGroups.length > 0; else singleList">
+        <div *ngFor="let group of printerGroups" class="printer-group">
+          <p class="printer-group-label"><i class="bi bi-printer"></i> {{ group.printerName }}</p>
+          <table class="slip-items">
+            <thead>
+              <tr>
+                <th class="col-name">Item</th>
+                <th class="col-qty">Qty</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let line of group.lines">
+                <td class="col-name">{{ getItemDisplayName(line.item) }}<span *ngIf="line.variantName"> ({{ line.variantName }})</span></td>
+                <td class="col-qty">x{{ line.qty }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="slip-divider"></div>
+        </div>
+      </ng-container>
+
+      <!-- Fallback: single list when no printer grouping -->
+      <ng-template #singleList>
+        <table class="slip-items">
+          <thead>
+            <tr>
+              <th class="col-name">Item</th>
+              <th class="col-qty">Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let line of printModal.lines">
+              <td class="col-name">{{ getItemDisplayName(line.item) }}<span *ngIf="line.variantName"> ({{ line.variantName }})</span></td>
+              <td class="col-qty">x{{ line.qty }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="slip-divider"></div>
+      </ng-template>
+
+      <div class="slip-note" *ngIf="printModal.note"><span>Note:</span> {{ printModal.note }}</div>
+    </div>
+
+    <!-- Customer Bill Slip (only for takeaway with billNo) -->
+    <div class="kot-print-slip customer-bill-slip" *ngIf="isTakeaway && printModal.billNo && printModal.printType !== 'cancel'"
+         [class.print-bill]="activePrintSlip === 'bill'">
+      <div class="slip-header">
+        <p class="slip-title">CUSTOMER BILL</p>
+        <p class="slip-kot-no">Bill No: {{ printModal.billNo }}</p>
+        <p class="slip-meta">{{ orderTypeName || 'Takeaway' }}</p>
+        <p class="slip-meta">Date: {{ printModal.date | date:'dd-MM-yyyy' }}</p>
+        <p class="slip-meta" *ngIf="customerName && customerName !== 'Walk In'">Customer: {{ customerName }}</p>
+      </div>
+      <div class="slip-divider"></div>
+      <table class="slip-items">
+        <thead>
+          <tr>
+            <th class="col-name">Item</th>
+            <th class="col-qty">Qty</th>
+            <th class="col-rate">Rate</th>
+            <th class="col-amt">Amt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let line of printModal.lines">
+            <td class="col-name">{{ getItemDisplayName(line.item) }}<span *ngIf="line.variantName"> ({{ line.variantName }})</span></td>
+            <td class="col-qty">x{{ line.qty }}</td>
+            <td class="col-rate">₹{{ line.item.salesRate | number:'1.2-2' }}</td>
+            <td class="col-amt">₹{{ (line.item.salesRate * line.qty) | number:'1.2-2' }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="slip-divider"></div>
+      <div class="slip-totals">
+        <div class="slip-total-row"><span>Subtotal</span><span>₹{{ printModal.subtotal | number:'1.2-2' }}</span></div>
+        <div class="slip-total-row" *ngIf="printModal.tax > 0"><span>Tax</span><span>₹{{ printModal.tax | number:'1.2-2' }}</span></div>
+        <div class="slip-total-row grand"><span>Total</span><span>₹{{ printModal.total | number:'1.2-2' }}</span></div>
+        <div class="slip-total-row" *ngIf="printModal.paymentMethod"><span>Payment</span><span>{{ printModal.paymentMethod }}</span></div>
+      </div>
+    </div>
+
+    <div class="pm-actions">
+      <button class="pm-btn done-btn" type="button" (click)="closePrintModal()">
+        <i class="bi bi-check2"></i> Done
+      </button>
+      <!-- Takeaway: print buttons -->
+      <ng-container *ngIf="isTakeaway && printModal.billNo && printModal.printType !== 'cancel'">
+        <button class="pm-btn print-btn print-both-btn" type="button" (click)="printBoth()">
+          <i class="bi bi-printer-fill"></i> Print Both
+        </button>
+        <button class="pm-btn print-btn kitchen-print-btn" type="button" (click)="printKitchenKot()">
+          <i class="bi bi-fire"></i> Kitchen KOT
+        </button>
+        <button class="pm-btn print-btn bill-print-btn" type="button" (click)="printCustomerBill()">
+          <i class="bi bi-receipt"></i> Customer Bill
+        </button>
+      </ng-container>
+      <!-- Non-takeaway or cancel: single print button -->
+      <button *ngIf="!isTakeaway || !printModal.billNo || printModal.printType === 'cancel'"
+        class="pm-btn print-btn" type="button" (click)="printKot()">
+        <i class="bi bi-printer-fill"></i> Print
+      </button>
+    </div>
+  </div>
+</div>

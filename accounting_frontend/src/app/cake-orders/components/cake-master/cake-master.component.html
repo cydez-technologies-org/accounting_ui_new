@@ -1,0 +1,70 @@
+<div class="main-section">
+
+  <div class="page-header">
+    <div class="custom-header">
+      <div class="content">
+        <h1>Cake Catalog</h1>
+      </div>
+      <div class="action-button-container">
+        <span class="item-count-badge">{{filteredCakes.length}} cake(s) found</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search + Branch Filter -->
+  <div class="filters-bar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="text" [(ngModel)]="searchTerm" (input)="applyFilter()" placeholder="Search cakes..." />
+      <i class="bi bi-x-circle-fill search-clear" [class.visible]="searchTerm" (click)="clearSearch()"></i>
+    </div>
+    <div class="branch-filter" *ngIf="branches.length > 1">
+      <i class="bi bi-building"></i>
+      <select [(ngModel)]="selectedBranchId" (ngModelChange)="onBranchChange()">
+        <option [ngValue]="null">All Branches</option>
+        <option *ngFor="let b of branches" [ngValue]="b.id">{{b.branchName || b.name}}</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-state"><i class="bi bi-arrow-repeat spin"></i> Loading...</div>
+
+  <!-- Empty -->
+  <div *ngIf="!isLoading && filteredCakes.length === 0" class="empty-state">
+    <i class="bi bi-cake2"></i>
+    <p>No cake items found</p>
+    <small>Add items under the "Cakes" category in <strong>Masters &gt; Items</strong></small>
+  </div>
+
+  <!-- Cake Grid -->
+
+  <div class="scrollMainallDiv">
+  <div class="cake-grid" *ngIf="!isLoading && filteredCakes.length > 0">
+    <div class="cake-card" *ngFor="let item of filteredCakes">
+      <div class="cake-thumb">
+        <img *ngIf="getImageUrl(item)" [src]="getImageUrl(item)" [alt]="item.itemName" />
+        <div *ngIf="!getImageUrl(item)" class="no-image"><i class="bi bi-cake2"></i></div>
+      </div>
+      <div class="cake-info">
+        <h4>{{item.itemName}}</h4>
+        <div class="cake-tags">
+          <span class="tag code-tag" *ngIf="item.itemCode">{{item.itemCode}}</span>
+          <span class="tag branch-tag" *ngIf="getBranchName(item)">{{getBranchName(item)}}</span>
+          <span class="tag tax-tag" *ngIf="item.tax > 0">GST {{item.tax}}%</span>
+        </div>
+      </div>
+      <div class="cake-price-col">
+        <span class="rate" *ngIf="!item.hasVariants || !item.variants?.length">&#8377;{{(item.gstInSalesRate || item.salesRate || item.salePrice || 0).toFixed(2)}}</span>
+        <div class="variant-prices" *ngIf="item.hasVariants && item.variants?.length">
+          <div class="variant-row" *ngFor="let v of item.variants">
+            <span class="variant-name">{{v.name}}</span>
+            <span class="variant-rate">&#8377;{{getVariantPrice(item, v).toFixed(2)}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+</div>

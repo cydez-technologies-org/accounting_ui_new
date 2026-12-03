@@ -1,0 +1,146 @@
+<div class="main-section">
+    <div class="page-header">
+
+    <div class="custom-header">
+
+        <div class="content">
+            <h1>Receipt Note</h1>
+        </div>
+        <div class="action-button-container">
+
+            <button class="main-button" (click)="createReceiptNote()">Create Receipt Note</button>
+                        <!-- Confirmation Dialog with ng-template -->
+                      <ng-template #receiptNoteModal>
+  <div class="modal-overlay">
+    <div class="modal-card">
+
+      <!-- Success Icon -->
+      <div class="modal-success-icon">
+        <i class="bi bi-check-lg"></i>
+      </div>
+
+      <!-- Title -->
+      <h2 class="modal-title">Receipt Note Created</h2>
+
+      <!-- Details -->
+      <div class="modal-details">
+        <div><strong>RN Number:</strong> <span class="mono">{{ confirmationData?.rnNumber }}</span></div>
+        <div><strong>Vendor:</strong> {{ confirmationData?.vendorName }}</div>
+        <div><strong>Date:</strong> {{ confirmationData?.date | date:'yyyy-MM-dd' }}</div>
+        <div *ngIf="confirmationData?.reference">
+          <strong>Reference:</strong> {{ confirmationData?.reference }}
+        </div>
+      </div>
+
+      <!-- Items -->
+      <div class="modal-items">
+        <h3>Items Received</h3>
+        <ul>
+          <li *ngFor="let item of confirmationData?.items">
+            <span class="item-name">{{ item.itemName }}</span>
+            <span class="mono">× {{ item.receiptQty }}</span>
+            <span class="item-stock">(Stock: {{ item.currentStock }})</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Info Message -->
+      <div class="modal-info-message">
+        <i class="bi bi-info-circle"></i>
+        Stock has been increased. No bill or accounting entry is created.
+        Please enter the purchase bill later.
+      </div>
+
+      <!-- Action -->
+      <button class="modal-ok-btn" (click)="closeModal()">OK</button>
+    </div>
+  </div>
+</ng-template>
+
+                        <ng-container *ngIf="showModal" [ngTemplateOutlet]="receiptNoteModal"></ng-container>
+        </div>
+    </div>
+    </div>
+    <!--  -->
+    <div class="single-container spaceDivBottom">
+        <div class="filter-inputs">
+            <div class="row rowAllSpaceMain">
+
+                <div class="col-sm-3 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">Vendor</label>
+                        <select name="vendor" id="vendor" class="form-select fomMainSelectdiv" [(ngModel)]="vendorId" (change)="onVendorChange()">
+                            <option *ngFor="let vendor of vendors" [value]="vendor.id">{{vendor.vendorName}}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-sm-3 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">RN Number</label>
+                        <input type="text" class="form-control" placeholder="RN-2024-001" [(ngModel)]="rnNumber" />
+                    </div>
+                </div>
+
+                <div class="col-sm-2 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-control" [(ngModel)]="date" />
+                    </div>
+                </div>
+
+                <div class="col-sm-2 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label for="routeName" class="form-label">Reference</label>
+                        <input type="text" class="form-control" placeholder="PO-2024-012" [(ngModel)]="reference" />
+                    </div>
+                </div>
+                <div class="w-auto col spaceDivBottom mainAllSpace">
+                    <button class="bordered-button" (click)="applyVendorItems()">Apply</button>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+    <!--  -->
+
+    <div class="single-container">
+        <div class="custom-header contentBtn">
+            <h1>Receipt Note</h1>
+            <button class="bordered-button" (click)="addItem()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <g clip-path="url(#clip0_371_1382)">
+                        <path d="M10 18.75C14.8325 18.75 18.75 14.8325 18.75 10C18.75 5.16751 14.8325 1.25 10 1.25C5.16751 1.25 1.25 5.16751 1.25 10C1.25 14.8325 5.16751 18.75 10 18.75Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M6.25 10H13.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M10 6.25V13.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </g>
+                    <defs>
+                        <clipPath id="clip0_371_1382">
+                            <rect width="20" height="20" fill="white" />
+                        </clipPath>
+                    </defs>
+                </svg>
+                Add Item
+            </button>
+        </div>
+        <!--  -->
+
+        <div class="receipt-grid-container">
+            <ag-grid-angular class="ag-theme-quartz receipt-grid" [rowData]="rowData" [columnDefs]="columnDefs"
+                [defaultColDef]="defaultColDef" [rowHeight]="58"  (gridReady)="onGridReady($event)" style="width: 100%; height: 100%;">
+            </ag-grid-angular>
+        </div>
+
+
+
+
+
+    </div>
+
+    <div class="quote-note">
+        <i class="bi bi-info-circle"></i>
+        <b>Workflow:</b> Creating a Receipt Note only increases stock. No vendor bill or accounting entry is made. Enter the purchase bill later to record payables.
+    </div>
+</div>
+

@@ -1,0 +1,577 @@
+<div class="add-item-page">
+    <!-- Header -->
+    <div class="page-header">
+        <button class="back-btn" (click)="goBack()">
+            <i class="bi bi-arrow-left"></i>
+        </button>
+        <h1>{{ pageTitle }}</h1>
+        <div class="header-actions">
+            <button class="bordered-button" type="button" (click)="goBack()" [disabled]="isSaving">Cancel</button>
+            <button class="main-button" (click)="submitItem()" [disabled]="isSaving">
+                {{ isSaving ? 'Saving...' : (isEditing ? 'Save Changes' : 'Add Item') }}
+            </button>
+        </div>
+    </div>
+
+    <div class="compact-form" [formGroup]="itemForm">
+
+        <div class="alert alert-danger" *ngIf="formError">{{ formError }}</div>
+
+        <!-- ═══ SECTION 1: Basic Info + Variant Type ═══ -->
+        <div class="form-card">
+            <div class="grid-row grid-4">
+                <!-- Branch / Item Code -->
+                <div class="grid-col" *ngIf="showBranchField">
+                    <div class="form-group">
+                        <label>Branch <span class="text-danger">*</span></label>
+                        <div class="branch-selector-field" (click)="openBranchSelector()"
+                            [class.is-invalid]="selectedBranchIds.length === 0 && itemForm.get('branchId')?.touched">
+                            <span class="branch-display-text" [class.placeholder]="selectedBranchIds.length === 0">
+                                {{ branchDisplayText }}
+                            </span>
+                            <i class="bi bi-chevron-down"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-col" *ngIf="isEditing">
+                    <div class="form-group">
+                        <label>Item Code</label>
+                        <input type="text" class="form-control" [value]="editingItemCode" readonly disabled />
+                    </div>
+                </div>
+
+                <!-- Item Name -->
+                <div class="grid-col">
+                    <div class="form-group">
+                        <label>Item Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" placeholder="Enter Item Name" formControlName="itemName"
+                            [class.is-invalid]="itemForm.get('itemName')?.invalid && itemForm.get('itemName')?.touched" />
+                    </div>
+                </div>
+
+                <!-- Category -->
+                <div class="grid-col">
+                    <div class="field-with-action">
+                        <div class="form-group flex-1">
+                            <label>Category <span class="text-danger">*</span></label>
+                            <select class="form-select formMainSelectdiv" formControlName="categoryId"
+                                [class.is-invalid]="itemForm.get('categoryId')?.invalid && itemForm.get('categoryId')?.touched">
+                                <option [ngValue]="null">Select Category</option>
+                                <option *ngFor="let category of categories" [ngValue]="category.id">{{ category.categoryName }}</option>
+                            </select>
+                        </div>
+                        <button type="button" class="quick-add-btn" title="Add new category" (click)="openQuickAddCategory()">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Status -->
+                <div class="grid-col">
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select class="form-select formMainSelectdiv" formControlName="isActive">
+                            <option [ngValue]="true">Active</option>
+                            <option [ngValue]="false">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Variant Type Selector -->
+            <div class="variant-section">
+                <span class="section-label">Variant Type</span>
+                <div class="variant-type-row">
+                    <div class="vt-chip" *ngFor="let vt of variantTypes"
+                        [class.selected]="selectedVariantType === vt.value"
+                        [class.disabled]="vt.value !== VariantType.None && !isVariantTypeAllowed"
+                        (click)="onVariantChipClick(vt.value)">
+                        <div class="radio-dot" [class.active]="selectedVariantType === vt.value"></div>
+                        <div class="vt-text">
+                            <strong>{{ vt.label }}</strong>
+                            <small>{{ vt.description }}</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-row grid-3 mt-10" *ngIf="selectedVariantType !== VariantType.None">
+                    <div class="grid-col">
+                        <div class="form-group">
+                            <label>Base Unit</label>
+                            <input type="text" class="form-control" placeholder="e.g. kg, pcs" formControlName="baseUnit" />
+                        </div>
+                    </div>
+                    <div class="grid-col toggle-cell">
+                        <span class="toggle-text">Has Variants</span>
+                        <div class="form-check form-switch m-0">
+                            <input class="form-check-input" type="checkbox" formControlName="hasVariants"
+                                (change)="onHasVariantsChange()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ SECTION 2: Pricing + Tax/GST ═══ -->
+        <div class="form-card">
+            <div class="grid-row" [ngClass]="selectedVariantType === VariantType.Feature ? 'grid-3' : 'grid-7'">
+                <div class="grid-col">
+                    <div class="form-group">
+                        <label>HSN Code</label>
+                        <input type="text" class="form-control" placeholder="HSN Code" formControlName="hsnCode" inputmode="numeric" pattern="[0-9]*" [class.is-invalid]="itemForm.controls.hsnCode.invalid && itemForm.controls.hsnCode.touched" />
+                    </div>
+                    <div class="error-text" *ngIf="itemForm.controls.hsnCode.invalid && itemForm.controls.hsnCode.touched">
+                        HSN code must contain numbers only.
+                    </div>
+                </div>
+                <div class="grid-col" *ngIf="selectedVariantType !== VariantType.Feature">
+                    <div class="form-group">
+                        <label>Purchase Rate</label>
+                        <input type="number" class="form-control" placeholder="0" formControlName="purchaseRate" min="0" />
+                    </div>
+                </div>
+                <div class="grid-col" *ngIf="selectedVariantType !== VariantType.Feature">
+                    <div class="form-group">
+                        <label>Sales Rate <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" placeholder="0" formControlName="salesRate" min="0" />
+                    </div>
+                </div>
+                <div class="grid-col" *ngIf="selectedVariantType !== VariantType.Feature">
+                    <div class="form-group">
+                        <label>MRP</label>
+                        <input type="number" class="form-control" placeholder="0" formControlName="mrp" min="0" />
+                    </div>
+                </div>
+                <div class="grid-col" *ngIf="selectedVariantType !== VariantType.Feature">
+                    <div class="form-group">
+                        <label>Stock</label>
+                        <input type="number" class="form-control" placeholder="0" formControlName="stock" />
+                    </div>
+                </div>
+                <div class="grid-col">
+                    <div class="form-group">
+                        <label>Tax</label>
+                        <select class="form-select formMainSelectdiv" formControlName="tax">
+                            <option *ngFor="let t of taxOptions" [ngValue]="t">{{ t }}%</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid-col toggle-cell">
+                    <span class="toggle-text" style="font-weight: 400;">Serial No.</span>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input" type="checkbox" formControlName="serialNumberAvailable"
+                            id="serialNumberToggle" role="switch">
+                    </div>
+                    <span style="font-size:12px; color: #888;">
+                        {{ itemForm.controls.serialNumberAvailable.value ? 'Enabled' : 'Disabled' }}
+                    </span>
+                </div>
+                <div class="grid-col">
+                    <div class="gst-compact">
+                        <div class="gst-item">
+                            <span>Sales Inclusive</span>
+                            <div class="form-check form-switch m-0">
+                                <input class="form-check-input sm-switch" type="checkbox" formControlName="salesInclusive">
+                            </div>
+                        </div>
+                        <div class="gst-item">
+                            <span>Purchase Inclusive</span>
+                            <div class="form-check form-switch m-0">
+                                <input class="form-check-input sm-switch" type="checkbox" formControlName="purchaseInclusive">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ SECTION 3: Variants (conditional) ═══ -->
+        <div class="form-card" *ngIf="showVariants">
+            <div class="variants-header">
+                <span class="section-label">Variants</span>
+                <button class="add-variant-btn" type="button" (click)="addVariant()">
+                    <i class="bi bi-plus"></i> Add Variant
+                </button>
+            </div>
+
+            <div *ngIf="variants.length === 0" class="empty-variants">
+                No variants added yet. Click "Add Variant" to begin.
+            </div>
+
+            <!-- Variant Rows -->
+            <div class="variant-table-row" *ngFor="let variant of variants; let i = index" [formGroup]="variant">
+                <span class="vt-num">{{ i + 1 }}</span>
+                <div class="vt-cell vt-name">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" class="form-control" placeholder="Name" formControlName="name"
+                            [class.is-invalid]="variant.get('name')?.invalid && variant.get('name')?.touched" />
+                    </div>
+                </div>
+                <div class="vt-cell vt-sm">
+                    <div class="form-group">
+                        <label>Multiplier</label>
+                        <input type="number" class="form-control" placeholder="1" formControlName="multiplier" min="0" step="0.001" (input)="0" />
+                    </div>
+                </div>
+                <!-- Qty variant fields -->
+                <ng-container *ngIf="selectedVariantType === VariantType.Qty">
+                    <div class="vt-cell vt-sm">
+                        <div class="form-group">
+                            <label>Price</label>
+                            <input type="number" class="form-control" placeholder="0" formControlName="price" min="0" />
+                        </div>
+                    </div>
+                    <div class="vt-cell vt-sm">
+                        <div class="form-group">
+                            <label>MRP</label>
+                            <input type="number" class="form-control" placeholder="0" formControlName="mrp" min="0" />
+                        </div>
+                    </div>
+                    <div class="vt-cell vt-sm">
+                        <div class="form-group">
+                            <label>Stock</label>
+                            <div class="shared-stock-field">
+                                Shared Stock
+                            </div>
+                        </div>
+                    </div>
+                </ng-container>
+                <!-- Feature variant fields -->
+                <ng-container *ngIf="selectedVariantType === VariantType.Feature">
+                    <div class="vt-cell vt-sm">
+                        <div class="form-group">
+                            <label>Pur. Rate</label>
+                            <input type="number" class="form-control" placeholder="0" formControlName="purchaseRate" min="0" />
+                        </div>
+                    </div>
+                    <div class="vt-cell vt-sm">
+                        <div class="form-group">
+                            <label>Sale Rate</label>
+                            <input type="number" class="form-control" placeholder="0" formControlName="saleRate" min="0" (input)="0" />
+                        </div>
+                    </div>
+                    <div class="vt-cell vt-sm">
+                        <div class="form-group">
+                            <label>MRP</label>
+                            <input type="number" class="form-control" placeholder="0" formControlName="mrp" min="0" />
+                        </div>
+                    </div>
+                    <div class="vt-cell vt-sm">
+                        <div class="form-group">
+                            <label>Price (auto)</label>
+                            <input type="text" class="form-control" [value]="getVariantCalculatedPrice(i)" readonly disabled />
+                        </div>
+                    </div>
+                    <div class="vt-cell vt-sm">
+                        <div class="form-group">
+                            <label>Stock</label>
+                            <input type="number" class="form-control" placeholder="0" formControlName="stock" />
+                        </div>
+                    </div>
+                </ng-container>
+                <div class="vt-cell vt-name">
+                    <div class="form-group">
+                        <label>Barcode</label>
+                        <input type="text" class="form-control" placeholder="Optional" formControlName="barcode" />
+                    </div>
+                </div>
+                <button class="remove-v-btn" type="button" (click)="removeVariant(i)">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ═══ SECTION 4: Additional Details (Collapsible) ═══ -->
+        <div class="form-card collapse-card">
+            <div class="collapse-header" (click)="toggleAdditionalDetails()">
+                <div class="collapse-header-left">
+                    <i class="bi bi-sliders"></i>
+                    <span>Additional Details</span>
+                </div>
+                <i class="bi" [ngClass]="additionalDetailsOpen ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+            </div>
+            <div class="collapse-body" *ngIf="additionalDetailsOpen">
+                <div class="grid-row ">
+                    <div class="grid-col">
+                        <div class="form-group">
+                            <label>Item Class</label>
+                            <select class="form-select formMainSelectdiv" formControlName="itemClass">
+                                <option *ngFor="let option of itemClasses" [ngValue]="option.value">{{ option.label }}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-col">
+                        <div class="form-group">
+                            <label>Manufacturer</label>
+                            <select class="form-select formMainSelectdiv" formControlName="manufacturerId">
+                                <option *ngFor="let m of manufacturers" [ngValue]="m.id">{{ m.name }}</option>
+                            </select>
+                        </div>
+                    </div>
+                        <div class="grid-col">
+                        <div class="form-group">
+                            <label>Unit</label>
+                            <select class="form-select formMainSelectdiv" formControlName="unit">
+                                <option value="">Select Unit</option>
+                                <option value="KG">Kilogram - KG</option>
+                                <option value="G">Gram - G</option>
+                                <option value="L">Litre - L</option>
+                                <option value="ML">Millilitre - ML</option>
+                                <option value="PCS">Piece - PCS</option>
+                                <option value="BOX">Box - BOX</option>
+                                <option value="PACK">Pack - PACK</option>
+                                <option value="DZN">Dozen - DZN</option>
+                                <option value="M">Meter - M</option>
+                                <option value="CM">Centimeter - CM</option>
+                                <option value="IN">Inch - IN</option>
+                                <option value="FT">Foot - FT</option>
+                                <option value="SQM">Square Meter - SQM</option>
+                                <option value="SQFT">Square Foot - SQFT</option>
+                                <option value="BTL">Bottles - BTL</option>
+                                <option value="ROLL">Rolls - ROLL</option>
+                                <option value="NOS">Numbers - NOS</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-col">
+                        <div class="form-group">
+                            <label>Net Weight</label>
+                            <input type="number" class="form-control" placeholder="Net Weight" formControlName="netWeight" min="0" step="0.01" />
+                        </div>
+                    </div>
+                    <div class="grid-col">
+                        <div class="form-group">
+                            <label>Rack</label>
+                            <input type="text" class="form-control" placeholder="Rack Location" formControlName="rack" />
+                        </div>
+                    </div>
+                        <div class="grid-col" *ngIf="showSingleRegionalName">
+                        <div class="field-with-action">
+                            <div class="form-group flex-1">
+                                <label>{{ regionalNameLabel }}</label>
+                                <input type="text" class="form-control" [placeholder]="regionalNamePlaceholder" formControlName="regionalName" />
+                            </div>
+                            <button type="button" class="quick-add-btn translate-btn"
+                                title="Translate item name"
+                                [disabled]="isTranslating || !canTransliterate"
+                                (click)="openTransliterate()">
+                                <i class="bi" [ngClass]="isTranslating ? 'bi-hourglass-split' : 'bi-translate'"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+         
+                <!-- Multi-branch regional names -->
+                <div class="regional-names-section" *ngIf="!showSingleRegionalName && regionalBranches.length > 0">
+                    <span class="section-label" style="margin-top: 10px;">Regional Names</span>
+                    <div class="grid-row grid-3" style="margin-top: 6px;">
+                        <div class="grid-col" *ngFor="let rb of regionalBranches">
+                            <div class="field-with-action">
+                                <div class="form-group flex-1">
+                                    <label>{{ rb.branchName }} ({{ rb.regionalLanguage }})</label>
+                                    <input type="text" class="form-control"
+                                        [placeholder]="'Enter regional name in ' + rb.regionalLanguage"
+                                        [ngModel]="regionalNamesMap[rb.id]"
+                                        (ngModelChange)="regionalNamesMap[rb.id] = $event"
+                                        [ngModelOptions]="{standalone: true}" />
+                                </div>
+                                <button type="button" class="quick-add-btn translate-btn"
+                                    title="Translate item name"
+                                    [disabled]="isTranslating || !canTransliterateForBranch(rb.id)"
+                                    (click)="openTransliterateForBranch(rb.id)">
+                                    <i class="bi bi-translate"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ SECTION 5: Barcode & Image (Collapsible) ═══ -->
+        <div class="form-card collapse-card">
+            <div class="collapse-header" (click)="toggleBarcodeImage()">
+                <div class="collapse-header-left">
+                    <i class="bi bi-upc-scan"></i>
+                    <span>Barcode & Image</span>
+                </div>
+                <i class="bi" [ngClass]="barcodeImageOpen ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+            </div>
+            <div class="collapse-body" *ngIf="barcodeImageOpen">
+                <div class="grid-row grid-2">
+                    <div class="grid-col">
+                        <div class="form-group">
+                            <label>Barcode</label>
+                            <input type="text" class="form-control" placeholder="Enter Barcode (Optional)" formControlName="barcode" />
+                        </div>
+                    </div>
+                    <div class="grid-col">
+                        <div class="image-upload-box" (click)="fileInput.click()">
+                            <input #fileInput type="file" accept="image/*" (change)="onFileSelected($event)" style="display:none" />
+                            <div *ngIf="!selectedFile && !existingImageUrl" class="upload-placeholder">
+                                <i class="bi bi-image"></i>
+                                <span>Click to add item image</span>
+                            </div>
+                            <div *ngIf="existingImageUrl && !selectedFile" class="existing-image-preview">
+                                <img [src]="existingImageUrl" alt="Item image" />
+                                <div class="image-controls">
+                                    <small>{{ existingImageUrl.split('/').pop() }}</small>
+                                    <button class="rm-file" type="button" (click)="removeFile(); $event.stopPropagation()" title="Remove image">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div *ngIf="selectedFile" class="file-selected">
+                                <i class="bi bi-check-circle-fill"></i>
+                                <span>{{ selectedFile.name }}</span>
+                                <button class="rm-file" type="button" (click)="removeFile(); $event.stopPropagation()">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Quick Add Category Dialog -->
+<ng-template #quickAddCategoryDialog>
+    <form [formGroup]="categoryForm" (ngSubmit)="submitQuickCategory()">
+        <div class="dialog-header">
+            <h3>Quick Add Category</h3>
+            <button class="close-btn" type="button" (click)="closeQuickAddCategory()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div mat-dialog-content class="dialog-body">
+            <div class="paddindSpace">
+                <div class="filter-inputs">
+                    <div class="row rowAllSpaceMain">
+                        <div class="col-sm-12 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Category Name</label>
+                                <input type="text" class="form-control" placeholder="Enter category name"
+                                    formControlName="categoryName" />
+                                <div class="error-text"
+                                    *ngIf="categoryForm.controls.categoryName.invalid && categoryForm.controls.categoryName.touched">
+                                    Category name is required.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="dialog-actions">
+            <div class="buttonMaxMain">
+                <button class="bordered-button" type="button" (click)="closeQuickAddCategory()" [disabled]="isSavingCategory">
+                    Cancel
+                </button>
+                <button class="main-button" type="submit" [disabled]="isSavingCategory">
+                    {{ isSavingCategory ? 'Saving...' : 'Add Category' }}
+                </button>
+            </div>
+        </div>
+    </form>
+</ng-template>
+
+<!-- Transliteration Dialog -->
+<ng-template #transliterationDialog>
+    <div class="tl-dialog">
+        <div class="tl-header">
+            <div class="tl-header-left">
+                <div class="tl-icon">
+                    <i class="bi bi-translate"></i>
+                </div>
+                <div>
+                    <h3>Select Regional Name</h3>
+                    <p class="tl-sub">
+                        "<strong>{{ transliterateSourceText }}</strong>"
+                        <span class="tl-lang-badge" *ngIf="transliterationTargetBranchId !== null">{{ getBranchRegionalLanguage(transliterationTargetBranchId) }}</span>
+                        <span class="tl-lang-badge" *ngIf="transliterationTargetBranchId === null && selectedBranchRegionalLanguage">{{ selectedBranchRegionalLanguage }}</span>
+                    </p>
+                </div>
+            </div>
+            <button class="tl-close" type="button" (click)="closeTransliterate()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="tl-body">
+            <div *ngIf="isTranslating" class="tl-loading">
+                <div class="tl-spinner"></div>
+                <span>Fetching transliterations...</span>
+            </div>
+            <div *ngIf="!isTranslating && transliterationSuggestions.length === 0" class="tl-empty">
+                <i class="bi bi-emoji-frown"></i>
+                <span>No suggestions found. Try a different item name.</span>
+            </div>
+            <div class="tl-options" *ngIf="!isTranslating && transliterationSuggestions.length > 0">
+                <button type="button" class="tl-option"
+                    *ngFor="let suggestion of transliterationSuggestions; let i = index"
+                    (click)="selectTransliteration(suggestion)">
+                    <span class="tl-option-num">{{ i + 1 }}</span>
+                    <span class="tl-option-text">{{ suggestion }}</span>
+                    <i class="bi bi-arrow-right-short tl-option-arrow"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</ng-template>
+
+<!-- Branch Selector Dialog -->
+<ng-template #branchSelectorDialog>
+    <div class="dialog-header">
+        <h3>Select Branches</h3>
+        <button class="close-btn" type="button" (click)="closeBranchSelector()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <div mat-dialog-content class="dialog-body">
+        <div class="paddindSpace">
+            <div class="branch-check-list">
+                <label class="branch-check-item all-branches-item">
+                    <input type="checkbox" class="form-check-input" [checked]="tempAllBranches" (change)="toggleAllBranches()">
+                    <span>All Branches</span>
+                </label>
+                <div class="branch-check-divider"></div>
+                <label class="branch-check-item" *ngFor="let branch of branches">
+                    <input type="checkbox" class="form-check-input" [checked]="isBranchTempSelected(branch.id)" (change)="toggleBranch(branch.id)">
+                    <span>{{ branch.branchName }}</span>
+                </label>
+            </div>
+        </div>
+    </div>
+    <div class="dialog-actions">
+        <div class="buttonMaxMain">
+            <button class="bordered-button" type="button" (click)="closeBranchSelector()">Cancel</button>
+            <button class="main-button" type="button" (click)="confirmBranchSelection()" [disabled]="tempSelectedBranchIds.length === 0">
+                Confirm
+            </button>
+        </div>
+    </div>
+</ng-template>
+
+<!-- Settings Restricted Dialog -->
+<ng-template #permissionDeniedDialog>
+    <div class="dialog-header">
+        <h3>Feature Disabled</h3>
+        <button class="close-btn" (click)="closePermissionDialog()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <div mat-dialog-content class="dialog-body">
+        <div class="paddindSpace">
+            <p class="permission-denied-msg">
+                <strong>{{ deniedAction }}</strong> is disabled for this branch. Please enable it in General Settings.
+            </p>
+        </div>
+    </div>
+    <div class="dialog-actions">
+        <div class="buttonMaxMain single-btn">
+            <button class="main-button" (click)="closePermissionDialog()">OK</button>
+        </div>
+    </div>
+</ng-template>

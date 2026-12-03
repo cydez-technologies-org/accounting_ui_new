@@ -1,0 +1,228 @@
+.breadcrumb-container {
+    width: 100%;
+
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 500;
+
+        .crumb {
+            color: #6d6d6d;
+            text-decoration: none;
+
+            &:hover {
+                text-decoration: underline;
+            }
+
+            &.active {
+                color: var(--primary-color);
+            }
+        }
+
+        .divider {
+            color: #b4b4b4;
+            font-size: 18px;
+            line-height: 0;
+        }
+    }
+}
+
+// 
+.search-box {
+    background: #f5f5f5;
+    border-radius: 10px;
+    border: 1px solid #EDEDED;
+    padding: 9px 12px;
+    width: 100%;
+    max-width: 445px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+
+
+    @media (max-width: 768px) {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    i {
+        color: #999;
+        margin-right: 0;
+        font-size: 14px;
+
+        @media (max-width: 768px) {
+            font-size: 12px;
+        }
+    }
+
+    input {
+        border: none;
+        outline: none;
+        background: transparent;
+        width: 100%;
+        font-size: 14px;
+        color: #333;
+
+        @media (max-width: 768px) {
+            font-size: 12px;
+        }
+
+        &::placeholder {
+            color: #999;
+        }
+    }
+
+
+}
+
+@media (max-width: 768px) {
+    .searchBtn {
+        .bordered-button {
+            width: 100%;
+        }
+    }
+}
+
+/* Footer Styles */
+.table-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 15px;
+
+    p {
+        color: #363636;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    /* Pagination */
+    .pagination-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+
+        button {
+            border: none;
+            background: #f2f2f2;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #545454;
+            min-width: 32px;
+            text-align: center;
+
+            &.active {
+                background: var(--primary-color);
+                color: #fff;
+            }
+        }
+    }
+
+    /* Rows per page */
+    .rows-per-page {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+
+        span {
+            font-size: 14px;
+            color: #363636;
+        }
+
+        select {
+            padding: 6px 8px;
+            border-radius: 6px;
+            background-color: #F7F7F7;
+            border: 1px solid #EDEDED;
+        }
+    }
+}
+
+
+@media (max-width: 768px) {
+    .table-footer {
+        justify-content: center;
+        text-align: center;
+
+        p {
+            width: 100%;
+        }
+    }
+}
+
+@media (max-width: 480px) {
+    .pagination-controls button {
+        padding: 5px 10px;
+        font-size: 13px;
+    }
+
+    .rows-per-page {
+        width: 100%;
+        justify-content: center;
+    }
+}
+.inventory-grid-container {
+
+    height: calc(100dvh - 308px);
+  overflow: auto;
+    border-radius: 8px 8px 0px 0px;
+    border: 1px solid #EDEDED;
+    background: #fff;
+    border-bottom: none;
+    border-top: none;
+}
+
+// .boxHeightMainAll {
+//     overflow: auto;
+//     height: calc(100dvh - 215px);
+//     padding-right: 10px;
+// }
+
+::ng-deep .action-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .action-icon-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background 0.2s, color 0.2s;
+
+        &.edit-btn {
+            color: #4f46e5;
+
+            &:hover {
+                background: #eef2ff;
+            }
+        }
+
+        &.delete-btn {
+            color: #dc2626;
+
+            &:hover {
+                background: #fef2f2;
+            }
+        }
+
+        &:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+    }
+}

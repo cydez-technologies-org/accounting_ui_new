@@ -1,0 +1,137 @@
+<div class="main-section">
+
+  <div class="page-header">
+    <div class="custom-header">
+      <div class="content">
+        <h1>Cake Orders</h1>
+      </div>
+      <div class="action-button-container">
+        <button class="main-button" (click)="newOrder()">New Cake Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="text" [(ngModel)]="searchTerm" (input)="applyFilter()" placeholder="Search by order #, customer..." />
+      <i class="bi bi-x-circle-fill search-clear" *ngIf="searchTerm" (click)="clearSearch()"></i>
+    </div>
+    <div class="status-filter">
+      <select [(ngModel)]="statusFilter" (ngModelChange)="onStatusChange()">
+        <option value="all">All Orders</option>
+        <option value="Pending">Pending</option>
+        <option value="Completed">Completed</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-state">
+    <i class="bi bi-arrow-repeat spin"></i> Loading orders...
+  </div>
+
+  <!-- Empty -->
+  <div *ngIf="!isLoading && filteredOrders.length === 0" class="empty-state">
+    <i class="bi bi-cake2"></i>
+    <p>No cake orders found</p>
+  </div>
+
+  <!-- Orders -->
+  <div class="orders-list" *ngIf="!isLoading && filteredOrders.length > 0">
+    <div class="order-card" *ngFor="let order of filteredOrders"
+      [class.expanded]="expandedOrderId === order.id">
+
+      <div class="order-card-header" (click)="toggleExpand(order.id)">
+        <div class="order-info">
+          <span class="order-no">{{order.orderNo}}</span>
+          <span class="status-badge" [ngClass]="getStatusClass(order.status)">{{order.status}}</span>
+        </div>
+        <div class="order-customer">
+          <strong>{{order.customerName}}</strong>
+          <span *ngIf="order.customerPhone" class="phone">{{order.customerPhone}}</span>
+        </div>
+        <div class="order-dates">
+          <div class="date-item">
+            <small>Ordered</small>
+            <span>{{formatDate(order.orderDate)}}</span>
+          </div>
+          <div class="date-item">
+            <small>Delivery</small>
+            <span class="delivery-date">{{formatDate(order.deliveryDate)}}</span>
+          </div>
+        </div>
+        <div class="order-amounts">
+          <div class="amount-item">
+            <small>Total</small>
+            <span>&#8377;{{order.totalAmount.toFixed(2)}}</span>
+          </div>
+          <ng-container *ngIf="order.status !== 'Completed'">
+            <div class="amount-item">
+              <small>Advance</small>
+              <span class="advance">&#8377;{{order.advanceAmount.toFixed(2)}}</span>
+            </div>
+            <div class="amount-item">
+              <small>Balance</small>
+              <span class="balance">&#8377;{{order.balanceAmount.toFixed(2)}}</span>
+            </div>
+          </ng-container>
+          <ng-container *ngIf="order.status === 'Completed'">
+            <div class="amount-item">
+              <small>Status</small>
+              <span class="paid-label"><i class="bi bi-check-circle-fill"></i> Paid</span>
+            </div>
+          </ng-container>
+        </div>
+        <i class="bi" [ngClass]="expandedOrderId === order.id ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+      </div>
+
+      <!-- Expanded Details -->
+      <div class="order-details" *ngIf="expandedOrderId === order.id">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Cake</th>
+              <th>Flavour</th>
+              <th>Weight</th>
+              <th>Qty</th>
+              <th>Rate</th>
+              <th>Amount</th>
+              <th>Message</th>
+              <th>Design</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of order.items; let i = index">
+              <td>{{i + 1}}</td>
+              <td><strong>{{item.cakeName}}</strong></td>
+              <td>{{item.cakeFlavour || '-'}}</td>
+              <td>{{item.weight}}</td>
+              <td>{{item.quantity}}</td>
+              <td>&#8377;{{item.rate.toFixed(2)}}</td>
+              <td><strong>&#8377;{{item.amount.toFixed(2)}}</strong></td>
+              <td>{{item.remarks || '-'}}</td>
+              <td>{{item.cakeDesign || '-'}}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="order-remarks" *ngIf="order.remarks">
+          <strong>Remarks:</strong> {{order.remarks}}
+        </div>
+
+        <div class="order-actions">
+          <button class="delivery-btn" *ngIf="order.status === 'Pending'" (click)="goToDelivery(order)">
+            <i class="bi bi-bag-check"></i> Convert to Sale
+          </button>
+          <button class="cancel-order-btn" *ngIf="order.status === 'Pending'" (click)="cancelOrder(order)">
+            <i class="bi bi-x-circle"></i> Cancel Order
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

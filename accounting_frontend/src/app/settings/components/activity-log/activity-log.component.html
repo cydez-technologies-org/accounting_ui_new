@@ -1,0 +1,122 @@
+<div class="main-section">
+
+    <div class="page-header">
+        <div class="custom-header">
+            <div class="content">
+                <h1>Activity Log</h1>
+            </div>
+        </div>
+    </div>
+
+    <!-- Single container -->
+    <div class="single-container scrollable-content">
+
+    <!-- Filters -->
+    <div class="filters-section">
+        <div class="filter-row">
+            <div class="filter-item">
+                <label>From Date</label>
+                <input type="date" [(ngModel)]="fromDate" class="filter-input" />
+            </div>
+            <div class="filter-item">
+                <label>To Date</label>
+                <input type="date" [(ngModel)]="toDate" class="filter-input" />
+            </div>
+            <div class="filter-item">
+                <label>User</label>
+                <select [(ngModel)]="selectedUserId" class="filter-input">
+                    <option value="">All Users</option>
+                    <option *ngFor="let user of users" [value]="user.userId">
+                        {{ user.fullName || user.email }}
+                    </option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label>Action</label>
+                <select [(ngModel)]="selectedAction" class="filter-input">
+                    <option value="">All Actions</option>
+                    <option *ngFor="let action of actionTypes" [value]="action">
+                        {{ formatAction(action) }}
+                    </option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label>Search</label>
+                <input type="text" [(ngModel)]="searchTerm" placeholder="Search description..."
+                    class="filter-input" (keyup.enter)="applyFilters()" />
+            </div>
+            <div class="filter-actions">
+                <button class="btn-apply" (click)="applyFilters()">
+                    <i class="bi bi-funnel"></i> Apply
+                </button>
+                <button class="btn-clear" (click)="clearFilters()">
+                    <i class="bi bi-x-circle"></i> Clear
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results count -->
+    <div class="results-info" *ngIf="!loading">
+        <span>Showing {{ logs.length }} of {{ totalCount }} records</span>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-spinner" *ngIf="loading">
+        <div class="spinner"></div>
+        <span>Loading activity logs...</span>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container" *ngIf="!loading">
+        <table class="log-table">
+            <thead>
+                <tr>
+                    <th class="col-date">Date & Time</th>
+                    <th class="col-user">User</th>
+                    <th class="col-role">Role</th>
+                    <th class="col-action">Action</th>
+                    <th class="col-desc">Description</th>
+                    <th class="col-ip">IP Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let log of logs">
+                    <td class="col-date">{{ formatDate(log.timestamp) }}</td>
+                    <td class="col-user">
+                        <div class="user-info">
+                            <span class="user-name">{{ log.userName || '-' }}</span>
+                            <span class="user-email">{{ log.userEmail || '' }}</span>
+                        </div>
+                    </td>
+                    <td class="col-role">
+                        <span class="role-badge">{{ log.role || '-' }}</span>
+                    </td>
+                    <td class="col-action">
+                        <span class="action-badge" [style.background-color]="getActionColor(log.action) + '1A'"
+                            [style.color]="getActionColor(log.action)">
+                            {{ formatAction(log.action) }}
+                        </span>
+                    </td>
+                    <td class="col-desc">{{ log.description || '-' }}</td>
+                    <td class="col-ip">{{ log.ipAddress || '-' }}</td>
+                </tr>
+                <tr *ngIf="logs.length === 0">
+                    <td colspan="6" class="no-data">No activity logs found for the selected filters.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="totalPages > 1">
+        <button class="page-btn" (click)="goToPage(page - 1)" [disabled]="page === 1">
+            <i class="bi bi-chevron-left"></i>
+        </button>
+        <span class="page-info">Page {{ page }} of {{ totalPages }}</span>
+        <button class="page-btn" (click)="goToPage(page + 1)" [disabled]="page >= totalPages">
+            <i class="bi bi-chevron-right"></i>
+        </button>
+    </div>
+    </div>
+</div>

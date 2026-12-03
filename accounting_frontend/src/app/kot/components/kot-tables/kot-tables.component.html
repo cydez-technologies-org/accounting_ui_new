@@ -1,0 +1,185 @@
+<div class="kot-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="custom-header">
+      <div class="content">
+        <h1>Kitchen Order Ticket</h1>
+      </div>
+      <div class="branch-selector" *ngIf="branches.length > 0">
+        <select class="branch-dropdown" (change)="onBranchChange(+$any($event.target).value)">
+          <option *ngFor="let b of branches; let i = index" [value]="i" [selected]="b.id === selectedBranch?.id"
+            [disabled]="!isBranchSubscribed(b.id)">
+            {{ b.branchName }}{{ !isBranchSubscribed(b.id) ? ' (Not Subscribed)' : '' }}
+          </option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="state-box">
+    <div class="spinner"></div>
+    <p>Loading…</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="!isLoading && loadError" class="state-box error">
+    <i class="bi bi-exclamation-circle"></i>
+    <p>{{ loadError }}</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !loadError">
+
+    <!-- ── Combined: Order Type + Select Table ─────────────── -->
+    <div class="section combined-section">
+
+      <!-- Order Type (inline) -->
+      <div class="order-type-row" *ngIf="orderTypes.length > 0">
+        <div class="section-label">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none">
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7 2v20M21 15V2a5 5 0 0 0-5 5v6h3.5a1.5 1.5 0 0 1 0 3H16v4" stroke="currentColor"
+              stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Order Type
+        </div>
+        <div class="order-type-chips">
+          <button
+            *ngFor="let ot of orderTypes"
+            class="order-chip"
+            type="button"
+            [class.selected]="selectedOrderType?.id === ot.id"
+            (click)="selectOrderType(ot)">
+            <i [class]="'bi ' + getOrderTypeIcon(ot.name)"></i>
+            {{ ot.name }}
+          </button>
+        </div>
+      </div>
+
+      <div class="section-divider" *ngIf="!isNonTableOrderType"></div>
+
+      <!-- Select Table -->
+      <div class="section-header" *ngIf="!isNonTableOrderType">
+        <div class="section-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          {{ isMergeMode ? 'Select Tables to Merge' : 'Select Table' }}
+        </div>
+        <div class="section-header-actions">
+          <button class="merge-toggle-btn" type="button" [class.active]="isMergeMode" (click)="toggleMergeMode()">
+            <i class="bi" [ngClass]="isMergeMode ? 'bi-x-lg' : 'bi-link-45deg'"></i>
+            {{ isMergeMode ? 'Cancel' : 'Merge Tables' }}
+          </button>
+          <span class="table-count-badge">{{ tables.length }} Tables</span>
+        </div>
+      </div>
+
+      <!-- Merge info banner -->
+      <div class="merge-info-banner" *ngIf="isMergeMode && !isNonTableOrderType">
+        <i class="bi bi-info-circle-fill"></i>
+        <span *ngIf="mergedTables.length < 2">Select at least 2 tables to merge into a single KOT</span>
+        <span *ngIf="mergedTables.length >= 2">Merging: <strong>{{ mergedTablesDisplay }}</strong></span>
+      </div>
+
+      <!-- Search + Legend row -->
+      <div class="search-legend-row" *ngIf="!isNonTableOrderType">
+        <div class="search-box">
+          <i class="bi bi-search"></i>
+          <input
+            type="text"
+            [(ngModel)]="searchTerm"
+            placeholder="Search table..."
+          />
+          <i class="bi bi-x-circle-fill search-clear" *ngIf="searchTerm" (click)="searchTerm = ''"></i>
+        </div>
+
+        <div class="status-legend">
+          <span class="legend-item"><span class="dot dot-empty"></span>Empty</span>
+          <span class="legend-item"><span class="dot dot-occupied"></span>Occupied</span>
+          <span class="legend-item"><span class="dot dot-delay"></span>Order Delay</span>
+          <span class="legend-item"><span class="dot dot-served"></span>Order Served</span>
+        </div>
+      </div>
+
+      <!-- No tables configured -->
+      <div *ngIf="tables.length === 0 && !isNonTableOrderType" class="state-box">
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none">
+          <path d="M3 10H21M3 10V19C3 19.5523 3.44772 20 4 20H20C20.5523 20 21 19.5523 21 19V10M3 10L5 4H19L21 10"
+            stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p>No tables configured.<br>Go to <strong>Company Settings → Shop</strong> and set <em>Number of Tables</em>.</p>
+      </div>
+
+      <!-- Table Grid -->
+      <div class="table-grid" *ngIf="tables.length > 0 && !isNonTableOrderType">
+        <button
+          *ngFor="let table of filteredTables"
+          type="button"
+          [class]="getTableCardClass(table)"
+          (click)="selectTable(table)">
+
+          <!-- Occupied: people icon -->
+          <svg *ngIf="table.status === 'Occupied'" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+
+          <!-- Empty / other: chair icon -->
+          <svg *ngIf="table.status !== 'Occupied'" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M6 19v-3M10 19v-3" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 13v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2H4z" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 13h12" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+
+          <span class="table-label">{{ table.tableName || table.label }}</span>
+        </button>
+      </div>
+
+      <div *ngIf="filteredTables.length === 0 && searchTerm && !isNonTableOrderType" class="no-results">
+        No tables match "<strong>{{ searchTerm }}</strong>"
+      </div>
+  <div class="add-item-bar" *ngIf="!isLoading && !loadError">
+    <!-- Normal mode -->
+    <button
+      *ngIf="!isMergeMode"
+      class="add-item-btn"
+      type="button"
+      [disabled]="!selectedOrderType || (!isNonTableOrderType && !selectedTable)"
+      (click)="proceedToOrder()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+        <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      Add Item
+    </button>
+    <!-- Merge mode -->
+    <button
+      *ngIf="isMergeMode"
+      class="add-item-btn merge-proceed-btn"
+      type="button"
+      [disabled]="!canProceedMerge"
+      (click)="proceedToOrder()">
+      <i class="bi bi-link-45deg"></i>
+      Merge {{ mergedTables.length }} Tables & Add Items
+    </button>
+  </div>
+    </div>
+
+  </ng-container>
+
+  <!-- Fixed Add Item button -->
+
+
+</div>

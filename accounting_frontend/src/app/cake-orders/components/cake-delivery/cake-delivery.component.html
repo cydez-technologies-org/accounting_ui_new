@@ -1,0 +1,281 @@
+<!-- Receipt Success Screen -->
+<div class="main-section" *ngIf="showReceipt && completedOrder">
+  <div class="receipt-success-container">
+    <div class="receipt-success-card">
+      <div class="success-header">
+        <i class="bi bi-check-circle-fill"></i>
+        <h2>Converted to Sale!</h2>
+        <p class="order-no-display">{{completedOrder.orderNo}}</p>
+      </div>
+
+      <div class="receipt-summary">
+        <div class="receipt-row">
+          <span>Customer</span>
+          <strong>{{completedOrder.customerName}}</strong>
+        </div>
+        <div class="receipt-divider"></div>
+
+        <!-- Cake items -->
+        <div class="receipt-row" *ngFor="let item of completedOrder.items">
+          <span>{{item.cakeName}} ({{item.weight}} x {{item.quantity}})</span>
+          <strong>&#8377;{{item.amount.toFixed(2)}}</strong>
+        </div>
+
+        <!-- Extra items -->
+        <div class="receipt-row extra" *ngFor="let item of completedOrder.extraItems">
+          <span><i class="bi bi-plus-circle"></i> {{item.itemName}} x {{item.quantity}}</span>
+          <strong>&#8377;{{item.amount.toFixed(2)}}</strong>
+        </div>
+
+        <div class="receipt-divider"></div>
+        <div class="receipt-row" *ngIf="completedOrder.extraItemsTotal > 0">
+          <span>Cake Order Total</span>
+          <strong>&#8377;{{completedOrder.totalAmount.toFixed(2)}}</strong>
+        </div>
+        <div class="receipt-row" *ngIf="completedOrder.extraItemsTotal > 0">
+          <span>Extra Items Total</span>
+          <strong>&#8377;{{completedOrder.extraItemsTotal.toFixed(2)}}</strong>
+        </div>
+        <div class="receipt-row total">
+          <span>Grand Total</span>
+          <strong>&#8377;{{completedOrder.grandTotal.toFixed(2)}}</strong>
+        </div>
+        <div class="receipt-row advance">
+          <span>Advance Paid</span>
+          <strong>- &#8377;{{completedOrder.advanceAmount.toFixed(2)}}</strong>
+        </div>
+        <div class="receipt-row balance-paid">
+          <span>Balance Paid ({{completedOrder.balancePaymentMethod}})</span>
+          <strong>&#8377;{{completedOrder.finalBalance.toFixed(2)}}</strong>
+        </div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-row fully-paid">
+          <span>Status</span>
+          <strong>FULLY PAID</strong>
+        </div>
+      </div>
+
+      <div class="receipt-actions">
+        <button class="print-btn" (click)="printReceipt()">
+          <i class="bi bi-printer"></i> Print Sale Receipt
+        </button>
+        <button class="done-btn" (click)="goBack()">
+          <i class="bi bi-arrow-right"></i> Go to Orders
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Convert to Sale Form -->
+<div class="main-section" *ngIf="!showReceipt">
+
+  <div *ngIf="isLoading" class="loading-state">
+    <i class="bi bi-arrow-repeat spin"></i> Loading order...
+  </div>
+
+  <div class="delivery-container" *ngIf="!isLoading && order">
+    <div class="delivery-card">
+      <div class="card-header">
+        <div class="header-left">
+          <h3><i class="bi bi-receipt"></i> Convert to Sale - {{order.orderNo}}</h3>
+          <span class="status-badge status-pending">{{order.status}}</span>
+        </div>
+      </div>
+
+      <!-- Customer Info -->
+      <div class="info-section">
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Customer</label>
+            <span>{{order.customerName}}</span>
+          </div>
+          <div class="info-item" *ngIf="order.customerPhone">
+            <label>Phone</label>
+            <span>{{order.customerPhone}}</span>
+          </div>
+          <div class="info-item">
+            <label>Order Date</label>
+            <span>{{formatDate(order.orderDate)}}</span>
+          </div>
+          <div class="info-item">
+            <label>Delivery Date</label>
+            <span class="highlight">{{formatDate(order.deliveryDate)}}</span>
+          </div>
+          <div class="info-item" *ngIf="order.deliveryTime">
+            <label>Delivery Time</label>
+            <span class="highlight">{{order.deliveryTime}}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cake Items -->
+      <div class="items-section">
+        <h4><i class="bi bi-cake2"></i> Cake Items</h4>
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Cake</th>
+              <th>Flavour</th>
+              <th>Weight</th>
+              <th>Qty</th>
+              <th>Rate</th>
+              <th>Amount</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of order.items; let i = index">
+              <td>{{i + 1}}</td>
+              <td><strong>{{item.cakeName}}</strong></td>
+              <td>{{item.cakeFlavour || '-'}}</td>
+              <td>{{item.weight}}</td>
+              <td>{{item.quantity}}</td>
+              <td>&#8377;{{item.rate.toFixed(2)}}</td>
+              <td><strong>&#8377;{{item.amount.toFixed(2)}}</strong></td>
+              <td>{{item.remarks || '-'}}</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="6" class="text-right"><strong>Cake Subtotal</strong></td>
+              <td colspan="2"><strong>&#8377;{{order.totalAmount.toFixed(2)}}</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Extra Items Section -->
+      <div class="items-section extra-items-section">
+        <div class="section-header">
+          <h4><i class="bi bi-plus-square"></i> Extra Items</h4>
+          <div class="extra-btns">
+            <button class="add-item-btn" (click)="toggleItemPicker()">
+              <i class="bi bi-search"></i> Add from Items
+            </button>
+            <button class="add-item-btn custom" (click)="addCustomExtraItem()">
+              <i class="bi bi-pencil"></i> Add Custom
+            </button>
+          </div>
+        </div>
+
+        <!-- Item Picker Dropdown -->
+        <div class="item-picker" *ngIf="showItemPicker">
+          <div class="picker-search">
+            <i class="bi bi-search"></i>
+            <input type="text" [(ngModel)]="pickerSearch" (input)="filterPickerItems()" placeholder="Search items by name or barcode..." autofocus />
+            <button class="close-picker" (click)="showItemPicker = false"><i class="bi bi-x"></i></button>
+          </div>
+          <div class="picker-list">
+            <div class="picker-item" *ngFor="let item of filteredPickerItems | slice:0:10" (click)="addExtraItem(item)">
+              <div class="picker-item-info">
+                <strong>{{item.itemName}}</strong>
+                <small>{{item.categoryName}} | {{item.itemCode}}</small>
+              </div>
+              <span class="picker-rate">&#8377;{{(item.gstInSalesRate || item.salesRate || 0).toFixed(2)}}</span>
+            </div>
+            <div *ngIf="filteredPickerItems.length === 0" class="picker-empty">No items found</div>
+          </div>
+        </div>
+
+        <!-- Extra Items Table -->
+        <table class="items-table extra-table" *ngIf="extraItems.length > 0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Item Name</th>
+              <th>Qty</th>
+              <th>Rate</th>
+              <th>Amount</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of extraItems; let i = index">
+              <td>{{i + 1}}</td>
+              <td>
+                <input *ngIf="!item.itemId" type="text" [(ngModel)]="item.itemName" placeholder="Item name" class="inline-input" />
+                <strong *ngIf="item.itemId">{{item.itemName}}</strong>
+              </td>
+              <td>
+                <input type="number" [(ngModel)]="item.quantity" (ngModelChange)="updateExtraItem(i)" min="1" class="inline-input qty" />
+              </td>
+              <td>
+                <input type="number" [(ngModel)]="item.rate" (ngModelChange)="updateExtraItem(i)" min="0" class="inline-input rate" />
+              </td>
+              <td><strong>&#8377;{{item.amount.toFixed(2)}}</strong></td>
+              <td>
+                <button class="remove-btn" (click)="removeExtraItem(i)"><i class="bi bi-trash"></i></button>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" class="text-right"><strong>Extra Items Total</strong></td>
+              <td colspan="2"><strong>&#8377;{{extraItemsTotal.toFixed(2)}}</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div *ngIf="extraItems.length === 0" class="no-extra-items">
+          <i class="bi bi-info-circle"></i> No extra items added. Click above to add items if needed.
+        </div>
+      </div>
+
+      <!-- Payment Summary -->
+      <div class="payment-section">
+        <h4><i class="bi bi-wallet2"></i> Payment Summary</h4>
+        <div class="payment-grid">
+          <div class="payment-row">
+            <span>Cake Order Amount</span>
+            <span class="amount">&#8377;{{order.totalAmount.toFixed(2)}}</span>
+          </div>
+          <div class="payment-row" *ngIf="extraItemsTotal > 0">
+            <span>Extra Items</span>
+            <span class="amount">+ &#8377;{{extraItemsTotal.toFixed(2)}}</span>
+          </div>
+          <div class="payment-row grand-total">
+            <span><strong>Grand Total</strong></span>
+            <span class="amount"><strong>&#8377;{{grandTotal.toFixed(2)}}</strong></span>
+          </div>
+          <div class="payment-row paid">
+            <span><i class="bi bi-check-circle"></i> Advance Paid ({{order.advancePaymentMethod}})</span>
+            <span class="amount">- &#8377;{{order.advanceAmount.toFixed(2)}}</span>
+          </div>
+          <div class="payment-row balance-due">
+            <span><strong>Balance Payable Now</strong></span>
+            <span class="amount balance-amount">&#8377;{{finalBalance.toFixed(2)}}</span>
+          </div>
+        </div>
+
+        <div class="payment-method-select">
+          <label>Balance Payment Method</label>
+          <select [(ngModel)]="balancePaymentMethod">
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Card">Card</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Remarks -->
+      <div class="remarks-section" *ngIf="order.remarks">
+        <strong>Order Remarks:</strong> {{order.remarks}}
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button class="back-btn" (click)="goBack()">
+          <i class="bi bi-arrow-left"></i> Back
+        </button>
+        <button class="complete-btn" (click)="completeOrder()" [disabled]="isCompleting || order.status !== 'Pending'">
+          <i class="bi bi-bag-check" *ngIf="!isCompleting"></i>
+          <i class="bi bi-arrow-repeat spin" *ngIf="isCompleting"></i>
+          {{isCompleting ? 'Processing...' : 'Convert to Sale & Collect Balance'}}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

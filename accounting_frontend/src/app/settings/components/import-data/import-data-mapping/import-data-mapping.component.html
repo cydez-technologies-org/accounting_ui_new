@@ -1,0 +1,86 @@
+<div class="mapping-container" *ngIf="mappingForm">
+  <div class="header-row">
+    <div>
+      <h2>Map Your Columns</h2>
+      <p class="subtitle">We auto-detected your columns. Adjust if needed.</p>
+    </div>
+    <div class="top-actions">
+      <span class="mapped-count">{{ mappedCount }} of {{ fields.length }} columns mapped</span>
+      <button class="bordered-button" type="button" (click)="onCancel()">Cancel</button>
+      <button class="main-button" type="button" (click)="onUpload()">
+        <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+          <path d="M10 3v10m0-10L6 7m4-4 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 13v3h12v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Upload {{ rowCount | number }} Items
+      </button>
+    </div>
+  </div>
+
+  <div class="file-chip">
+    <div class="file-pill">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <path d="M6 2h7l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" stroke="#2563eb" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M13 2v5h5" stroke="#2563eb" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+      <span class="file-name">{{ fileName }}</span>
+    </div>
+    <span class="file-rows">{{ rowCount | number }} rows</span>
+  </div>
+
+  <div class="form-card">
+    <div class="grid-row grid-3">
+      <div class="grid-col" *ngFor="let field of fields">
+        <div class="form-group">
+          <label>{{ field.label }} <span *ngIf="field.required" class="text-danger">*</span></label>
+          <div class="select-wrapper">
+            <select class="form-select formMainSelectdiv" [formControl]="control(field.key)">
+              <option [ngValue]="null">- None -</option>
+              <option *ngFor="let header of detectedHeaders" [ngValue]="header">{{ header }}</option>
+            </select>
+            <svg class="select-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none">
+              <path d="M5 7l5 6 5-6" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none">
+        <path d="M6 2h7l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" stroke="#2563eb" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M13 2v5h5" stroke="#2563eb" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="info-main">
+      <div class="info-title">{{ rowCount | number }} Items Found</div>
+      <div class="info-sub">File will be sent directly to the server.</div>
+    </div>
+    <div class="info-alert">
+      <span class="alert-icon">!</span>
+      <span>Duplicate items will be skipped. Errors will be shown after upload.</span>
+    </div>
+  </div>
+
+  <div class="error-text" *ngIf="errorMessage">{{ errorMessage }}</div>
+</div>
+
+<!-- Upload Progress Dialog -->
+<ng-template #uploadDialog>
+  <div class="progress-modal">
+    <div class="progress-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none">
+        <path d="M5 13v6h14v-6M12 3v12M12 3l-4 4M12 3l4 4" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h3>Importing Items</h3>
+    <p class="progress-subtext">{{ fileName }}</p>
+    <div class="progress-bar">
+      <div class="progress-fill" [style.width.%]="progressState.percent"></div>
+    </div>
+    <p class="progress-text">{{ progressState.percent }}%</p>
+    <p class="progress-subtext">{{ progressState.message || 'Uploading...' }}</p>
+  </div>
+</ng-template>

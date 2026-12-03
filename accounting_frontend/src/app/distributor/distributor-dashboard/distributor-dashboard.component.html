@@ -1,0 +1,124 @@
+<div class="dist-page">
+
+  <div class="dist-header">
+    <div class="page-header">
+      <div class="custom-header">
+        <div class="content">
+          <h1>Dashboard</h1>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dist-scroll-area">
+
+    <div *ngIf="loading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading dashboard...</p>
+    </div>
+
+    <ng-container *ngIf="!loading">
+
+      <div class="summary-row">
+        <div class="custom-card" *ngFor="let card of dashboardCards; let i = index">
+          <div class="top-block">
+            <div class="text-container">
+              <p>{{ card.title }}</p>
+              <h4>{{ card.value }}</h4>
+              <h6 [class]="card.changeType === 'positive' ? 'trend-up' : 'trend-down'">
+                <i [class]="card.changeType === 'positive' ? 'fas fa-arrow-up' : 'fas fa-arrow-down'"></i>
+                {{ card.change }}
+              </h6>
+            </div>
+            <div class="image-container" [ngClass]="'icon-stat-' + ((i % 4) + 1)">
+              <i [class]="card.icon"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="single-container">
+          <div class="section-header">
+            <h2>Key Transactions (Last 7 Days)</h2>
+          </div>
+          <div class="chart-container">
+            <canvas #salesChart></canvas>
+          </div>
+        </div>
+
+        <div class="single-container">
+          <div class="section-header">
+            <h2>Subscription Status</h2>
+          </div>
+          <div class="chart-container">
+            <canvas #licenseChart></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="single-container">
+          <div class="section-header">
+            <h2>Quick Actions</h2>
+          </div>
+          <div class="quick-actions">
+            <div class="quick-action" *ngFor="let action of quickActions" (click)="navigateToAction(action)">
+              <div class="action-icon">
+                <i [class]="action.icon"></i>
+              </div>
+              <div class="action-content">
+                <h4>{{ action.title }}</h4>
+                <p>{{ action.description }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="single-container">
+          <div class="section-header">
+            <h2>Recent Actions</h2>
+            <button class="view-all-btn bordered-button" (click)="viewAllRecentActions()">
+              View all
+              <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+          <div class="recent-actions">
+            <div class="recent-action" *ngFor="let action of recentActions.slice(0, 5)">
+              <div class="action-indicator" [class]="'indicator-' + action.type"></div>
+              <div class="action-details">
+                <h4>{{ action.title }}</h4>
+                <p>{{ action.description }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="single-container">
+          <div class="section-header">
+            <h2>Active Alerts</h2>
+            <button class="view-all-btn bordered-button" (click)="viewAllAlerts()">
+              View all
+              <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+          <div class="active-alerts">
+            <div class="alert-item" *ngFor="let alert of activeAlerts.slice(0, 4)" [class]="'alert-' + alert.type">
+              <div class="alert-content">
+                <div class="alert-header">
+                  <span class="alert-badge" [class]="alert.type">{{ alert.type | titlecase }}</span>
+                  <span class="alert-time">{{ alert.time }}</span>
+                </div>
+                <h4>{{ alert.title }}</h4>
+                <p>{{ alert.description }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </ng-container>
+
+  </div>
+
+</div>

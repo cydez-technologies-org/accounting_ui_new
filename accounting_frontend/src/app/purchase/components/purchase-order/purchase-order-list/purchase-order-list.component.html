@@ -1,0 +1,168 @@
+<div class="main-section">
+
+    <div *ngIf="successMessage" class="alert alert-success mt-3">{{ successMessage }}</div>
+
+    <div class="page-header">
+        <div class="custom-header">
+            <div class="content">
+                <h1>Purchase Orders</h1>
+            </div>
+            <div class="action-button-container">
+                <button class="main-button" (click)="navigateToAdd()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <g clip-path="url(#clip0_po_add)">
+                            <path
+                                d="M10 18.75C14.8325 18.75 18.75 14.8325 18.75 10C18.75 5.16751 14.8325 1.25 10 1.25C5.16751 1.25 1.25 5.16751 1.25 10C1.25 14.8325 5.16751 18.75 10 18.75Z"
+                                stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M6.25 10H13.75" stroke="white" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <path d="M10 6.25V13.75" stroke="white" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </g>
+                        <defs>
+                            <clipPath id="clip0_po_add">
+                                <rect width="20" height="20" fill="white" />
+                            </clipPath>
+                        </defs>
+                    </svg>
+                    Add Purchase Order
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="single-container">
+        <div class="custom-header searchBtn">
+            <div class="search-box d-flex align-items-center">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search by order no, vendor..."
+                    [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" />
+                <button *ngIf="searchTerm" class="search-clear" (click)="clearSearch()" type="button">
+                    <i class="bi bi-x-circle-fill"></i>
+                </button>
+            </div>
+            <div class="filter-btn-group">
+                <button class="bordered-button" [class.active]="hasActiveFilters" (click)="openFilterDialog()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path
+                            d="M4 3H20C20.2652 3 20.5196 3.10536 20.7071 3.29289C20.8946 3.48043 21 3.73478 21 4V5.586C20.9999 5.85119 20.8946 6.10551 20.707 6.293L14.293 12.707C14.1055 12.8945 14.0001 13.1488 14 13.414V19.719C14 19.871 13.9653 20.021 13.8987 20.1576C13.832 20.2942 13.735 20.4138 13.6152 20.5073C13.4954 20.6008 13.3558 20.6658 13.2071 20.6973C13.0584 20.7288 12.9044 20.7259 12.757 20.689L10.757 20.189C10.5408 20.1348 10.3488 20.01 10.2117 19.8342C10.0745 19.6585 10 19.4419 10 19.219V13.414C9.99994 13.1488 9.89455 12.8945 9.707 12.707L3.293 6.293C3.10545 6.10551 3.00006 5.85119 3 5.586V4C3 3.73478 3.10536 3.48043 3.29289 3.29289C3.48043 3.10536 3.73478 3 4 3Z"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    Filter
+                </button>
+                <button class="clear-filter-button" *ngIf="hasActiveFilters" (click)="resetFilter()" title="Clear all filters">
+                    <i class="bi bi-x-circle"></i> Clear Filters
+                </button>
+            </div>
+        </div>
+
+        <div class="list-grid-container">
+            <ag-grid-angular class="ag-theme-quartz interface-table"
+                [rowData]="rowData"
+                [columnDefs]="columnDefs"
+                [defaultColDef]="defaultColDef"
+                [rowHeight]="54"
+                
+                [context]="gridContext"
+                [overlayNoRowsTemplate]="'No purchase orders found.'"
+                [overlayLoadingTemplate]="'Loading...'"
+                (gridReady)="onGridReady($event)" style="width: 100%; height: 100%;">
+            </ag-grid-angular>
+        </div>
+
+        <!-- Footer Section -->
+        <div class="table-footer">
+            <p>Showing {{ startItem }} - {{ endItem }} of {{ filteredCount }} orders</p>
+
+            <div class="pagination-controls">
+                <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                        <path d="M3.75 6.75L0.75 3.75L3.75 0.75" stroke="black" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </button>
+
+                <button *ngFor="let page of getPageNumbers()"
+                    [class.active]="page === currentPage"
+                    (click)="goToPage(page)">{{ page }}</button>
+
+                <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                        <path d="M0.75 6.75L3.75 3.75L0.75 0.75" stroke="black" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="rows-per-page">
+                <span>Rows per page</span>
+                <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
+                    <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Dialog -->
+<ng-template #filterDialog>
+    <div class="dialog-header">
+        <h3>Filter Purchase Orders</h3>
+        <button class="close-btn" (click)="closeFilterDialog()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <div mat-dialog-content class="dialog-body" [formGroup]="filterForm">
+        <div class="paddindSpace">
+            <div class="filter-inputs">
+                <div class="row rowAllSpaceMain">
+                    <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                        <div class="form-group">
+                            <label class="form-label">Vendor</label>
+                            <select class="form-select formMainSelectdiv" formControlName="vendorId">
+                                <option [ngValue]="null">All Vendors</option>
+                                <option *ngFor="let vendor of vendors" [ngValue]="vendor.id">
+                                    {{ vendor.vendorName }}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                        <div class="form-group">
+                            <label class="form-label">Branch</label>
+                            <select class="form-select formMainSelectdiv" formControlName="branchId">
+                                <option [ngValue]="null">All Branches</option>
+                                <option *ngFor="let branch of branches" [ngValue]="branch.id">
+                                    {{ branch.branchName }}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                        <div class="form-group">
+                            <label class="form-label">Order Number</label>
+                            <input type="text" class="form-control" formControlName="orderNumber" 
+                                placeholder="Enter order number..." />
+                        </div>
+                    </div>
+                    <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                        <div class="form-group">
+                            <label class="form-label">Order Date</label>
+                            <input type="date" class="form-control" formControlName="orderDate" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="dialog-actions">
+        <div class="buttonMaxMain">
+            <button class="bordered-button" type="button" (click)="resetFilter()">
+                Reset
+            </button>
+            <button class="main-button" (click)="applyFilter()">
+                Apply Filter
+            </button>
+        </div>
+    </div>
+</ng-template>

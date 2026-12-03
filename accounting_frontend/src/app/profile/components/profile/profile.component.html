@@ -1,0 +1,242 @@
+<div class="main-section">
+  <!-- Breadcrumb -->
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="custom-header">
+      <div class="content">
+        <h1>Profile</h1>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p>Loading profile...</p>
+  </div>
+
+  <div class="profile-scroll" *ngIf="!loading && profile">
+
+    <!-- ═══ Profile Banner ═══ -->
+    <div class="profile-banner">
+      <div class="banner-body">
+        <div class="avatar">
+          <span>{{ initials }}</span>
+        </div>
+        <div class="banner-text">
+          <h2>{{ profile.fullName || 'User' }}</h2>
+          <span class="role-chip">{{ profile.role }}</span>
+        </div>
+        <button class="edit-profile-btn" (click)="toggleEdit()" *ngIf="!isEditing">
+          <i class="bi bi-pencil-square"></i> Edit Profile
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══ Edit Form (inline) ═══ -->
+    <div class="card-block edit-card" *ngIf="isEditing">
+      <div class="card-title-row">
+        <div class="card-icon blue"><i class="bi bi-pencil"></i></div>
+        <h3>Edit Profile</h3>
+      </div>
+      <form [formGroup]="editForm" (ngSubmit)="saveProfile()">
+        <div class="edit-fields">
+          <div class="field-group">
+            <label>Full Name <span class="required">*</span></label>
+            <input type="text" formControlName="fullName" placeholder="Enter your name" />
+          </div>
+          <div class="field-group">
+            <label>Phone</label>
+            <input type="text" formControlName="phone" placeholder="Enter phone number" />
+          </div>
+        </div>
+        <div class="edit-actions">
+          <button type="submit" class="btn-primary-action" [disabled]="editForm.invalid || saving">
+            <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+            Save Changes
+          </button>
+          <button type="button" class="btn-secondary-action" (click)="toggleEdit()">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ═══ Two-column info grid ═══ -->
+    <div class="info-grid">
+
+      <!-- Contact Information -->
+      <div class="card-block">
+        <div class="card-title-row">
+          <h3 style="border-bottom: 1px solid #e0e0e0; padding-bottom: 10px; width: 100%;">Contact Information</h3>
+        </div>
+        <div class="info-items">
+          <div class="info-item">
+            <div class="item-icon email"><i class="bi bi-envelope-fill"></i></div>
+            <div class="item-text">
+              <span class="item-label">Email</span>
+              <span class="item-value">{{ profile.email }}</span>
+            </div>
+          </div>
+          <div class="info-sep"></div>
+          <div class="info-item">
+            <div class="item-icon phone"><i class="bi bi-telephone-fill"></i></div>
+            <div class="item-text">
+              <span class="item-label">Phone</span>
+              <span class="item-value">{{ profile.phone || '—' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Work Information -->
+      <div class="card-block">
+        <div class="card-title-row">
+          <h3 style="border-bottom: 1px solid #e0e0e0; padding-bottom: 10px; width: 100%;">Work Information</h3>
+        </div>
+        <div class="info-items">
+          <div class="info-item">
+            <div class="item-icon role"><i class="bi bi-shield-check"></i></div>
+            <div class="item-text">
+              <span class="item-label">Role</span>
+              <span class="item-value">{{ profile.role }}</span>
+            </div>
+          </div>
+          <div class="info-sep"></div>
+          <div class="info-item">
+            <div class="item-icon store"><i class="bi bi-shop"></i></div>
+            <div class="item-text">
+              <span class="item-label">Store</span>
+              <span class="item-value">{{ profile.storeName || '—' }}</span>
+            </div>
+          </div>
+          <div class="info-sep"></div>
+          <div class="info-item">
+            <div class="item-icon branch"><i class="bi bi-diagram-3-fill"></i></div>
+            <div class="item-text">
+              <span class="item-label">Branches</span>
+              <span class="item-value">{{ branchNames }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Action Buttons Row ═══ -->
+    <div class="actions-row">
+      <div class="card-block action-card" (click)="goToPlans()">
+        <div class="action-inner">
+          <div class="item-icon plan"><i class="bi bi-wallet2"></i></div>
+          <div class="action-text">
+            <span class="action-title">Plans & Pricing</span>
+            <span class="action-sub">View subscription details</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-block action-card" (click)="goToReferral()">
+        <div class="action-inner">
+          <div class="item-icon referral"><i class="bi bi-people-fill"></i></div>
+          <div class="action-text">
+            <span class="action-title">Referral & Earn</span>
+            <span class="action-sub">Invite friends & earn rewards</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-block action-card" (click)="openPasswordModal()">
+        <div class="action-inner">
+          <div class="item-icon lock"><i class="bi bi-shield-lock-fill"></i></div>
+          <div class="action-text">
+            <span class="action-title">Update Password</span>
+            <span class="action-sub">Change your account password</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ Change Password Modal ═══ -->
+  <div class="modal-backdrop" *ngIf="showPasswordModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3>Change Password</h3>
+        <button class="close-btn" (click)="closePasswordModal()">&times;</button>
+      </div>
+      <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+        <div class="modal-content">
+          <!-- Current Password -->
+          <div class="modal-field">
+            <label>Current Password <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <input [type]="showCurrentPw ? 'text' : 'password'" formControlName="currentPassword"
+                placeholder="Enter current password" />
+              <button type="button" class="toggle-pw" (click)="showCurrentPw = !showCurrentPw">
+                <i class="bi" [ngClass]="showCurrentPw ? 'bi-eye' : 'bi-eye-slash'"></i>
+              </button>
+            </div>
+            <span class="error-text" [style.visibility]="(passwordForm.controls['currentPassword'].touched &&
+              passwordForm.controls['currentPassword'].hasError('required')) ? 'visible' : 'hidden'">
+              Current password is required
+            </span>
+          </div>
+          <!-- New Password -->
+          <div class="modal-field">
+            <label>New Password <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <input [type]="showNewPw ? 'text' : 'password'" formControlName="newPassword"
+                placeholder="At least 6 characters" />
+              <button type="button" class="toggle-pw" (click)="showNewPw = !showNewPw">
+                <i class="bi" [ngClass]="showNewPw ? 'bi-eye' : 'bi-eye-slash'"></i>
+              </button>
+            </div>
+            <span class="error-text"
+              [style.visibility]="passwordForm.controls['newPassword'].touched ? 'visible' : 'hidden'">
+
+              <ng-container *ngIf="passwordForm.controls['newPassword'].hasError('required')">
+                New password is required
+              </ng-container>
+
+              <ng-container *ngIf="passwordForm.controls['newPassword'].hasError('minlength')">
+                Must be at least 6 characters
+              </ng-container>
+
+            </span>
+          </div>
+          <!-- Confirm Password -->
+          <div class="modal-field">
+            <label>Confirm New Password <span class="required">*</span></label>
+            <div class="input-wrapper">
+              <input [type]="showConfirmPw ? 'text' : 'password'" formControlName="confirmPassword"
+                placeholder="Re-enter new password" />
+              <button type="button" class="toggle-pw" (click)="showConfirmPw = !showConfirmPw">
+                <i class="bi" [ngClass]="showConfirmPw ? 'bi-eye' : 'bi-eye-slash'"></i>
+              </button>
+            </div>
+            <span class="error-text"
+              [style.visibility]="passwordForm.controls['confirmPassword'].touched ? 'visible' : 'hidden'">
+
+              <ng-container *ngIf="passwordForm.controls['confirmPassword'].hasError('required')">
+                Please confirm your password
+              </ng-container>
+
+              <ng-container *ngIf="!passwordForm.controls['confirmPassword'].hasError('required') &&
+                       passwordForm.controls['confirmPassword'].value !== passwordForm.controls['newPassword'].value">
+                Passwords do not match
+              </ng-container>
+
+            </span>
+          </div>
+        </div>
+        <div class="modal-error" *ngIf="passwordError">
+          <i class="bi bi-exclamation-circle-fill"></i> {{ passwordError }}
+        </div>
+        <div class="modal-bottom">
+          <button type="button" class="btn-secondary-action" (click)="closePasswordModal()">Cancel</button>
+          <button type="submit" class="btn-primary-action" [disabled]="passwordForm.invalid || passwordSaving">
+            <span *ngIf="passwordSaving" class="spinner-border spinner-border-sm me-1"></span>
+            Update Password
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

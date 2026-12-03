@@ -1,0 +1,166 @@
+<div class="main-section">
+
+    <div class="page-header">
+    <div class="custom-header">
+        <div class="content">
+            <h1>Waiters</h1>
+        </div>
+        <div class="action-button-container">
+            <button class="main-button" (click)="openDialog()"><svg xmlns="http://www.w3.org/2000/svg" width="20"
+                    height="20" viewBox="0 0 20 20" fill="none">
+                    <g clip-path="url(#clip0_551_4066)">
+                        <path
+                            d="M10 18.75C14.8325 18.75 18.75 14.8325 18.75 10C18.75 5.16751 14.8325 1.25 10 1.25C5.16751 1.25 1.25 5.16751 1.25 10C1.25 14.8325 5.16751 18.75 10 18.75Z"
+                            stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M6.25 10H13.75" stroke="white" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M10 6.25V13.75" stroke="white" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </g>
+                    <defs>
+                        <clipPath id="clip0_551_4066">
+                            <rect width="20" height="20" fill="white" />
+                        </clipPath>
+                    </defs>
+                </svg>Add New Waiter</button>
+        </div>
+    </div>
+    </div>
+
+    <div class="single-container">
+        <div class="custom-header searchBtn">
+            <div class="search-box d-flex align-items-center">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search Waiters" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" />
+                <i class="bi bi-x-circle-fill search-clear" *ngIf="searchTerm" (click)="clearSearch()" title="Clear search"></i>
+            </div>
+        </div>
+
+        <div class="staff-user-container">
+            <ag-grid-angular class="ag-theme-quartz interface-table" [rowData]="rowData" [columnDefs]="columnDefs"
+                [defaultColDef]="defaultColDef" [rowHeight]="54" 
+                (gridReady)="onGridReady($event)" style="width: 100%; height: 100%;">
+            </ag-grid-angular>
+        </div>
+    </div>
+</div>
+
+<ng-template #addWaiterDialog>
+    <div class="dialog-header">
+        <h3>Add Waiter</h3>
+        <button class="close-btn" (click)="closeDialog()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <form [formGroup]="waiterForm" (ngSubmit)="onSubmit()">
+        <div mat-dialog-content class="dialog-body">
+            <div class="paddindSpace">
+                <div class="filter-inputs">
+                    <div class="row rowAllSpaceMain">
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group" [class.has-error]="waiterForm.controls['fullName'].invalid && waiterForm.controls['fullName'].touched">
+                                <label class="form-label required">Full Name</label>
+                                <input type="text" class="form-control" placeholder="Enter Full Name" formControlName="fullName" />
+                            </div>
+                            <span class="error-text"
+                                [style.visibility]="(waiterForm.controls['fullName'].invalid && waiterForm.controls['fullName'].touched) ? 'visible' : 'hidden'">
+                                Full name is required.
+                            </span>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group"
+                                [class.has-error]="waiterForm.controls['phone'].invalid && waiterForm.controls['phone'].touched">
+                                <label class="form-label required">Phone</label>
+                                <input type="text" class="form-control" placeholder="Enter Phone Number" formControlName="phone"
+                                    maxlength="10"
+                                    (keypress)="allowOnlyNumbers($event)"
+                                    (input)="filterPhoneInput($event)" />
+                            </div>
+                            <span class="error-text"
+                                [style.visibility]="(waiterForm.controls['phone'].invalid && waiterForm.controls['phone'].touched) ? 'visible' : 'hidden'">
+                                <ng-container *ngIf="waiterForm.controls['phone'].errors?.['required']">Phone number is required.</ng-container>
+                                <ng-container *ngIf="waiterForm.controls['phone'].errors?.['pattern']">Please enter a valid 10-digit phone number.</ng-container>
+                            </span>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Role</label>
+                                <input type="text" class="form-control" value="Waiter" disabled />
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group" [class.has-error]="waiterForm.controls['email'].invalid && waiterForm.controls['email'].touched">
+                                <label class="form-label required">Email</label>
+                                <input type="email" class="form-control" placeholder="Enter Email" formControlName="email" />
+                            </div>
+                            <span class="error-text"
+                                [style.visibility]="(waiterForm.controls['email'].invalid && waiterForm.controls['email'].touched) ? 'visible' : 'hidden'">
+                                Email is required and must be valid.
+                            </span>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Branch</label>
+                                <select class="form-select formMainSelectdiv" formControlName="branchId">
+                                    <option [ngValue]="null">Select Branch (Optional)</option>
+                                    <option *ngFor="let branch of branches" [ngValue]="branch.id">{{branch.branchName}}</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group" [class.has-error]="waiterForm.controls['password'].invalid && waiterForm.controls['password'].touched">
+                                <label class="form-label required">Password</label>
+                                <div class="password-wrapper">
+                                    <input [type]="showPassword ? 'text' : 'password'" class="form-control" placeholder="Set New Password" formControlName="password" />
+                                    <button type="button" class="password-toggle-btn" (click)="showPassword = !showPassword">
+                                        <i class="bi" [ngClass]="showPassword ? 'bi-eye' : 'bi-eye-slash'"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <span class="error-text"
+                                [style.visibility]="(waiterForm.controls['password'].invalid && waiterForm.controls['password'].touched) ? 'visible' : 'hidden'">
+                                <ng-container *ngIf="waiterForm.controls['password'].errors?.['required']">Password is required.</ng-container>
+                                <ng-container *ngIf="waiterForm.controls['password'].errors?.['minlength'] && !waiterForm.controls['password'].errors?.['required']">Password must be at least 6 characters.</ng-container>
+                                <ng-container *ngIf="waiterForm.controls['password'].errors?.['pattern'] && !waiterForm.controls['password'].errors?.['required'] && !waiterForm.controls['password'].errors?.['minlength']">Must include uppercase, lowercase, number & special character.</ng-container>
+                            </span>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group" [class.has-error]="waiterForm.controls['confirmPassword'].invalid && waiterForm.controls['confirmPassword'].touched">
+                                <label class="form-label required">Confirm Password</label>
+                                <div class="password-wrapper">
+                                    <input [type]="showConfirmPassword ? 'text' : 'password'" class="form-control" placeholder="Confirm Password" formControlName="confirmPassword" />
+                                    <button type="button" class="password-toggle-btn" (click)="showConfirmPassword = !showConfirmPassword">
+                                        <i class="bi" [ngClass]="showConfirmPassword ? 'bi-eye' : 'bi-eye-slash'"></i>
+                                    </button>
+                                </div>
+                                <span class="error-text"
+                                    [style.visibility]="(waiterForm.controls['confirmPassword'].invalid && waiterForm.controls['confirmPassword'].touched || passwordMismatch) ? 'visible' : 'hidden'">
+                                    {{ passwordMismatch ? 'Passwords do not match.' : 'Confirm password is required.' }}
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dialog-actions">
+            <div class="buttonMaxMain">
+                <button type="button" class="bordered-button" (click)="closeDialog()">
+                    Cancel
+                </button>
+                <button type="submit" class="main-button" [disabled]="submitAttempted && (waiterForm.invalid || isSubmitting)">
+                    {{ isSubmitting ? 'Adding...' : 'Add Waiter' }}
+                </button>
+            </div>
+        </div>
+    </form>
+</ng-template>

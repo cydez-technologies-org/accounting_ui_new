@@ -1,0 +1,82 @@
+<div class="page-header">
+  <div class="custom-header">
+    <div class="content">
+      <h1>Impersonate Dealer</h1>
+      <span class="count-badge" *ngIf="!loading">{{ filteredDealers.length }} <span class="count-label">of {{ dealers.length }}</span></span>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="loading" class="loading-state">
+  <div class="loading-spinner"></div>
+  <p>Loading dealers...</p>
+</div>
+
+<div class="single-container" *ngIf="!loading">
+  <div class="filter-toolbar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input
+        type="text"
+        placeholder="Search by name, dealer ID, or region..."
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()">
+    </div>
+  </div>
+
+  <div *ngIf="filteredDealers.length === 0" class="empty-state">
+    <div class="empty-icon">
+      <i class="bi bi-shop"></i>
+    </div>
+    <div class="empty-title">No dealers found</div>
+    <div class="empty-subtitle" *ngIf="searchTerm">Try adjusting your search query</div>
+    <div class="empty-subtitle" *ngIf="!searchTerm">No dealer accounts available</div>
+  </div>
+
+  <div class="dealers-grid" *ngIf="filteredDealers.length > 0">
+    <div class="dealer-card" *ngFor="let dealer of filteredDealers; let i = index">
+      <div class="card-top">
+        <div class="dealer-info">
+          <div class="dealer-avatar">
+            {{ dealer.dealerCompanyName ? dealer.dealerCompanyName.charAt(0).toUpperCase() : 'D' }}
+          </div>
+          <div class="dealer-name-section">
+            <div class="name-row">
+              <span class="dealer-name">{{ dealer.dealerCompanyName }}</span>
+              <span class="status-badge" [ngClass]="getStatusClass(dealer.status)">
+                {{ dealer.status || 'Active' }}
+              </span>
+            </div>
+            <span class="dealer-id">{{ dealer.dealerId || 'DLR-' + dealer.id }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-stats">
+        <div class="stat-item">
+          <span class="stat-label">Plan</span>
+          <span class="stat-value plan-value">{{ dealer.plan }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Region</span>
+          <span class="stat-value">{{ dealer.region || '—' }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Customers</span>
+          <span class="stat-value">{{ dealer.customerCount }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Keys Issued</span>
+          <span class="stat-value">{{ dealer.keysIssued }}</span>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button class="main-button btn-impersonate" (click)="impersonate(dealer)">
+          <i class="fas fa-sign-in-alt"></i>
+          Impersonate
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

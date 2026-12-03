@@ -1,0 +1,158 @@
+<div class="page-header">
+  <div class="custom-header">
+    <div class="content">
+      <h1>Key Management</h1>
+      <span class="count-badge" *ngIf="!loading">{{ totalDealers }}<span class="count-label"> dealers</span></span>
+    </div>
+    <div class="header-actions">
+      <button class="bordered-button" (click)="exportToExcel()">
+        <i class="fas fa-download"></i> Export
+      </button>
+      <button class="main-button" (click)="navigateTo(cards[2])">
+        <i class="fas fa-plus"></i> Issue Keys
+      </button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="loading" class="loading-state">
+  <div class="loading-spinner"></div>
+  <p>Loading overview...</p>
+</div>
+
+<div *ngIf="!loading">
+  <div class="summary-row">
+    <div class="custom-card">
+      <div class="top-block">
+        <div class="text-container">
+          <p>Total Dealers</p>
+          <h4>{{ totalDealers }}</h4>
+        </div>
+        <div class="image-container icon-blue">
+          <i class="fas fa-store"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="custom-card">
+      <div class="top-block">
+        <div class="text-container">
+          <p>Activated This Month</p>
+          <h4>{{ activatedThisMonth }}</h4>
+          <div class="kpi-tags">
+            <span class="tag tag-primary">{{ activatedCommercialThisMonth }} Commercial</span>
+            <span class="tag tag-amber">{{ activatedPromotionalThisMonth }} Promotional</span>
+          </div>
+        </div>
+        <div class="image-container icon-green">
+          <i class="fas fa-calendar-check"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="custom-card">
+      <div class="top-block">
+        <div class="text-container">
+          <p>Total Keys Activated</p>
+          <h4>{{ totalActivated }}</h4>
+          <div class="kpi-tags">
+            <span class="tag tag-primary">{{ totalCommercialActivated }} Commercial</span>
+            <span class="tag tag-amber">{{ totalPromotionalActivated }} Promotional</span>
+          </div>
+        </div>
+        <div class="image-container icon-indigo">
+          <i class="fas fa-check-double"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-cards-row">
+    <div
+      *ngFor="let card of cards"
+      class="nav-card"
+      (click)="navigateTo(card)"
+    >
+      <div class="nav-card-icon">
+        <i [class]="card.icon"></i>
+      </div>
+      <div class="nav-card-body">
+        <h3>{{ card.title }}</h3>
+        <p>{{ card.description }}</p>
+      </div>
+      <i class="fas fa-chevron-right nav-card-arrow"></i>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <h2>Dealer Overview</h2>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="dealer-overview-table" *ngIf="dealerBreakdown.length > 0">
+      <thead>
+        <tr>
+          <th>Dealer</th>
+          <th>Activated Keys</th>
+          <th>Balance Keys</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let d of dealerBreakdown">
+          <td>
+            <span class="cell-name">{{ d.dealerName }}</span>
+          </td>
+          <td class="hover-cell"
+              (mouseenter)="showPopup(d.dealerId, 'activated', $event)"
+              (mouseleave)="hidePopup()">
+            <span class="cell-value">{{ d.totalConsumed }}</span>
+            <div class="hover-popup" *ngIf="hoveredDealer === d.dealerId && hoveredColumn === 'activated'">
+              <div class="popup-row">
+                <span class="popup-dot dot-primary"></span>
+                <span class="popup-label">Commercial</span>
+                <span class="popup-val">{{ d.commercialConsumed }}</span>
+              </div>
+              <div class="popup-row">
+                <span class="popup-dot dot-amber"></span>
+                <span class="popup-label">Promotional</span>
+                <span class="popup-val">{{ d.promotionalConsumed }}</span>
+              </div>
+            </div>
+          </td>
+          <td class="hover-cell"
+              (mouseenter)="showPopup(d.dealerId, 'balance', $event)"
+              (mouseleave)="hidePopup()">
+            <span class="cell-value">{{ d.available }}</span>
+            <div class="hover-popup" *ngIf="hoveredDealer === d.dealerId && hoveredColumn === 'balance'">
+              <div class="popup-row">
+                <span class="popup-dot dot-primary"></span>
+                <span class="popup-label">Commercial</span>
+                <span class="popup-val">{{ d.commercialIssued - d.commercialConsumed }}</span>
+              </div>
+              <div class="popup-row">
+                <span class="popup-dot dot-amber"></span>
+                <span class="popup-label">Promotional</span>
+                <span class="popup-val">{{ d.promotionalIssued - d.promotionalConsumed }}</span>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="empty-state" *ngIf="dealerBreakdown.length === 0">
+      <div class="empty-icon">
+        <i class="fas fa-store"></i>
+      </div>
+      <div class="empty-title">No dealers found</div>
+      <div class="empty-subtitle">Issue keys to dealers to see their overview here</div>
+    </div>
+  </div>
+</div>
+
+<app-issue-keys-dialog
+  [visible]="showIssueDialog"
+  [distributorId]="distributorId"
+  (closed)="showIssueDialog = false"
+  (issued)="onKeysIssued($event)"
+></app-issue-keys-dialog>

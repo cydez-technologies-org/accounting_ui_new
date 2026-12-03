@@ -1,0 +1,266 @@
+<div class="purchase-invoice-page">
+  <div class="purchase-invoice-content">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="invoice-loading">
+      <div class="spinner"></div>
+      <p>Loading purchase details...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error && !loading" class="invoice-error">
+      <i class="bi bi-exclamation-circle"></i>
+      <p>{{error}}</p>
+      <button class="btn-action btn-primary-action" (click)="backToList()">Back to List</button>
+    </div>
+
+    <!-- Invoice Content -->
+    <div *ngIf="purchase && !loading" class="invoice-layout">
+
+      <!-- Success Banner -->
+      <div class="success-banner">
+        <div class="banner-left">
+          <div class="banner-text">
+            <h2>Purchase Entry Completed</h2>
+            <p>Payment via {{purchase.paymentType}} · {{purchase.taxType}}</p>
+          </div>
+        </div>
+        <div class="banner-right">
+          <span class="banner-invoice-no">{{purchase.invoiceNumber}}</span>
+          <span class="banner-date">📅 {{invoiceDate}}</span>
+        </div>
+      </div>
+
+      <!-- Two Column Layout -->
+      <div class="invoice-columns">
+
+        <!-- Left Column -->
+        <div class="col-left">
+
+          <!-- Vendor & Invoice Details -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Vendor & Invoice Details</h3>
+              <span class="badge badge-blue">Purchase</span>
+            </div>
+            <div class="details-grid">
+              <div class="detail-item">
+                <div class="detail-icon icon-purple">
+                  <i class="bi bi-building"></i>
+                </div>
+                <div class="detail-text">
+                  <span class="detail-label">Vendor</span>
+                  <span class="detail-value">{{purchase.vendorName || 'Unknown Vendor'}}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-icon icon-green">
+                  <i class="bi bi-grid"></i>
+                </div>
+                <div class="detail-text">
+                  <span class="detail-label">Branch</span>
+                  <span class="detail-value">{{purchase.branchName || '-'}}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-icon icon-emerald">
+                  <i class="bi bi-credit-card"></i>
+                </div>
+                <div class="detail-text">
+                  <span class="detail-label">Payment</span>
+                  <span class="detail-value">{{purchase.paymentType}}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-icon icon-amber">
+                  <i class="bi bi-percent"></i>
+                </div>
+                <div class="detail-text">
+                  <span class="detail-label">GST Type</span>
+                  <span class="detail-value">{{purchase.taxType}}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-icon icon-blue">
+                  <i class="bi bi-journal-text"></i>
+                </div>
+                <div class="detail-text">
+                  <span class="detail-label">Batch No</span>
+                  <span class="detail-value">{{purchase.batchNo || '-'}}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-icon icon-indigo">
+                  <i class="bi bi-person-fill"></i>
+                </div>
+                <div class="detail-text">
+                  <span class="detail-label">Created By</span>
+                  <span class="detail-value">{{purchase.createdByUserName || '-'}}</span>
+                </div>
+              </div>
+              <div class="detail-item detail-item-full" *ngIf="purchase.remarks">
+                <div class="detail-icon icon-orange">
+                  <i class="bi bi-chat-square-text"></i>
+                </div>
+                <div class="detail-text">
+                  <span class="detail-label">Remarks</span>
+                  <span class="detail-value remarks-value">{{purchase.remarks}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Purchase Items -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Purchase Items</h3>
+              <span class="badge badge-teal">{{purchase.purchaseItems.length || 0}} item{{(purchase.purchaseItems.length || 0) > 1 ? 's' : ''}}</span>
+            </div>
+            <div class="items-table-wrapper">
+              <table class="items-table">
+                <thead>
+                  <tr>
+                    <th class="col-item">ITEM</th>
+                    <th class="col-qty">QTY</th>
+                    <th class="col-rate">RATE</th>
+                    <th class="col-tax">TAX%</th>
+                    <th class="col-amount">AMOUNT</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of purchase.purchaseItems">
+                    <td class="col-item">
+                      <span class="item-name">{{item.itemName}}</span>
+                      <span class="tax-type-badge" [class.inclusive]="item.purchaseTaxInclusive" [class.exclusive]="!item.purchaseTaxInclusive">
+                        {{item.purchaseTaxInclusive ? 'Inclusive' : 'Exclusive'}}
+                      </span>
+                      <span *ngIf="item.returnedQuantity > 0" class="return-badge"
+                        [class.partial-return]="item.availableQuantity > 0"
+                        [class.full-return]="item.availableQuantity === 0">
+                        {{item.availableQuantity === 0 ? 'Full Return' : 'Partial Return'}}
+                      </span>
+                      <span *ngIf="item.returnedQuantity > 0" class="returned-qty"><i class="bi bi-arrow-return-left"></i> Returned: {{item.returnedQuantity}}</span>
+                      <span *ngIf="item.returnedQuantity > 0" class="available-qty"><i class="bi bi-check-circle"></i> Available: {{item.availableQuantity}}</span>
+                    </td>
+                    <td class="col-qty">
+                      <span class="qty-badge">{{item.quantity}}</span>
+                    </td>
+                    <td class="col-rate">₹{{formatCurrency(item.rate)}}</td>
+                    <td class="col-tax">{{item.taxPercent}}%</td>
+                    <td class="col-amount">
+                      <span class="amount-value">₹{{formatCurrency(item.lineTotal)}}</span>
+                      <span class="discount-pct" *ngIf="item.discountPercent > 0">-{{item.discountPercent}}%</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-right">
+
+          <!-- Invoice Summary -->
+          <div class="card summary-card">
+            <div class="card-header">
+              <h3>Invoice Summary</h3>
+            </div>
+            <div class="summary-rows">
+              <div class="summary-row">
+                <span>Sub Total</span>
+                <span>₹{{formatCurrency(purchase.subTotal)}}</span>
+              </div>
+              <div class="summary-row discount-row" *ngIf="purchase.discountAmount && purchase.discountAmount > 0">
+                <span>Discount</span>
+                <span class="discount-value">- ₹{{formatCurrency(purchase.discountAmount)}}</span>
+              </div>
+              <div class="summary-row" *ngIf="purchase.cgstAmount && purchase.cgstAmount > 0">
+                <span>CGST</span>
+                <span>₹{{formatCurrency(purchase.cgstAmount)}}</span>
+              </div>
+              <div class="summary-row" *ngIf="purchase.sgstAmount && purchase.sgstAmount > 0">
+                <span>SGST</span>
+                <span>₹{{formatCurrency(purchase.sgstAmount)}}</span>
+              </div>
+              <div class="summary-row" *ngIf="purchase.igstAmount && purchase.igstAmount > 0">
+                <span>IGST</span>
+                <span>₹{{formatCurrency(purchase.igstAmount)}}</span>
+              </div>
+              <div class="summary-row" *ngIf="!purchase.returnSubTotal || purchase.returnSubTotal === 0">
+                <span>Tax Amount</span>
+                <span>₹{{formatCurrency(purchase.taxAmount)}}</span>
+              </div>
+              <div class="summary-row return-row" *ngIf="purchase.returnSubTotal && purchase.returnSubTotal > 0">
+                <span>Return Sub Total</span>
+                <span class="return-value">-₹{{formatCurrency(purchase.returnSubTotal)}}</span>
+              </div>
+              <div class="summary-row return-row" *ngIf="purchase.returnTaxAmount && purchase.returnTaxAmount > 0">
+                <span>Return Tax Amount</span>
+                <span class="return-value">-₹{{formatCurrency(purchase.returnTaxAmount)}}</span>
+              </div>
+            </div>
+
+            <div class="total-payable">
+              <span class="total-payable-label">Grand Total</span>
+              <span class="total-payable-value">₹{{formatCurrency(purchase.returnSubTotal > 0 ? purchase.finalGrandTotal : purchase.grandTotal)}}</span>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="card actions-card">
+            <div class="card-header">
+              <h3>Quick Actions</h3>
+            </div>
+            <div class="actions-list">
+              <button class="btn-action btn-new-purchase" (click)="newPurchase()">
+                New Purchase
+              </button>
+              <div class="actions-row">
+                <button class="btn-action btn-print" (click)="printInvoice()">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M6 9V2H18V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M6 18H4C3.46957 18 2.96086 17.7893 2.58579 17.4142C2.21071 17.0391 2 16.5304 2 16V11C2 10.4696 2.21071 9.96086 2.58579 9.58579C2.96086 9.21071 3.46957 9 4 9H20C20.5304 9 21.0391 9.21071 21.4142 9.58579C21.7893 9.96086 22 10.4696 22 11V16C22 16.5304 21.7893 17.0391 21.4142 17.4142C21.0391 17.7893 20.5304 18 20 18H18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M18 14H6V22H18V14Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  Print
+                </button>
+                <button class="btn-action btn-back" (click)="backToList()">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  Back to List
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Print Options Bottom Sheet -->
+<div *ngIf="showPrintOptions" class="bottom-sheet-backdrop" (click)="closePrintOptions()">
+  <div class="bottom-sheet" (click)="$event.stopPropagation()">
+    <div class="bottom-sheet-handle"></div>
+    <h3 class="bottom-sheet-title">Print Options</h3>
+
+    <div class="bottom-sheet-option" (click)="printThermalReceipt()">
+      <div class="option-left">
+        <div class="option-icon thermal-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="4" stroke="#e67e22" stroke-width="1.5"/>
+            <circle cx="12" cy="12" r="9" stroke="#e67e22" stroke-width="1.5" stroke-dasharray="3 3"/>
+          </svg>
+        </div>
+        <div class="option-text">
+          <span class="option-label">Print Receipt</span>
+          <span class="option-desc">Print purchase invoice receipt</span>
+        </div>
+      </div>
+      <svg class="option-arrow" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M9 18L15 12L9 6" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+</div>

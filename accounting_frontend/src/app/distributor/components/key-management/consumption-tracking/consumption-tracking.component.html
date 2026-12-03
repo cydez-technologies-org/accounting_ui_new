@@ -1,0 +1,196 @@
+<div class="page-header">
+  <div class="custom-header">
+    <div class="content">
+      <h1>Consumption Tracking</h1>
+      <span class="count-badge" *ngIf="!loading && summary">{{ summary.totalKeysIssued }}<span class="count-label"> keys</span></span>
+    </div>
+    <button class="bordered-button" (click)="exportToExcel()">
+      <i class="fas fa-download"></i> Export
+    </button>
+  </div>
+</div>
+
+<div *ngIf="loading" class="loading-state">
+  <div class="loading-spinner"></div>
+  <p>Loading consumption data...</p>
+</div>
+
+<div *ngIf="errorMessage && !loading" class="error-state">
+  <div class="empty-icon">
+    <i class="fas fa-exclamation-triangle"></i>
+  </div>
+  <h3>{{ errorMessage }}</h3>
+  <button class="main-button" (click)="loadData()">Retry</button>
+</div>
+
+<div *ngIf="!loading && !errorMessage && summary">
+  <div class="summary-row">
+    <div class="custom-card">
+      <div class="top-block">
+        <div class="text-container">
+          <p>Total Keys Issued</p>
+          <h4>{{ summary.totalKeysIssued }}</h4>
+          <div class="kpi-tags">
+            <span class="tag-pill tag-primary">{{ summary.commercialIssued }} Commercial</span>
+            <span class="tag-pill tag-amber">{{ summary.promotionalIssued }} Promotional</span>
+          </div>
+        </div>
+        <div class="image-container icon-blue">
+          <i class="fas fa-key"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="custom-card">
+      <div class="top-block">
+        <div class="text-container">
+          <p>Total Consumed</p>
+          <h4>{{ summary.totalConsumed }}</h4>
+          <div class="kpi-tags">
+            <span class="tag-pill tag-primary">{{ summary.commercialConsumed }} Commercial</span>
+            <span class="tag-pill tag-amber">{{ summary.promotionalConsumed }} Promotional</span>
+          </div>
+        </div>
+        <div class="image-container icon-green">
+          <i class="fas fa-check-circle"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="custom-card">
+      <div class="top-block">
+        <div class="text-container">
+          <p>Available Keys</p>
+          <h4>{{ summary.totalAvailable }}</h4>
+          <div class="kpi-tags">
+            <span class="tag-pill tag-muted">{{ getConsumptionRate() }}% used</span>
+          </div>
+        </div>
+        <div class="image-container icon-indigo">
+          <i class="fas fa-box-open"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="custom-card">
+      <div class="top-block">
+        <div class="text-container">
+          <p>Total Billable Amount</p>
+          <h4>₹{{ summary.totalBillableAmount | number:'1.0-0' }}</h4>
+          <div class="kpi-tags">
+            <span class="tag-pill tag-muted">Commercial keys only</span>
+          </div>
+        </div>
+        <div class="image-container icon-teal">
+          <i class="fas fa-rupee-sign"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-item" [class.active]="activeTab === 'dealers'" (click)="activeTab = 'dealers'">
+      <i class="fas fa-store"></i> Dealer Breakdown
+    </button>
+    <button class="tab-item" [class.active]="activeTab === 'customers'" (click)="activeTab = 'customers'">
+      <i class="fas fa-users"></i> Customer Consumption
+    </button>
+  </div>
+
+  <div *ngIf="activeTab === 'dealers'">
+    <div class="table-wrapper" *ngIf="dealerBreakdown.length > 0">
+      <table class="ct-table">
+        <thead>
+          <tr>
+            <th>Dealer</th>
+            <th class="text-center">Total Issued</th>
+            <th class="text-center">Commercial</th>
+            <th class="text-center">Promotional</th>
+            <th class="text-center">Consumed</th>
+            <th class="text-center">Available</th>
+            <th class="text-right">Billable (₹)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let d of dealerBreakdown">
+            <td><span class="dealer-name">{{ d.dealerName }}</span></td>
+            <td class="text-center">{{ d.totalIssued }}</td>
+            <td class="text-center"><span class="tag-pill tag-primary">{{ d.commercialIssued }}</span></td>
+            <td class="text-center"><span class="tag-pill tag-amber">{{ d.promotionalIssued }}</span></td>
+            <td class="text-center">{{ d.totalConsumed }}</td>
+            <td class="text-center">{{ d.available }}</td>
+            <td class="text-right"><span class="amount-cell" [class.amount-highlight]="d.billableAmount > 0">₹{{ d.billableAmount | number:'1.0-0' }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div *ngIf="dealerBreakdown.length === 0" class="empty-state">
+      <div class="empty-icon"><i class="fas fa-store"></i></div>
+      <div class="empty-title">No dealer data available</div>
+      <div class="empty-subtitle">Dealer breakdown will appear after keys are issued</div>
+    </div>
+  </div>
+
+  <div *ngIf="activeTab === 'customers'">
+    <div class="filter-toolbar">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search by customer or dealer..." [(ngModel)]="searchTerm" (input)="onSearch()">
+      </div>
+      <div class="filter-right">
+        <select class="filter-select" [(ngModel)]="filterKeyType" (ngModelChange)="applyFilters()">
+          <option value="">All Types</option>
+          <option value="Commercial">Commercial</option>
+          <option value="Promotional">Promotional</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrapper" *ngIf="filteredCustomerConsumption.length > 0">
+      <table class="ct-table">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Dealer</th>
+            <th>Key Code</th>
+            <th>Key Type</th>
+            <th>Status</th>
+            <th class="text-right">Amount</th>
+            <th class="text-center">Billable</th>
+            <th>Activated On</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of filteredCustomerConsumption">
+            <td><span class="dealer-name">{{ c.customerName }}</span></td>
+            <td>{{ c.dealerName }}</td>
+            <td><code class="key-code">{{ c.keyCode }}</code></td>
+            <td>
+              <span class="type-badge" [ngClass]="c.keyType === 'Commercial' ? 'badge-commercial' : 'badge-promotional'">
+                <span class="type-dot"></span>
+                {{ c.keyType }}
+              </span>
+            </td>
+            <td>
+              <span class="status-badge" [ngClass]="'status-' + c.status.toLowerCase()">
+                <span class="status-dot"></span>
+                {{ c.status }}
+              </span>
+            </td>
+            <td class="text-right">₹{{ c.totalCost | number:'1.0-0' }}</td>
+            <td class="text-center">
+              <span *ngIf="c.isBillable" class="billable-yes"><i class="fas fa-check-circle"></i> Yes</span>
+              <span *ngIf="!c.isBillable" class="billable-no"><i class="fas fa-minus-circle"></i> No</span>
+            </td>
+            <td class="date-cell">{{ c.activatedAt | date:'mediumDate' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div *ngIf="filteredCustomerConsumption.length === 0" class="empty-state">
+      <div class="empty-icon"><i class="fas fa-users"></i></div>
+      <div class="empty-title">No activated customers found</div>
+      <div class="empty-subtitle">Try adjusting your search or filters</div>
+    </div>
+  </div>
+</div>

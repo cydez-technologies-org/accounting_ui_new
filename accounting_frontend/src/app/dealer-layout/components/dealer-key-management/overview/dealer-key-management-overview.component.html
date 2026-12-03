@@ -1,0 +1,213 @@
+<div class="km-page">
+<div class="page-header km-header">
+  <div class="custom-header">
+    <div class="content">
+      <h1>Key Management</h1>
+      <p>Manage your key balance, activations, and top-up requests.</p>
+    </div>
+  </div>
+</div>
+
+<div class="km-scroll-area">
+
+<div class="single-container hero-card mb-3">
+  <div class="hero-top">
+    <div class="hero-left">
+      <p class="hero-eyebrow">Current Key Balance</p>
+      <div class="balance-row">
+        <span class="balance-value clickable" *ngIf="!isLoadingBalance" (click)="openKeysPopup()" (keydown.enter)="openKeysPopup()" tabindex="0" title="Click to view available key codes">
+          {{ balanceData?.availableKeys ?? 0 }}
+        </span>
+        <span class="balance-value" *ngIf="isLoadingBalance">...</span>
+        <span class="balance-unit">keys</span>
+      </div>
+      <span class="status-badge" [ngClass]="(balanceData?.availableKeys ?? 0) > 50 ? 'status-healthy' : 'status-low'">
+        {{ (balanceData?.availableKeys ?? 0) > 50 ? 'Healthy' : 'Low' }}
+      </span>
+    </div>
+    <div class="hero-meta">
+      <div class="meta-block">
+        <span class="meta-label">Key ID</span>
+        <span class="meta-value">{{ balanceData?.keyId || '—' }}</span>
+      </div>
+      <div class="meta-block">
+        <span class="meta-label">Total Purchased</span>
+        <span class="meta-value">{{ balanceData?.totalKeysPurchased ?? 0 }}</span>
+      </div>
+      <div class="meta-block">
+        <span class="meta-label">Total Used</span>
+        <span class="meta-value">{{ balanceData?.totalKeysUsed ?? 0 }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-progress">
+    <div class="progress-track">
+      <div class="progress-bar"></div>
+    </div>
+  </div>
+</div>
+
+<div class="summary-row">
+  <article class="custom-card" *ngFor="let card of statCards" [ngClass]="card.accent">
+    <div class="top-block">
+      <div class="text-container">
+        <p>{{ card.label }}</p>
+        <h4>{{ card.value }}</h4>
+        <h6 class="trend-spacer">&nbsp;</h6>
+      </div>
+      <div class="image-container" [ngClass]="'icon-' + card.accent">
+        <i class="bi" [ngClass]="card.icon"></i>
+      </div>
+    </div>
+  </article>
+</div>
+
+<div class="single-container">
+  <div class="section-header">
+    <h2>Recent Activity</h2>
+    <a class="bordered-button view-all-btn" href="#">
+      View All <i class="bi bi-arrow-up-right"></i>
+    </a>
+  </div>
+  <table class="activity-table" *ngIf="!isLoadingActivity">
+    <thead>
+      <tr>
+        <th class="at-col-ref">REFERENCE</th>
+        <th class="at-col-entity">CUSTOMER / REQUEST</th>
+        <th class="at-col-type">TYPE</th>
+        <th class="at-col-date">DATE</th>
+        <th class="at-col-amount">AMOUNT</th>
+        <th class="at-col-keys">KEYS</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of filteredActivityData">
+        <td class="at-col-ref">
+          <span class="ref-code">{{ row.reference }}</span>
+        </td>
+        <td class="at-col-entity">{{ row.entity }}</td>
+        <td class="at-col-type">
+          <span class="type-badge" [ngClass]="'type-' + row.type">{{ formatType(row.type) }}</span>
+        </td>
+        <td class="at-col-date">{{ row.date }}</td>
+        <td class="at-col-amount">{{ row.amount }}</td>
+        <td class="at-col-keys">
+          <span class="keys-badge" [ngClass]="row.keys.startsWith('+') ? 'keys-positive' : 'keys-negative'">{{ row.keys }}</span>
+        </td>
+      </tr>
+      <tr *ngIf="filteredActivityData.length === 0">
+        <td colspan="6" class="at-empty">No activity found</td>
+      </tr>
+    </tbody>
+  </table>
+  <div *ngIf="isLoadingActivity" class="loading-state">
+    Loading activity...
+  </div>
+</div>
+
+</div>
+<!-- /.km-scroll-area -->
+
+</div>
+<!-- /.km-page -->
+
+<div class="keys-popup-overlay" *ngIf="showKeysPopup" (click)="closeKeysPopup()" (keydown.escape)="closeKeysPopup()">
+  <div class="keys-popup-modal" (click)="$event.stopPropagation()">
+    <!-- Sticky header -->
+    <div class="keys-popup-header">
+      <div class="keys-popup-title-row">
+        <h3 class="keys-popup-title">Available Key Codes</h3>
+        <span class="keys-popup-count">{{ availableKeys.length }} keys</span>
+      </div>
+      <button class="keys-popup-close" (click)="closeKeysPopup()" aria-label="Close">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <!-- Scrollable body -->
+    <div class="keys-popup-body">
+      <div class="keys-popup-search">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search key codes or plans..." [(ngModel)]="keysSearchTerm" />
+      </div>
+
+      <div *ngIf="isLoadingKeys" class="keys-popup-loading">
+        <span>Loading keys...</span>
+      </div>
+      <div *ngIf="!isLoadingKeys && filteredAvailableKeys.length === 0" class="keys-popup-empty">
+        <i class="bi bi-inbox"></i>
+        <span>No keys found</span>
+      </div>
+      <div class="keys-popup-table-wrap" *ngIf="!isLoadingKeys && filteredAvailableKeys.length > 0">
+        <table class="keys-popup-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Key Code</th>
+              <th>Plan</th>
+              <th>Added On</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let key of filteredAvailableKeys; let i = index">
+              <td class="key-index">{{ i + 1 }}</td>
+              <td><code class="key-code-value">{{ key.keyCode }}</code></td>
+              <td class="key-plan">{{ key.planName || '—' }}</td>
+              <td class="key-date">{{ key.createdAt | date:'yyyy-MM-dd' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Charts hidden for now
+  <section class="km-charts">
+    <article class="chart-card">
+      <div class="card-header">
+        <div>
+          <h3>Key Usage Trend</h3>
+          <p>Purchases vs consumption</p>
+        </div>
+        <button type="button" class="link-btn">
+          View Insights
+          <i class="bi bi-arrow-up-right"></i>
+        </button>
+      </div>
+      <div class="chart-wrapper">
+        <canvas #usageChart aria-label="Key usage trend" role="img"></canvas>
+      </div>
+    </article>
+
+    <article class="chart-card">
+      <div class="card-header">
+        <div>
+          <h3>Cash Activation Value (₹)</h3>
+          <p>Current fiscal year</p>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <canvas #activationChart aria-label="Cash activation value" role="img"></canvas>
+      </div>
+    </article>
+
+    <article class="chart-card full">
+      <div class="card-header">
+        <div>
+          <h3>Balance History</h3>
+          <p>Month over month</p>
+        </div>
+        <button type="button" class="link-btn">
+          View Ledger
+          <i class="bi bi-arrow-up-right"></i>
+        </button>
+      </div>
+      <div class="chart-wrapper">
+        <canvas #balanceHistoryChart aria-label="Balance history" role="img"></canvas>
+      </div>
+    </article>
+  </section>
+  -->

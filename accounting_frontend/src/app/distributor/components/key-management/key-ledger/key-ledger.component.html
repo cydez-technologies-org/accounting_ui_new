@@ -1,0 +1,109 @@
+<div class="page-header">
+  <div class="custom-header">
+    <div class="content">
+      <h1>Key Ledger</h1>
+      <span class="count-badge" *ngIf="!isLoading">{{ filteredEntries.length }} <span class="count-label">entries</span></span>
+    </div>
+    <div class="action-button-container">
+      <button type="button" class="bordered-button" (click)="onExport()">
+        <i class="fas fa-download"></i>
+        <span>Export</span>
+      </button>
+      <button type="button" class="main-button" (click)="onIssueKeys()">
+        <i class="fas fa-plus"></i>
+        <span>Issue Keys</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="isLoading" class="loading-state">
+  <div class="loading-spinner"></div>
+  <p>Loading ledger...</p>
+</div>
+
+<div class="single-container" *ngIf="!isLoading">
+  <div class="filter-toolbar">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        placeholder="Search dealer, customer, or key ID..." />
+    </div>
+    <div class="filter-right">
+      <select class="filter-select" [(ngModel)]="dealerFilter">
+        <option value="all">All Dealers</option>
+        <option *ngFor="let d of dealerOptions" [value]="d">{{ d }}</option>
+      </select>
+      <select class="filter-select" [(ngModel)]="typeFilter">
+        <option *ngFor="let t of typeOptions" [value]="t.value">{{ t.label }}</option>
+      </select>
+      <select class="filter-select" [(ngModel)]="timeFilter">
+        <option *ngFor="let t of timeOptions" [value]="t.value">{{ t.label }}</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-wrapper" *ngIf="filteredEntries.length > 0">
+    <table class="ledger-table">
+      <thead>
+        <tr>
+          <th class="col-dealer">Dealer</th>
+          <th class="col-keyid">Key ID</th>
+          <th class="col-date">Date</th>
+          <th class="col-type">Type</th>
+          <th class="col-customer">Customer</th>
+          <th class="col-keys text-right">Keys Issued</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let entry of filteredEntries">
+          <td>
+            <span class="dealer-name">{{ entry.dealerName }}</span>
+          </td>
+          <td>
+            <span class="key-code">{{ entry.keyCodes.length > 0 ? entry.keyCodes.join(', ') : entry.keyLedgerId }}</span>
+          </td>
+          <td>
+            <span class="date-cell">{{ formatDateTime(entry.dateTime) }}</span>
+          </td>
+          <td>
+            <span class="type-badge" [ngClass]="getTypeBadgeClass(entry.type)">
+              <span class="type-dot"></span>
+              {{ entry.type }}
+            </span>
+          </td>
+          <td>
+            <ng-container *ngIf="entry.customerName !== '—'">
+              <div class="customer-name">{{ entry.customerName }}</div>
+              <div class="customer-business" *ngIf="entry.customerBusiness">{{ entry.customerBusiness }}</div>
+            </ng-container>
+            <span *ngIf="entry.customerName === '—'" class="text-muted-placeholder">—</span>
+          </td>
+          <td class="text-right">
+            <span class="keys-value" [ngClass]="getKeysClass(entry.keysIssued)">
+              {{ formatKeys(entry.keysIssued) }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" *ngIf="filteredEntries.length === 0">
+    <div class="empty-icon">
+      <i class="fas fa-book"></i>
+    </div>
+    <div class="empty-title">No ledger entries found</div>
+    <div class="empty-subtitle" *ngIf="searchTerm || dealerFilter !== 'all' || typeFilter !== 'all' || timeFilter !== 'all'">Try adjusting your filters</div>
+    <div class="empty-subtitle" *ngIf="!searchTerm && dealerFilter === 'all' && typeFilter === 'all' && timeFilter === 'all'">Issue keys to see transactions here</div>
+  </div>
+</div>
+
+<app-issue-keys-dialog
+  [visible]="showIssueDialog"
+  [distributorId]="distributorId"
+  (closed)="showIssueDialog = false"
+  (issued)="onKeysIssued($event)"
+></app-issue-keys-dialog>

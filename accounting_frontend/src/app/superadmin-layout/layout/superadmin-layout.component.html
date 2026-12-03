@@ -1,0 +1,13 @@
+<div class="superadmin-layout">
+  <app-superadmin-sidebar [isOpen]="isSidebarOpen" (closeSidebar)="closeSidebar()"></app-superadmin-sidebar>
+
+  <div class="mobile-overlay" [class.active]="isSidebarOpen" (click)="closeSidebar()"></div>
+
+  <div class="main-content">
+    <!-- Mobile menu toggle -->
+    <button class="mobile-menu-toggle" (click)="toggleSidebar()">
+      <i class="fas fa-bars"></i>
+    </button>
+    <router-outlet></router-outlet>
+  </div>
+</div>

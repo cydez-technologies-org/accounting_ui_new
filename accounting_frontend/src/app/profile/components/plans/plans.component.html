@@ -1,0 +1,205 @@
+<div class="main-section">
+  <!-- Breadcrumb -->
+
+  <!-- Page Header -->
+  <div class="custom-header">
+    <button class="back-btn" routerLink="/app/profile">
+      <i class="bi bi-arrow-left"></i>
+    </button>
+    <div class="content">
+      <h1>Plans & Pricing</h1>
+    </div>
+    <!-- Branch Selector -->
+    <div class="branch-selector" *ngIf="branches.length > 0">
+      <label class="branch-label">Branch</label>
+      <select class="form-select branch-dropdown" [(ngModel)]="selectedBranchId" (ngModelChange)="loadSubscription($event)">
+        <option *ngFor="let branch of branches" [value]="branch.id">{{ branch.name }}</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p>Loading plans...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage && !loading" class="toast-message error">
+    <i class="bi bi-exclamation-circle-fill"></i> {{ errorMessage }}
+  </div>
+
+  <!-- Current Plan (always shown when subscription exists, even if no new plans available) -->
+  <div class="single-container current-plan-container" *ngIf="!loading && currentSubscription">
+    <div class="current-plan-row">
+      <div class="current-plan-icon">
+        <i class="bi bi-patch-check-fill"></i>
+      </div>
+      <div class="current-plan-info">
+        <span class="current-plan-label">Active Plan</span>
+        <h4>{{ currentSubscription.planName }}
+          <span class="plan-type-badge" [class.offline]="currentSubscription.planType === 'Offline'">
+            {{ currentSubscription.planType || 'Online' }}
+          </span>
+        </h4>
+      </div>
+      <div class="current-plan-meta">
+        <span class="meta-item">
+          <i class="bi bi-calendar3"></i>
+          Expires: {{ currentSubscription.endDate | date:'dd MMM yyyy' }}
+        </span>
+        <span class="days-badge">
+          <i class="bi bi-clock"></i>
+          {{ currentSubscription.remainingDays }} days left
+        </span>
+        <span class="meta-item" *ngIf="currentSubscription.planType === 'Offline' && currentSubscription.deviceId">
+          <i class="bi bi-laptop"></i>
+          Device: {{ currentSubscription.deviceId }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="plans-content" *ngIf="!loading && plans.length > 0">
+
+    <!-- Plan Cards Carousel (kept as-is) -->
+    <div class="plan-carousel-wrapper">
+      <div class="plan-carousel" #carousel>
+        <div class="plan-card" *ngFor="let plan of plans; let i = index" [attr.data-plan-index]="i"
+          [class.selected]="selectedPlan?.id === plan.id" (click)="selectPlan(plan, i)">
+          <h3 class="plan-name">{{ plan.planName }}</h3>
+          <div class="plan-price-row">
+            <span class="original-price" *ngIf="plan.discountRate > 0">₹{{ plan.saleRate | number:'1.0-0' }}</span>
+            <span class="final-price">₹{{ plan.saleRate - (plan.saleRate * plan.discountRate / 100) | number:'1.0-0'
+              }}</span>
+          </div>
+          <span class="discount-chip" *ngIf="plan.discountRate > 0">{{ plan.discountRate }}% OFF</span>
+          <span class="plan-type-chip" [class.offline]="plan.planType === 'Offline'">{{ plan.planType || 'Online' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Carousel Dots -->
+    <div class="carousel-dots" *ngIf="plans.length > 1">
+      <span class="dot" *ngFor="let plan of plans; let i = index" [class.active]="selectedPlan?.id === plan.id"
+        (click)="selectPlan(plan, i)">
+      </span>
+    </div>
+
+    <!-- Selected Plan Details -->
+    <div class="single-container plan-summary-container" *ngIf="selectedPlan" #planSummary>
+      <!-- Plan Summary Header -->
+      <div class="summary-header">
+        <div class="summary-plan-name">
+          <h3>{{ selectedPlan.planName }}</h3>
+          <span class="plan-id">{{ selectedPlan.planId }}</span>
+        </div>
+        <div class="summary-final-price">
+          <span class="price-label">Total</span>
+          <span class="price-amount">₹{{ finalPrice | number:'1.0-0' }}</span>
+        </div>
+      </div>
+
+      <!-- Price Breakdown -->
+      <div class="price-breakdown">
+        <div class="breakdown-item">
+          <div class="breakdown-left">
+            <div class="breakdown-icon price"><i class="bi bi-tag-fill"></i></div>
+            <span>Plan Price</span>
+          </div>
+          <span class="breakdown-value">₹{{ selectedPlan.saleRate | number:'1.0-0' }}</span>
+        </div>
+        <div class="breakdown-item">
+          <div class="breakdown-left">
+            <div class="breakdown-icon price"><i class="bi" [class.bi-wifi]="selectedPlan.planType !== 'Offline'" [class.bi-laptop]="selectedPlan.planType === 'Offline'"></i></div>
+            <span>Plan Type</span>
+          </div>
+          <span class="breakdown-value">{{ selectedPlan.planType || 'Online' }}</span>
+        </div>
+        <div class="breakdown-item" *ngIf="selectedPlan.discountRate > 0">
+          <div class="breakdown-left">
+            <div class="breakdown-icon discount"><i class="bi bi-percent"></i></div>
+            <span>Discount</span>
+          </div>
+          <span class="breakdown-value discount-val">-{{ selectedPlan.discountRate }}%</span>
+        </div>
+        <div class="breakdown-item" *ngIf="savingsAmount > 0">
+          <div class="breakdown-left">
+            <div class="breakdown-icon savings"><i class="bi bi-piggy-bank-fill"></i></div>
+            <span>You Save</span>
+          </div>
+          <span class="breakdown-value savings-val">₹{{ savingsAmount | number:'1.0-0' }}</span>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="plan-description" *ngIf="selectedPlan.description">
+        <p>{{ selectedPlan.description }}</p>
+      </div>
+
+      <!-- Plan Images -->
+      <div class="plan-images-section" *ngIf="selectedPlan.images && selectedPlan.images.length > 0">
+        <div class="plan-images">
+          <img *ngFor="let img of selectedPlan.images" [src]="serverUrl + img" alt="Plan image" class="plan-img"
+            (click)="openImage(serverUrl + img)" (error)="$any($event.target).style.display='none'" />
+        </div>
+      </div>
+
+      <!-- Plan Type Badge -->
+      <div class="plan-type-row" *ngIf="selectedPlan">
+        <span class="plan-type-badge-lg" [class.offline]="selectedPlan.planType === 'Offline'">
+          <i class="bi" [class.bi-wifi]="selectedPlan.planType !== 'Offline'" [class.bi-laptop]="selectedPlan.planType === 'Offline'"></i>
+          {{ selectedPlan.planType || 'Online' }} Plan
+        </span>
+      </div>
+
+      <!-- Device ID input (Offline plans only) -->
+      <div class="device-id-row" *ngIf="selectedPlan?.planType === 'Offline'">
+        <label class="device-id-label"><i class="bi bi-laptop"></i> Device ID <span style="color:#ef4444">*</span></label>
+        <input type="text" class="device-id-input" [(ngModel)]="deviceId" placeholder="Enter your device ID" />
+        <p class="device-id-hint">This plan is locked to a single device. Enter the ID of the device you want to activate it on.</p>
+      </div>
+
+      <!-- Subscribe Button -->
+      <button class="main-button subscribe-btn" (click)="subscribe()" [disabled]="!selectedPlan">
+        <i class="bi bi-lightning-charge-fill"></i> Subscribe Now
+      </button>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && plans.length === 0 && !errorMessage" class="empty-state">
+    <i class="bi bi-credit-card"></i>
+    <h3>No plans available</h3>
+    <p>Check back later for available subscription plans.</p>
+  </div>
+
+  <!-- Support Contact -->
+  <div class="single-container support-contact-container" *ngIf="!loading && (supportPhone || supportEmail)">
+    <div class="support-header">
+      <i class="bi bi-headset"></i>
+      <span>Need help? Contact Support</span>
+    </div>
+    <div class="support-links">
+      <a *ngIf="supportPhone" [href]="'tel:' + supportPhone" class="support-link">
+        <i class="bi bi-telephone-fill"></i> {{ supportPhone }}
+      </a>
+      <a *ngIf="supportEmail" [href]="'mailto:' + supportEmail" class="support-link">
+        <i class="bi bi-envelope-fill"></i> {{ supportEmail }}
+      </a>
+    </div>
+  </div>
+
+  <!-- Image Preview Modal -->
+  <div class="image-modal-backdrop" *ngIf="previewImage" (click)="closeImage()">
+    <div class="image-modal" (click)="$event.stopPropagation()">
+      <div class="image-modal-header">
+        <span>Plan Image</span>
+        <button class="close-btn" (click)="closeImage()">&times;</button>
+      </div>
+      <div class="image-modal-body">
+        <img [src]="previewImage" alt="Plan image preview" />
+      </div>
+    </div>
+  </div>
+</div>

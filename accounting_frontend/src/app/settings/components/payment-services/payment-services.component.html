@@ -1,0 +1,440 @@
+<div class="main-section">
+  <!-- Breadcrumb -->
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="custom-header">
+      <div class="content">
+        <h1>Payment Services</h1>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="tab-navigation">
+    <button class="tab-btn" [class.active]="activeTab === 'methods'" (click)="setTab('methods')">
+      Payment Methods
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'setup'" (click)="setTab('setup')">
+      Payment Setup
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading payment settings...</p>
+  </div>
+
+  <div *ngIf="!loading && branches.length > 0" class="tab-content">
+    <div class="scrollable-area">
+
+    <!-- Branch Tabs -->
+    <div class="branch-tabs" *ngIf="branches.length > 1">
+      <button *ngFor="let branch of branches; let i = index" class="branch-tab"
+        [class.active]="selectedBranchIndex === i" (click)="selectBranch(i)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+        {{ branch.branchName }}
+      </button>
+    </div>
+
+    <!-- Branch Info Badge -->
+    <div class="branch-info-badge" *ngIf="selectedBranch">
+      <div class="badge-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+          stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+      </div>
+      <div class="badge-text">
+        <span class="branch-name">{{ selectedBranch.branchName }}</span>
+        <span class="branch-detail">POS Terminals: {{ selectedBranch.posTerminals.length }} | UPI: {{ selectedBranch.upiAccounts.length }}</span>
+      </div>
+    </div>
+
+      <!-- PAYMENT METHODS TAB -->
+      <ng-container *ngIf="activeTab === 'methods'">
+        <!-- Payment Methods Card -->
+        <div class="section-card" *ngIf="selectedBranch">
+          <div class="section-header">
+            <div class="section-icon green-bg">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                <line x1="1" y1="10" x2="23" y2="10"/>
+              </svg>
+            </div>
+            <h2>Payment Methods</h2>
+            <span class="saving-indicator" *ngIf="savingPaymentMethods">Saving...</span>
+          </div>
+
+          <div class="setting-row">
+            <div class="method-info">
+              <div class="method-icon cash">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/>
+                  <circle cx="12" cy="12" r="4"/>
+                </svg>
+              </div>
+              <div class="setting-info">
+                <span class="setting-label">Cash</span>
+                <span class="setting-desc">Accept cash payments</span>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" [checked]="currentPaymentSettings.cash"
+                (change)="togglePaymentMethod('cash')" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="method-info">
+              <div class="method-icon card">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                  <line x1="1" y1="10" x2="23" y2="10"/>
+                </svg>
+              </div>
+              <div class="setting-info">
+                <span class="setting-label">Card</span>
+                <span class="setting-desc">Accept debit/credit card payments</span>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" [checked]="currentPaymentSettings.card"
+                (change)="togglePaymentMethod('card')" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="method-info">
+              <div class="method-icon upi">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                </svg>
+              </div>
+              <div class="setting-info">
+                <span class="setting-label">UPI</span>
+                <span class="setting-desc">Accept UPI payments</span>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" [checked]="currentPaymentSettings.upi"
+                (change)="togglePaymentMethod('upi')" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="method-info">
+              <div class="method-icon credit">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 4H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+                  <path d="M1 10h22"/>
+                </svg>
+              </div>
+              <div class="setting-info">
+                <span class="setting-label">Credit</span>
+                <span class="setting-desc">Allow credit/due payments</span>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" [checked]="currentPaymentSettings.credit"
+                (change)="togglePaymentMethod('credit')" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="method-info">
+              <div class="method-icon split">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="2" x2="12" y2="22"/>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+              </div>
+              <div class="setting-info">
+                <span class="setting-label">Split Payment</span>
+                <span class="setting-desc">Allow splitting bill across methods</span>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" [checked]="currentPaymentSettings.split"
+                (change)="togglePaymentMethod('split')" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- POS Terminal Display -->
+        <div class="section-card" *ngIf="selectedBranch">
+          <div class="section-header">
+            <div class="section-icon purple-bg">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+            </div>
+            <h2>Point of Sale (POS) Terminal</h2>
+          </div>
+
+          <div class="terminal-display" *ngIf="getDefaultPosTerminal()">
+            <div class="terminal-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+            </div>
+            <div class="terminal-info">
+              <span class="terminal-label">POS Terminal</span>
+              <span class="terminal-name">{{ getDefaultPosTerminal()?.terminalName }}</span>
+            </div>
+          </div>
+
+          <div class="empty-terminal" *ngIf="!getDefaultPosTerminal()">
+            <p>No POS terminal configured. Go to Payment Setup to add one.</p>
+          </div>
+        </div>
+
+        <!-- UPI Display -->
+        <div class="section-card" *ngIf="selectedBranch">
+          <div class="section-header">
+            <div class="section-icon teal-bg">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="#14b8a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/>
+              </svg>
+            </div>
+            <h2>UPI Details</h2>
+          </div>
+
+          <div class="terminal-display" *ngIf="getDefaultUpiAccount()">
+            <div class="terminal-icon upi-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="#14b8a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/>
+              </svg>
+            </div>
+            <div class="terminal-info">
+              <span class="terminal-label">UPI ID</span>
+              <span class="terminal-name">{{ getDefaultUpiAccount()?.upiId }}</span>
+            </div>
+          </div>
+
+          <div class="empty-terminal" *ngIf="!getDefaultUpiAccount()">
+            <p>No UPI account configured. Go to Payment Setup to add one.</p>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- PAYMENT SETUP TAB -->
+      <ng-container *ngIf="activeTab === 'setup' && selectedBranch">
+        <!-- POS Terminals Section -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-icon blue-bg">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+            </div>
+            <h2>POS Terminals</h2>
+            <button class="header-add-btn" (click)="openAddPosModal()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Add Terminal
+            </button>
+          </div>
+
+          <div class="setup-items">
+            <div class="setup-item" *ngFor="let terminal of selectedBranch.posTerminals">
+              <div class="item-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                  stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                  <line x1="8" y1="21" x2="16" y2="21" />
+                  <line x1="12" y1="17" x2="12" y2="21" />
+                </svg>
+              </div>
+              <div class="item-info">
+                <span class="item-name">{{ terminal.terminalName }}</span>
+                <span class="item-status" *ngIf="terminal.isDefault">Default</span>
+                <span class="item-action" *ngIf="!terminal.isDefault" (click)="setDefaultPosTerminal(terminal)">Tap to set as default</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" [checked]="terminal.isDefault"
+                  (change)="setDefaultPosTerminal(terminal)" />
+                <span class="slider"></span>
+              </label>
+              <button class="delete-btn" (click)="deletePosTerminal(terminal)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="empty-items" *ngIf="selectedBranch.posTerminals.length === 0">
+              <p>No POS terminals added yet. Click "Add Terminal" to create one.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- UPI Accounts Section -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-icon teal-bg">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="#14b8a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <rect x="7" y="7" width="3" height="3"/>
+                <rect x="14" y="7" width="3" height="3"/>
+                <rect x="7" y="14" width="3" height="3"/>
+                <rect x="14" y="14" width="3" height="3"/>
+              </svg>
+            </div>
+            <h2>UPI Accounts</h2>
+            <button class="header-add-btn upi" (click)="openAddUpiModal()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Add UPI
+            </button>
+          </div>
+
+          <div class="setup-items">
+            <div class="setup-item" *ngFor="let account of selectedBranch.upiAccounts">
+              <div class="item-icon upi">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                  stroke="#14b8a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4"/>
+                  <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/>
+                </svg>
+              </div>
+              <div class="item-info">
+                <span class="item-name">{{ account.upiId }}</span>
+                <span class="item-account" *ngIf="account.accountName">{{ account.accountName }}</span>
+                <span class="item-status" *ngIf="account.isDefault">Default</span>
+                <span class="item-action" *ngIf="!account.isDefault" (click)="setDefaultUpiAccount(account)">Tap to set as default</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" [checked]="account.isDefault"
+                  (change)="setDefaultUpiAccount(account)" />
+                <span class="slider"></span>
+              </label>
+              <button class="delete-btn" (click)="deleteUpiAccount(account)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="empty-items" *ngIf="selectedBranch.upiAccounts.length === 0">
+              <p>No UPI accounts added yet. Click "Add UPI" to create one.</p>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && branches.length === 0" class="empty-state">
+    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9ca3af"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="8" x2="12" y2="12" />
+      <line x1="12" y1="16" x2="12.01" y2="16" />
+    </svg>
+    <p>No branches found. Please set up branches in Company Settings first.</p>
+  </div>
+</div>
+
+<!-- Add POS Terminal Modal -->
+<div class="modal-overlay" *ngIf="showAddPosModal" (click)="closeAddPosModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Add POS Terminal</h3>
+      <button class="close-btn" (click)="closeAddPosModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Terminal Name</label>
+        <input type="text" [(ngModel)]="newPosTerminalName" placeholder="e.g., Paytm Terminal" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="closeAddPosModal()">Cancel</button>
+      <button class="submit-btn" [disabled]="!newPosTerminalName.trim() || isSubmitting" (click)="addPosTerminal()">
+        {{ isSubmitting ? 'Adding...' : 'Add Terminal' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Add UPI Account Modal -->
+<div class="modal-overlay" *ngIf="showAddUpiModal" (click)="closeAddUpiModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Add UPI Account</h3>
+      <button class="close-btn" (click)="closeAddUpiModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>UPI ID</label>
+        <input type="text" [(ngModel)]="newUpiId" placeholder="e.g., business@upi" />
+      </div>
+      <div class="form-group">
+        <label>Account Name (Optional)</label>
+        <input type="text" [(ngModel)]="newUpiAccountName" placeholder="e.g., Business Account" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="closeAddUpiModal()">Cancel</button>
+      <button class="submit-btn" [disabled]="!newUpiId.trim() || isSubmitting" (click)="addUpiAccount()">
+        {{ isSubmitting ? 'Adding...' : 'Add UPI Account' }}
+      </button>
+    </div>
+  </div>
+</div>

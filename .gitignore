@@ -1,0 +1,30 @@
+﻿# Build output
+bin/
+obj/
+
+# Visual Studio settings
+.vs/
+*.user
+*.suo
+*.rsuser
+
+# Logs
+*.log
+Logs/
+
+# Test results
+TestResult*/
+*.trx
+
+# User secrets
+**/secrets.json
+
+# Local HTTPS certificates
+**/localhost.pfx
+
+# OS-specific
+.DS_Store
+Thumbs.db
+/accounting_backend/BillingManagementSystem.Infrastructure/Migrations
+/accounting_backend/BillingManagementSystem.Api/appsettings.json
+/local_print_service/publish

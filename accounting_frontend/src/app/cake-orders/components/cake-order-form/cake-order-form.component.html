@@ -1,0 +1,244 @@
+<!-- Receipt Success Screen -->
+<div class="main-section" *ngIf="showReceipt && receiptOrder">
+  <div class="receipt-success-container">
+    <div class="receipt-success-card">
+      <div class="success-header">
+        <i class="bi bi-check-circle-fill"></i>
+        <h2>Order Placed Successfully!</h2>
+        <p class="order-no-display">{{receiptOrder.orderNo}}</p>
+      </div>
+      <div class="receipt-summary">
+        <div class="receipt-row"><span>Customer</span><strong>{{receiptOrder.customerName}}</strong></div>
+        <div class="receipt-row"><span>Delivery</span><strong>{{receiptOrder.deliveryDate | date:'dd MMM yyyy'}} {{formatTime12h(receiptOrder.deliveryTime)}}</strong></div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-row" *ngFor="let item of receiptOrder.items">
+          <span>{{item.cakeName}} ({{item.weight}} x {{item.quantity}})
+            <small *ngIf="item.customizationCharge > 0" class="customization-tag">+Customization &#8377;{{item.customizationCharge}}</small>
+          </span>
+          <strong>&#8377;{{item.amount.toFixed(2)}}</strong>
+        </div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-row total"><span>Total</span><strong>&#8377;{{receiptOrder.totalAmount.toFixed(2)}}</strong></div>
+        <div class="receipt-row advance"><span>Advance Paid ({{receiptOrder.advancePaymentMethod}})</span><strong>&#8377;{{receiptOrder.advanceAmount.toFixed(2)}}</strong></div>
+        <div class="receipt-row balance"><span>Balance Due on Delivery</span><strong>&#8377;{{receiptOrder.balanceAmount.toFixed(2)}}</strong></div>
+      </div>
+      <div class="receipt-actions">
+        <button class="print-btn" (click)="printReceipt()"><i class="bi bi-printer"></i> Print Advance Receipt</button>
+        <button class="done-btn" (click)="goToOrders()"><i class="bi bi-arrow-right"></i> Go to Orders</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Order Form -->
+<div class="main-section" *ngIf="!showReceipt">
+
+  <div class="order-layout">
+    <!-- Left: Item Catalog -->
+    <div class="catalog-panel">
+      <div class="catalog-header">
+        <h4><i class="bi bi-grid-3x3-gap"></i> Select Items</h4>
+      </div>
+
+      <!-- Search Filter (only cake items shown) -->
+      <div class="catalog-filters" *ngIf="!cakeCategoryMissing">
+        <div class="cake-category-badge">
+          <i class="bi bi-cake2"></i> Showing Cake Items Only
+        </div>
+        <select *ngIf="branches.length > 1" [(ngModel)]="selectedCatalogBranchId" (change)="onCatalogBranchChange()" class="branch-select-filter">
+          <option [ngValue]="null">All Branches</option>
+          <option *ngFor="let b of branches" [ngValue]="b.id" [disabled]="!isBranchSubscribed(b.id)">
+            {{ b.branchName || b.name }}{{ !isBranchSubscribed(b.id) ? ' (Not Subscribed)' : '' }}
+          </option>
+        </select>
+        <div class="catalog-search">
+          <i class="bi bi-search"></i>
+          <input type="text" [(ngModel)]="itemSearchTerm" (input)="onItemSearch()" placeholder="Search cakes..." />
+          <i *ngIf="itemSearchTerm" class="bi bi-x-circle-fill search-clear" (click)="itemSearchTerm = ''; onItemSearch()"></i>
+        </div>
+      </div>
+      <div *ngIf="cakeCategoryMissing" class="no-cake-items setup-required">
+        <i class="bi bi-folder-x"></i>
+        <p><strong>Cake category not set up yet.</strong></p>
+        <small>Go to <strong>Masters &gt; Category</strong> and create a category named <em>"Cakes"</em>, then add items to it under <strong>Masters &gt; Items</strong>.</small>
+      </div>
+      <div *ngIf="!cakeCategoryMissing && filteredItems.length === 0 && !itemSearchTerm" class="no-cake-items">
+        <i class="bi bi-exclamation-circle"></i>
+        <p>No cake items found. Please add items under the "Cakes" category in <strong>Masters &gt; Items</strong>.</p>
+      </div>
+
+      <div class="catalog-grid">
+        <div class="catalog-card" *ngFor="let item of filteredItems" (click)="addItemToOrder(item)" [class.in-cart]="isInCart(item)">
+          <div class="catalog-img">
+            <img *ngIf="item.imageUrl" [src]="getImageUrl(item.imageUrl)" [alt]="item.itemName" />
+            <div *ngIf="!item.imageUrl" class="no-img"><i class="bi bi-cake2"></i></div>
+          </div>
+          <div class="catalog-info">
+            <h5 [title]="item.itemName">{{item.itemName}}</h5>
+            <span class="catalog-meta">{{item.categoryName || ''}} {{item.hsnCode ? '| HSN: ' + item.hsnCode : ''}}</span>
+            <span class="catalog-price" *ngIf="!item.hasVariants">&#8377;{{(item.gstInSalesRate || item.salesRate || 0).toFixed(2)}}</span>
+            <span class="catalog-price variant-hint" *ngIf="item.hasVariants"><i class="bi bi-layers"></i> Select variant</span>
+          </div>
+          <div class="cart-indicator" *ngIf="isInCart(item)"><i class="bi bi-check-circle-fill"></i></div>
+        </div>
+      </div>
+
+      <button class="custom-cake-btn" (click)="addCustomCake()">
+        <i class="bi bi-pencil-square"></i> Add Custom Item (not in catalog)
+      </button>
+    </div>
+
+    <!-- Right: Order Form -->
+    <div class="form-panel">
+      <div class="order-card">
+        <div class="card-header">
+          <h3><i class="bi bi-cake2"></i> New Cake Order</h3>
+        </div>
+
+        <!-- Customer Details -->
+        <div class="section">
+          <h4 class="section-title">Customer Details</h4>
+          <div class="form-row three-col">
+            <div class="form-group"><label>Customer Name <span class="required">*</span></label><input type="text" [(ngModel)]="customerName" placeholder="Enter name" /></div>
+            <div class="form-group"><label>Phone</label><input type="text" [(ngModel)]="customerPhone" placeholder="Phone number" /></div>
+            <div class="form-group"><label>Delivery Date <span class="required">*</span></label><input type="date" [(ngModel)]="deliveryDate" /></div>
+            <div class="form-group"><label>Delivery Time</label><input type="time" [(ngModel)]="deliveryTime" /></div>
+          </div>
+        </div>
+
+        <!-- Selected Items -->
+        <div class="section">
+          <h4 class="section-title">Selected Items ({{cakeItems.length}})</h4>
+
+          <div *ngIf="cakeItems.length === 0" class="no-items-msg">
+            <i class="bi bi-arrow-left-circle"></i> Select items from the catalog
+          </div>
+
+          <div class="selected-cake" *ngFor="let item of cakeItems; let i = index">
+            <div class="selected-cake-header">
+              <div class="cake-thumb">
+                <img *ngIf="item.imageUrl" [src]="getImageUrl(item.imageUrl)" />
+                <i *ngIf="!item.imageUrl" class="bi bi-cake2"></i>
+              </div>
+              <div class="cake-title">
+                <strong *ngIf="!item.isCustom">{{item.cakeName}}</strong>
+                <input *ngIf="item.isCustom" type="text" [(ngModel)]="item.cakeName" placeholder="Cake name *" class="inline-input" />
+                <small>{{item.weight}} {{item.hsnCode ? '| HSN: ' + item.hsnCode : ''}}</small>
+              </div>
+              <button class="remove-btn" (click)="removeCakeItem(i)"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <div class="selected-cake-body">
+              <div class="mini-row">
+                <div class="mini-field" *ngIf="item.isCustom">
+                  <label>Flavour</label>
+                  <input type="text" [(ngModel)]="item.cakeFlavour" placeholder="Flavour" />
+                </div>
+                <div class="mini-field" *ngIf="item.isCustom">
+                  <label>Weight</label>
+                  <select [(ngModel)]="item.weight">
+                    <option value="0.5 kg">0.5 kg</option><option value="1 kg">1 kg</option>
+                    <option value="1.5 kg">1.5 kg</option><option value="2 kg">2 kg</option>
+                    <option value="2.5 kg">2.5 kg</option><option value="3 kg">3 kg</option>
+                    <option value="5 kg">5 kg</option>
+                  </select>
+                </div>
+                <div class="mini-field">
+                  <label>Qty</label>
+                  <input type="number" [(ngModel)]="item.quantity" min="1" (ngModelChange)="onItemChange(i)" />
+                </div>
+                <div class="mini-field">
+                  <label>Rate</label>
+                  <input type="number" [(ngModel)]="item.rate" min="0" (ngModelChange)="onItemChange(i)" />
+                </div>
+                <div class="mini-field">
+                  <label>Customization &#8377;</label>
+                  <input type="number" [(ngModel)]="item.customizationCharge" min="0" (ngModelChange)="onItemChange(i)" placeholder="0" />
+                </div>
+                <div class="mini-field amount-display">
+                  <label>Amount</label>
+                  <span class="item-amount">&#8377;{{item.amount.toFixed(2)}}</span>
+                </div>
+              </div>
+
+              <div class="mini-row" *ngIf="item.customizationCharge > 0">
+                <div class="mini-field full">
+                  <label>Customization Details</label>
+                  <input type="text" [(ngModel)]="item.customizationDetails" placeholder="e.g., Photo print, Extra decoration..." />
+                </div>
+              </div>
+
+              <div class="mini-row">
+                <div class="mini-field full">
+                  <label>Writing / Message on Cake</label>
+                  <input type="text" [(ngModel)]="item.remarks" placeholder="e.g., Happy Birthday John!" />
+                </div>
+              </div>
+
+              <div class="mini-row">
+                <div class="mini-field full">
+                  <label>Design Notes</label>
+                  <input type="text" [(ngModel)]="item.cakeDesign" placeholder="e.g., 2-tier, Heart shape..." />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Remarks -->
+        <div class="section" *ngIf="cakeItems.length > 0">
+          <div class="form-group"><label>Order Remarks</label><textarea [(ngModel)]="remarks" rows="2" placeholder="Special instructions..."></textarea></div>
+        </div>
+
+        <!-- Payment Summary -->
+        <div class="section payment-section" *ngIf="cakeItems.length > 0">
+          <h4 class="section-title">Payment</h4>
+          <div class="summary-grid">
+            <div class="summary-row total-row"><span>Total</span><span class="amount">&#8377;{{totalAmount.toFixed(2)}}</span></div>
+            <div class="summary-row advance-row">
+              <span>Advance Amount</span>
+              <input type="number" [(ngModel)]="customAdvance" (ngModelChange)="onAdvanceChange()" placeholder="Enter advance (default 30%)" min="0" [max]="totalAmount" class="advance-input" />
+              <span class="amount advance-amount">&#8377;{{advanceAmount.toFixed(2)}}</span>
+            </div>
+            <div class="summary-row balance-row"><span>Balance on Delivery</span><span class="amount balance-amount">&#8377;{{balanceAmount.toFixed(2)}}</span></div>
+          </div>
+          <div class="form-row mt-3">
+            <div class="form-group">
+              <label>Advance Payment Method</label>
+              <select [(ngModel)]="advancePaymentMethod">
+                <option value="Cash">Cash</option><option value="UPI">UPI</option>
+                <option value="Card">Card</option><option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions" *ngIf="cakeItems.length > 0">
+          <button class="cancel-btn" (click)="cancelOrder()">Cancel</button>
+          <button class="submit-btn" (click)="submitOrder()" [disabled]="isSubmitting">
+            <i class="bi bi-check-circle" *ngIf="!isSubmitting"></i>
+            <i class="bi bi-arrow-repeat spin" *ngIf="isSubmitting"></i>
+            {{isSubmitting ? 'Placing...' : 'Place Order & Collect Advance'}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Variant Picker Overlay -->
+<div class="variant-picker-overlay" *ngIf="showVariantPicker" (click)="closeVariantPicker()">
+  <div class="variant-picker-modal" (click)="$event.stopPropagation()">
+    <div class="variant-picker-header">
+      <h5><i class="bi bi-layers"></i> Select Variant &mdash; {{variantPickerItem?.itemName}}</h5>
+      <button class="close-btn" (click)="closeVariantPicker()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="variant-picker-body">
+      <button class="variant-option-btn" *ngFor="let v of variantPickerItem?.variants" (click)="selectVariant(v)">
+        <span class="variant-name">{{v.name}}</span>
+        <span class="variant-price">&#8377;{{(v.gstInSalesRate || (v.saleRate ?? v.price ?? 0)).toFixed(2)}}</span>
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,48 @@
+.superadmin-layout {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background-color: rgba(241, 245, 249, 0.39);
+}
+
+.main-content {
+overflow-y: auto;
+
+padding-left: 248px;
+  width: 100%;
+}
+
+.mobile-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  display: none;
+
+  &.active {
+    display: block;
+  }
+}
+
+.mobile-menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: #1e293b;
+  font-size: 20px;
+  padding: 10px;
+  cursor: pointer;
+
+  @media (max-width: 768px) {
+    display: block;
+  }
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    margin-left: 0;
+  }
+}

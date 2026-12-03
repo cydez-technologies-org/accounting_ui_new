@@ -1,0 +1,217 @@
+<div class="main-section">
+
+    <div class="page-header">
+    <div class="custom-header">
+        <div class="content">
+            <h1>Salesman</h1>
+        </div>
+        <div class="action-button-container">
+            <button class="main-button" (click)="openAddDialog()"><svg xmlns="http://www.w3.org/2000/svg" width="20"
+                    height="20" viewBox="0 0 20 20" fill="none">
+                    <g clip-path="url(#clip0_234_575)">
+                        <path
+                            d="M10 18.75C14.8325 18.75 18.75 14.8325 18.75 10C18.75 5.16751 14.8325 1.25 10 1.25C5.16751 1.25 1.25 5.16751 1.25 10C1.25 14.8325 5.16751 18.75 10 18.75Z"
+                            stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M6.25 10H13.75" stroke="white" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M10 6.25V13.75" stroke="white" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </g>
+                    <defs>
+                        <clipPath id="clip0_234_575">
+                            <rect width="20" height="20" fill="white" />
+                        </clipPath>
+                    </defs>
+                </svg>Add Salesman</button>
+        </div>
+    </div>
+    </div>
+
+    <div class="single-container">
+        <div class="custom-header searchBtn">
+            <div class="search-box d-flex align-items-center">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search salesmen..." [(ngModel)]="searchTerm" />
+            </div>
+            <!-- <button class="bordered-button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                    viewBox="0 0 24 24" fill="none">
+                    <path
+                        d="M4 3H20C20.2652 3 20.5196 3.10536 20.7071 3.29289C20.8946 3.48043 21 3.73478 21 4V5.586C20.9999 5.85119 20.8946 6.10551 20.707 6.293L14.293 12.707C14.1055 12.8945 14.0001 13.1488 14 13.414V19.719C14 19.871 13.9653 20.021 13.8987 20.1576C13.832 20.2942 13.735 20.4138 13.6152 20.5073C13.4954 20.6008 13.3558 20.6658 13.2071 20.6973C13.0584 20.7288 12.9044 20.7259 12.757 20.689L10.757 20.189C10.5408 20.1348 10.3488 20.01 10.2117 19.8342C10.0745 19.6585 10 19.4419 10 19.219V13.414C9.99994 13.1488 9.89455 12.8945 9.707 12.707L3.293 6.293C3.10545 6.10551 3.00006 5.85119 3 5.586V4C3 3.73478 3.10536 3.48043 3.29289 3.29289C3.48043 3.10536 3.73478 3 4 3Z"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>Filter</button> -->
+        </div>
+
+        <div class="customer-grid">
+            <div class="alert alert-danger" *ngIf="listError">{{ listError }}</div>
+            <div class="table-loading" *ngIf="isLoading">Loading salesmen…</div>
+            <div class="empty-state" *ngIf="!isLoading && !listError && !salesmen.length">No salesmen found.</div>
+
+            <div class="customer-card" *ngFor="let salesman of filteredSalesmen; trackBy: trackBySalesmanId">
+                <div class="card-header">
+                    <div class="left">
+                        <div class="user-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none">
+                                <path
+                                    d="M15.6311 7.15517C15.9018 7.05482 16.1945 7 16.5001 7C17.8808 7 19.0001 8.11929 19.0001 9.5C19.0001 10.8807 17.8808 12 16.5001 12C16.1945 12 15.9018 11.9452 15.6311 11.8448"
+                                    stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" />
+                                <path d="M3 19C3.69137 16.6928 5.46998 16 9.5 16C13.53 16 15.3086 16.6928 16 19"
+                                    stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" />
+                                <path d="M17 15C19.403 15.095 20.5292 15.6383 21 17" stroke="#2563EB" stroke-width="1.5"
+                                    stroke-linecap="round" />
+                                <path
+                                    d="M13 9.5C13 11.433 11.433 13 9.5 13C7.567 13 6 11.433 6 9.5C6 7.567 7.567 6 9.5 6C11.433 6 13 7.567 13 9.5Z"
+                                    stroke="#2563EB" stroke-width="1.5" />
+                            </svg></div>
+                        <div>
+                            <h3>{{ salesman.name }}</h3>
+                            <span class="cust-id">ID: {{ salesman.id }}</span>
+                        </div>
+                    </div>
+                    <div class="dots" [matMenuTriggerFor]="salesmanMenu"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                            viewBox="0 0 20 20">
+                            <g fill="currentColor">
+                                <circle cx="5" cy="10" r="2" />
+                                <circle cx="10" cy="10" r="2" />
+                                <circle cx="15" cy="10" r="2" />
+                            </g>
+                        </svg></div>
+                    <mat-menu #salesmanMenu="matMenu">
+                        <button mat-menu-item (click)="openEditDialog(salesman)">
+                            <i class="bi bi-pencil"></i> Edit
+                        </button>
+                        <button mat-menu-item class="delete-item" (click)="deleteSalesman(salesman)">
+                            <i class="bi bi-trash"></i> Delete
+                        </button>
+                    </mat-menu>
+                </div>
+
+                <div class="info-row"><span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                            viewBox="0 0 20 20" fill="none">
+                            <path
+                                d="M15.0983 12.2515L11.6667 12.9165C9.34835 11.7532 7.91668 10.4165 7.08335 8.33317L7.72501 4.8915L6.51251 1.6665H3.38668C2.44668 1.6665 1.70668 2.44317 1.84751 3.37234C2.19751 5.6915 3.23085 9.89734 6.25001 12.9165C9.42085 16.0873 13.9883 17.4632 16.5017 18.0107C17.4725 18.2215 18.3333 17.4648 18.3333 16.4707V13.484L15.0983 12.2515Z"
+                                stroke="#363636" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg></span> {{ salesman.mobileNumber || '--' }}</div>
+                <div class="info-row"><span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                            viewBox="0 0 20 20" fill="none">
+                            <path
+                                d="M2.5 5.83317C2.5 5.39114 2.67559 4.96722 2.98816 4.65466C3.30072 4.3421 3.72464 4.1665 4.16667 4.1665H15.8333C16.2754 4.1665 16.6993 4.3421 17.0118 4.65466C17.3244 4.96722 17.5 5.39114 17.5 5.83317V14.1665C17.5 14.6085 17.3244 15.0325 17.0118 15.345C16.6993 15.6576 16.2754 15.8332 15.8333 15.8332H4.16667C3.72464 15.8332 3.30072 15.6576 2.98816 15.345C2.67559 15.0325 2.5 14.6085 2.5 14.1665V5.83317Z"
+                                stroke="#363636" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M2.5 5.83301L10 10.833L17.5 5.83301" stroke="#363636" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg></span> {{ salesman.email || '--' }}</div>
+
+                <hr>
+
+                <div class="footer">
+                    <div>
+                        <p class="label">Total Sales</p>
+                        <p class="balance green">{{ formatCurrency(salesman.totalSales) }}</p>
+                    </div>
+                    <div class="right">
+                        <p class="label">Commission</p>
+                        <p class="purchase">{{ formatCurrency(salesman.commission) }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<ng-template #addSalesmanDialog>
+    <div class="dialog-header">
+        <h3>{{ dialogTitle }}</h3>
+        <button type="button" class="close-btn" (click)="closeDialog()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <form [formGroup]="salesmanForm" (ngSubmit)="submitSalesman()">
+        <div mat-dialog-content class="dialog-body">
+            <div class="paddindSpace">
+                <div class="filter-inputs">
+                    <div class="alert alert-danger" *ngIf="formError">{{ formError }}</div>
+                    <div class="row rowAllSpaceMain">
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Name</label>
+                                <input type="text" class="form-control" placeholder="Enter" formControlName="name" />
+                                <small class="text-danger"
+                                    *ngIf="salesmanForm.controls.name.touched && salesmanForm.controls.name.invalid">Name is
+                                    required.</small>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace" *ngIf="!editingSalesmanId">
+                            <div class="form-group">
+                                <label class="form-label">Branch</label>
+                                <select class="form-select formMainSelectdiv" formControlName="branchId">
+                                    <option [ngValue]="null">Select Branch</option>
+                                    <option *ngFor="let branch of branches" [ngValue]="branch.id">
+                                        {{ branch.branchName }}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace" *ngIf="editingSalesmanId">
+                            <div class="form-group">
+                                <label class="form-label">Salesman ID</label>
+                                <input type="text" class="form-control" [value]="editingSalesmanCode" readonly disabled />
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Mobile Number</label>
+                                <input type="text" class="form-control" placeholder="Enter"
+                                    formControlName="mobileNumber" />
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label for="routeName" class="form-label">Email</label>
+                                <input type="email" class="form-control" placeholder="Enter" formControlName="email" />
+                                <small class="text-danger"
+                                    *ngIf="salesmanForm.controls.email.touched && salesmanForm.controls.email.invalid">Enter a
+                                    valid email.</small>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Total Sales</label>
+                                <input type="number" class="form-control" placeholder="Enter"
+                                    formControlName="totalSales" />
+                                <small class="text-danger"
+                                    *ngIf="salesmanForm.controls.totalSales.touched && salesmanForm.controls.totalSales.invalid">Required.</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Commission</label>
+                                <input type="number" class="form-control" placeholder="Enter"
+                                    formControlName="commission" />
+                                <small class="text-danger"
+                                    *ngIf="salesmanForm.controls.commission.touched && salesmanForm.controls.commission.invalid">Required.</small>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dialog-actions">
+            <div class="buttonMaxMain">
+                <button type="button" class="bordered-button" (click)="closeDialog()">
+                    Cancel
+                </button>
+                <button class="main-button" type="submit" [disabled]="salesmanForm.invalid || isSaving">
+                    {{ isSaving ? 'Saving…' : (editingSalesmanId ? 'Save Changes' : 'Add Salesman') }}
+                </button>
+            </div>
+        </div>
+    </form>
+</ng-template>

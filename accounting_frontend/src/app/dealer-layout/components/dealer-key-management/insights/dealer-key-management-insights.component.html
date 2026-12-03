@@ -1,0 +1,81 @@
+<div class="km-page">
+  <div class="page-header km-header">
+    <div class="custom-header">
+      <div class="content">
+        <h1>Key Usage Insights</h1>
+      </div>
+      <div class="action-button-container">
+        <div class="dropdown-box">
+          <select [(ngModel)]="selectedPeriod" (ngModelChange)="onPeriodChange()">
+            <option *ngFor="let p of periodOptions" [value]="p.value">{{ p.label }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="km-scroll-area">
+    <div class="charts-row" *ngIf="!isLoading">
+      <div class="single-container chart-card">
+        <div class="section-header">
+          <h2>Monthly Keys Purchased vs Consumed</h2>
+        </div>
+        <div class="chart-container">
+          <canvas #purchasedVsConsumedChart></canvas>
+        </div>
+      </div>
+
+      <div class="single-container chart-card">
+        <div class="section-header">
+          <h2>Cash Activation Revenue Trend (₹)</h2>
+        </div>
+        <div class="chart-container">
+          <canvas #revenueTrendChart></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="single-container chart-card chart-card--wide" *ngIf="!isLoading">
+      <div class="section-header">
+        <h2>Balance Movement Trend</h2>
+      </div>
+      <div class="chart-container chart-container--wide">
+        <canvas #balanceMovementChart></canvas>
+      </div>
+    </div>
+
+    <div *ngIf="isLoading" class="loading-wrapper">
+      <div class="shimmer-card" style="height: 300px"></div>
+      <div class="shimmer-card" style="height: 300px"></div>
+      <div class="shimmer-card full-width-card" style="height: 250px"></div>
+    </div>
+
+    <div class="single-container" *ngIf="!isLoading">
+      <div class="section-header">
+        <h2>Monthly Breakdown</h2>
+      </div>
+      <div class="breakdown-table-wrapper">
+        <table class="breakdown-table">
+          <thead>
+            <tr>
+              <th class="col-month">Month</th>
+              <th class="col-num">Keys Purchased</th>
+              <th class="col-num">Keys Used</th>
+              <th class="col-num">Closing Balance</th>
+              <th class="col-num">Cash Activations</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of breakdownRows">
+              <td class="col-month">{{ row.month }}</td>
+              <td class="col-num text-green">{{ row.purchased }}</td>
+              <td class="col-num text-red">{{ row.used }}</td>
+              <td class="col-num">{{ row.closingBalance }}</td>
+              <td class="col-num text-green">{{ row.cashActivations }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

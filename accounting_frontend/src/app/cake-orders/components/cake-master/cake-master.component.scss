@@ -1,0 +1,164 @@
+.item-count-badge {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary, #64748b);
+  background: var(--bg-main, #f1f5f9);
+  padding: 6px 14px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.filters-bar {
+  display: flex; gap: 12px; margin-bottom: 15px; align-items: center; flex-wrap: wrap;
+  .search-box {
+    flex: 1; min-width: 200px; display: flex; align-items: center;
+    background: var(--bg-surface, #fff); border: 1px solid var(--border-color, #e0e0e0);
+    border-radius: 10px; padding: 0 12px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    &:focus-within {
+      border-color: var(--primary-color, #3b82f6);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    i { color: var(--text-secondary, #999); }
+    .search-clear {
+      font-size: 15px;
+      flex-shrink: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: color 0.2s;
+      &.visible { visibility: visible; pointer-events: auto; cursor: pointer; }
+      &:hover { color: var(--text-primary, #333); }
+    }
+    input { flex: 1; min-width: 0; border: none; padding: 10px 8px; font-size: 14px; background: transparent; outline: none; color: var(--text-primary); height: 40px; box-sizing: border-box; }
+  }
+  .branch-filter {
+    display: flex; align-items: center; gap: 8px;
+    background: #fff; border: 1px solid var(--border-color, #e0e0e0);
+    border-radius: 10px; padding: 0 12px; height: 42px; box-sizing: border-box;
+    i { color: var(--text-secondary, #999); font-size: 14px; }
+    select { border: none; padding: 0 4px; font-size: 14px; background: transparent; outline: none; color: var(--text-primary); cursor: pointer; min-width: 140px; height: 100%; }
+  }
+  .item-count {
+    font-size: 13px; color: var(--text-secondary, #64748b); font-weight: 600;
+  }
+}
+
+.loading-state, .empty-state {
+  text-align: center; padding: 60px 20px; color: var(--text-secondary, #999);
+  i { font-size: 48px; display: block; margin-bottom: 12px; }
+  small { display: block; margin-top: 8px; font-size: 13px; }
+  strong { color: var(--primary-color); }
+}
+
+// Cake Grid — row-based list
+.cake-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cake-card {
+  background: var(--bg-surface, #fff);
+  border-radius: 10px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  transition: box-shadow 0.15s;
+
+  &:hover {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+}
+
+.cake-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f1f5f9;
+  flex-shrink: 0;
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+
+  .no-image {
+    display: flex; align-items: center; justify-content: center; height: 100%;
+    i { font-size: 22px; color: var(--primary-color, #3b82f6); opacity: 0.4; }
+  }
+}
+
+.cake-info {
+  flex: 1;
+  min-width: 0;
+
+  h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary, #1e293b);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.cake-tags {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+
+  .tag {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  .code-tag { background: #f1f5f9; color: #475569; }
+  .branch-tag { background: #dbeafe; color: #1d4ed8; }
+  .tax-tag { background: #dcfce7; color: #16a34a; }
+}
+
+.cake-price-col {
+  flex-shrink: 0;
+  text-align: right;
+
+  .rate {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary-color, #2563eb);
+  }
+}
+
+.variant-prices {
+  .variant-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+
+    .variant-name {
+      font-size: 11px;
+      color: #64748b;
+    }
+    .variant-rate {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-color, #3b82f6);
+    }
+  }
+}
+
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+@media (max-width: 768px) {
+  .cake-card { flex-wrap: wrap; }
+  .cake-price-col { width: 100%; text-align: left; margin-top: 4px; }
+}
+
+.scrollMainallDiv{
+  overflow: auto;
+  height: calc(100dvh - 204px);
+}

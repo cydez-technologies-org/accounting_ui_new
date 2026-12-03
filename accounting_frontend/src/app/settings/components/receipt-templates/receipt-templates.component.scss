@@ -1,0 +1,618 @@
+// ── Breadcrumb ─────────────────────────────────────────────────
+.breadcrumb-container {
+  width: 100%;
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+
+    .crumb {
+      color: #6d6d6d;
+      text-decoration: none;
+      &:hover { text-decoration: underline; }
+      &.active { color: var(--primary-color); }
+    }
+
+    .divider {
+      color: #b4b4b4;
+      font-size: 18px;
+      line-height: 0;
+    }
+  }
+}
+
+// ── Scrollable area ────────────────────────────────────────────
+.boxHeightMainAll {
+overflow: auto;
+  height: calc(100dvh - 196px);
+  padding-right: 0;
+  padding-bottom: 0;
+}
+
+// ── Loading state ──────────────────────────────────────────────
+.loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  color: #888;
+  font-size: 14px;
+}
+
+// ── Outline Button ──
+.main-button.outline {
+  background: #fff;
+  color: var(--primary-color, #3b82f6);
+  border: 1px solid var(--primary-color, #3b82f6);
+
+  &:hover:not(:disabled) {
+    background: rgba(59, 130, 246, 0.05);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// ── Paper Size Filter ──────────────────────────────────────────
+.paper-size-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+
+  .filter-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  .filter-chip {
+    padding: 6px 20px;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    color: #555;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &.active {
+      background: var(--primary-color);
+      border-color: var(--primary-color);
+      color: #fff;
+    }
+
+    &:not(.active):hover {
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+    }
+  }
+}
+
+// ── Template List ──────────────────────────────────────────────
+.template-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+// ── Template Card ──────────────────────────────────────────────
+.template-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    border-color: rgba(59, 130, 246, 0.3);
+  }
+
+  &.selected {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.08);
+    grid-column: 1 / -1;
+  }
+}
+
+.template-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.template-icon {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg { width: 22px; height: 22px; }
+}
+
+.template-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.template-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+    color: #1e293b;
+  }
+}
+
+.applied-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: #dcfce7;
+  color: #16a34a;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.template-desc {
+  font-size: 12px;
+  color: #94a3b8;
+  margin: 2px 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.paper-size-badge {
+  display: none;
+}
+
+.template-radio {
+  display: flex;
+  align-items: center;
+
+  .radio-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid #d1d5db;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+
+    &.checked {
+      background: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+  }
+}
+
+// ── Feature Badges (collapsed cards) ───────────────────────────
+.feature-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-left: 52px;
+}
+
+.feature-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+  font-size: 11px;
+  font-weight: 500;
+  color: #9ca3af;
+  background: #fafafa;
+
+  &.active {
+    border-color: #bbf7d0;
+    color: #16a34a;
+    background: #f0fdf4;
+  }
+
+  .badge-icon {
+    font-size: 13px;
+  }
+}
+
+// ── Expanded Settings ──────────────────────────────────────────
+.template-settings {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.settings-section {
+  margin-bottom: 22px;
+}
+
+.settings-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111;
+  margin: 0 0 6px;
+}
+
+.settings-section-desc {
+  font-size: 12px;
+  color: #888;
+  margin: 0 0 10px;
+}
+
+// ── Option Chips (checkboxes inside cards) ─────────────────────
+.option-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.option-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  color: #555;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+
+  &.active {
+    border-color: var(--primary-color);
+    background: #eff6ff;
+    color: var(--primary-color);
+  }
+
+  .chip-icon {
+    font-size: 16px;
+  }
+
+  .chip-checkbox {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1px solid #d1d5db;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+
+    &.checked {
+      background: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+  }
+}
+
+// ── Footer Inputs ──────────────────────────────────────────────
+.footer-inputs-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  max-width: 60%;
+}
+
+.footer-input-group {
+  margin-bottom: 0;
+
+  .form-control {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #333;
+    background: #fafafa;
+    outline: none;
+    transition: border 0.2s;
+
+    &:focus {
+      border-color: #cbd5e1;
+      background: #fff;
+    }
+  }
+}
+
+.return-policy-toggle {
+  margin: 10px 0;
+}
+
+// ── Template Actions ───────────────────────────────────────────
+.template-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.preview-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 24px;
+  border-radius: 10px;
+  border: 1px solid #dcfce7;
+  background: #f0fdf4;
+  color: #16a34a;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #dcfce7;
+  }
+}
+
+// ── Apply Template Button (header) ─────────────────────────────
+// ═══ Preview Modal ═════════════════════════════════════════════
+.preview-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.preview-modal {
+  background: #fff;
+  border-radius: 10px;
+  width: 100%;
+  max-width: 420px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: var(--primary-color);
+  color: #fff;
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+    display: flex;
+
+    &:hover { background: rgba(255, 255, 255, 0.15); }
+  }
+}
+
+.preview-body {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+// ── Receipt Paper ──────────────────────────────────────────────
+.receipt-paper {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  padding: 20px 16px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+  color: #333;
+  line-height: 1.6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.receipt-logo {
+  text-align: center;
+  margin-bottom: 8px;
+
+  .logo-placeholder {
+    display: inline-block;
+    padding: 6px 16px;
+    border: 1px dashed #ccc;
+    border-radius: 6px;
+    color: #aaa;
+    font-size: 11px;
+  }
+}
+
+.receipt-store-header {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 2px;
+}
+
+.receipt-line {
+  text-align: center;
+  font-size: 11px;
+  color: #555;
+}
+
+.receipt-divider-text {
+  text-align: center;
+  margin: 8px 0;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.receipt-divider {
+  border-top: 1px dashed #ccc;
+  margin: 8px 0;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  padding: 1px 0;
+
+  &.receipt-total {
+    font-weight: 700;
+    font-size: 13px;
+    margin: 4px 0;
+  }
+}
+
+.receipt-table-header {
+  display: flex;
+  font-weight: 700;
+  font-size: 11px;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 3px;
+  margin-top: 6px;
+}
+
+.receipt-table-row {
+  display: flex;
+  font-size: 11px;
+  padding: 2px 0;
+}
+
+.col-item {
+  flex: 2;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.col-sm {
+  flex: 1;
+  text-align: right;
+  font-size: 10.5px;
+}
+
+.receipt-center {
+  text-align: center;
+  margin: 6px 0;
+}
+
+.receipt-words {
+  font-size: 11px;
+  color: #555;
+}
+
+.receipt-savings {
+  font-weight: 700;
+  font-size: 12px;
+  color: #000;
+  margin: 8px 0;
+}
+
+.receipt-barcode {
+  margin: 12px 0;
+
+  .barcode-icon {
+    font-size: 48px;
+    color: #333;
+  }
+
+  small {
+    display: block;
+    font-size: 10px;
+    color: #555;
+  }
+
+  .barcode-hint {
+    color: #aaa;
+    font-style: italic;
+  }
+}
+
+.receipt-qr {
+  margin: 12px 0;
+
+  .qr-icon {
+    font-size: 80px;
+    color: #333;
+  }
+
+  small {
+    display: block;
+    font-size: 10px;
+    color: #888;
+    margin-top: 4px;
+  }
+}
+
+.receipt-return {
+  font-size: 11px;
+  strong {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+}
+
+.receipt-thankyou {
+  font-size: 11px;
+  color: #555;
+  font-style: italic;
+}
+
+.receipt-custom {
+  font-size: 10.5px;
+  color: #888;
+}
+
+// ── Responsive ─────────────────────────────────────────────────
+@media (max-width: 768px) {
+  .template-list {
+    grid-template-columns: 1fr;
+  }
+  .feature-badges {
+    padding-left: 0;
+  }
+  .footer-inputs-row {
+    grid-template-columns: 1fr;
+    max-width: 100%;
+  }
+}
+
+// ── Single container (inherited from layout) ───────────────────
+.single-container {
+  height: 100%;
+}
+
+textarea {
+  resize: none;
+}

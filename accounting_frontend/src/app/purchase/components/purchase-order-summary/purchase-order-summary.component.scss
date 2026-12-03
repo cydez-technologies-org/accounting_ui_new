@@ -1,0 +1,159 @@
+:host {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 104px);
+  overflow: hidden;
+}
+
+.purchase-invoice-page { width: 100%; background: transparent; box-sizing: border-box; }
+.purchase-invoice-content { width: 100%; }
+
+.invoice-loading {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 0;
+  .spinner { width: 40px; height: 40px; border: 3px solid #e0e0e0; border-top-color: var(--primary-color, #2563eb); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  p { margin-top: 16px; color: #888; font-size: 14px; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.invoice-error { text-align: center; padding: 60px 0; i { font-size: 48px; color: #ea5455; } p { margin: 16px 0 24px; color: #666; font-size: 15px; } }
+
+.invoice-layout { display: flex; flex-direction: column; gap: 12px; }
+
+// ── Success Banner ──
+.success-banner {
+  background: var(--primary-color, #2563EB);
+  border-radius: 8px;
+  padding: 10px 15px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  .banner-left { display: flex; align-items: center; gap: 16px; }
+  .banner-icon { display: none; }
+
+  .banner-text {
+    h2 { font-size: 18px; font-weight: 700; color: #fff; margin: 0 0 2px; }
+    p { font-size: 13px; color: rgba(255,255,255,0.8); margin: 0; }
+  }
+
+  .banner-right {
+    text-align: right; flex-shrink: 0;
+    .banner-order-no { display: block; font-size: 22px; font-weight: 800; color: #fff; }
+    .banner-date { display: block; font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+  }
+}
+
+// ── Two Column Grid ──
+.invoice-columns { display: grid; grid-template-columns: 1fr 340px; gap: 16px; align-items: start; max-height: calc(100vh - 200px); }
+.col-left { display: flex; flex-direction: column; min-height: 0; max-height: calc(100vh - 200px); }
+.col-left > .card:first-child { flex-shrink: 0; }
+.col-left > .card:last-child { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+
+// ── Card Base ──
+.card {
+  background: #fff; border-radius: 10px; border: 1px solid #e5e7eb; overflow: hidden;
+  & + .card { margin-top: 12px; }
+}
+
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid #f1f5f9; background: #fafbfc;
+  h3 { font-size: 18px; font-weight: 700; color: #1e293b; margin: 0; }
+}
+
+// ── Badges ──
+.badge { font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 10px; }
+.badge-blue { background: #dbeafe; color: var(--primary-color, #2563eb); }
+.badge-green { background: #ECFDF5; color: #10B981; }
+.badge-teal { background: #dbeafe; color: var(--primary-color, #2563eb); }
+
+.status-badge { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 6px; }
+.status-pending { background: #FFF7ED; color: #F59E0B; }
+.status-converted { background: #ECFDF5; color: #10B981; }
+
+// ── Details Grid ──
+.details-grid {
+  display: grid; grid-template-columns: 1fr 1fr; border-top: none;
+
+  .detail-item {
+    padding: 10px 20px; border-bottom: 1px solid #f8fafc; border-right: 1px solid #f8fafc;
+    &:nth-child(2n) { border-right: none; }
+    &:nth-last-child(-n+2) { border-bottom: none; }
+  }
+
+  .detail-label { display: block; font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 4px; }
+  .detail-value { display: block; font-size: 14px; font-weight: 600; color: #1e293b; }
+  .order-no-value { color: var(--primary-color, #2563eb); }
+  .payment-method { display: flex; align-items: center; gap: 4px; .payment-icon { font-size: 14px; } }
+}
+
+// ── Items Table ──
+.items-table-wrapper {
+  height: 280px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.08) transparent;
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.08); border-radius: 4px; }
+}
+
+.items-table {
+  width: 100%; border-collapse: collapse;
+  th, td { padding: 10px 16px; }
+  th { font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; background: #f8fafc; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0; z-index: 1; }
+  td { font-size: 14px; color: #334155; border-bottom: 1px solid #f8fafc; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  .col-item { text-align: left; } .col-qty { text-align: center; width: 80px; } .col-rate { text-align: right; width: 110px; } .col-tax { text-align: center; width: 80px; } .col-amount { text-align: right; width: 130px; }
+}
+
+.item-name { font-weight: 500; display: inline; }
+.variant-tag { font-size: 13px; color: #64748b; }
+
+.tax-type-badge {
+  font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-left: 6px;
+  &.exclusive { color: #dc2626; background: #fef2f2; }
+  &.inclusive { color: #16a34a; background: #f0fdf4; }
+}
+
+.qty-badge { display: inline-block; background: #EEF2FF; color: var(--primary-color, #2563eb); font-size: 14px; font-weight: 600; padding: 2px 10px; border-radius: 6px; }
+.amount-value { font-weight: 600; color: #1e293b; }
+.discount-pct { font-size: 12px; color: #10B981; margin-left: 6px; font-weight: 500; }
+
+// ── Summary Card ──
+.summary-card {
+  .summary-rows { padding: 4px 0; }
+  .summary-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 20px; border-bottom: 1px solid #f8fafc; font-size: 13px;
+    span:first-child { color: #64748b; }
+    span:last-child { font-weight: 600; color: #1e293b; }
+    &:last-child { border-bottom: none; }
+  }
+  .discount-row .discount-value { color: #dc2626; font-weight: 600; font-style: italic; }
+}
+
+.total-payable {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 20px; background: #f8fafc; border-top: 1px solid #e5e7eb;
+  .total-payable-label { font-size: 15px; font-weight: 700; color: #1e293b; }
+  .total-payable-value { font-size: 22px; font-weight: 800; color: var(--primary-color, #2563eb); }
+}
+
+.remarks-content { padding: 12px 20px; p { margin: 0; font-size: 14px; color: #64748b; line-height: 1.5; } }
+
+// ── Actions Card ──
+.actions-card {
+  .actions-list { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .actions-row { display: flex; gap: 10px; }
+}
+
+.btn-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 18px; font-size: 14px; font-weight: 600; border: none; border-radius: 8px; cursor: pointer; transition: all 0.2s;
+
+  &.btn-primary-action { background: var(--primary-color, #2563eb); color: #fff; &:hover { opacity: 0.9; } }
+  &.btn-new-purchase { background: var(--primary-color, #2563eb); color: #fff; width: 100%; padding: 12px; font-size: 15px; &:hover { opacity: 0.9; } }
+  &.btn-edit { flex: 1; background: #EEF2FF; color: var(--primary-color, #2563eb); border: 1px solid #dbeafe; &:hover { background: #dbeafe; } }
+  &.btn-back { flex: 1; background: #f8fafc; color: #475569; border: 1px solid #e5e7eb; &:hover { background: #f1f5f9; } }
+}
+
+@media (max-width: 900px) { .invoice-columns { grid-template-columns: 1fr; } }

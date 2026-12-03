@@ -1,0 +1,57 @@
+<div class="kot-print-page">
+
+  <!-- Screen-only action bar (hidden during print) -->
+  <div class="no-print action-bar">
+    <button class="btn-back" (click)="goBack()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      Back to Tables
+    </button>
+    <button class="btn-print" (click)="printAgain()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+        <rect x="6" y="14" width="12" height="8"></rect>
+      </svg>
+      Print Again
+    </button>
+  </div>
+
+  <!-- KOT Slip -->
+  <div class="kot-slip">
+    <div class="slip-header">
+      <h2 class="slip-title">KOT</h2>
+      <p>KOT No: <strong>{{ kotNo }}</strong></p>
+      <p *ngIf="tableNo">Table: <strong>{{ tableName || tableNo }}</strong></p>
+      <p>Date: {{ date }}</p>
+    </div>
+
+    <div class="slip-divider"></div>
+
+    <table class="slip-items">
+      <thead>
+        <tr>
+          <th class="col-name">Item</th>
+          <th class="col-qty">Qty</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of items">
+          <td class="col-name">
+            {{ item.name }}
+            <span class="item-note" *ngIf="item.note">{{ item.note }}</span>
+          </td>
+          <td class="col-qty">x{{ item.qty }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="slip-divider"></div>
+
+    <p class="slip-note" *ngIf="note">Note: {{ note }}</p>
+  </div>
+
+</div>

@@ -1,0 +1,266 @@
+<div class="scrollDashBordMainAll">
+
+  <div class="page-header">
+    <div class="custom-header">
+      <div class="content">
+        <h1>Dashboard</h1>
+      </div>
+      <div class="branch-selector">
+        <button type="button" class="branch-dropdown filter-btn">
+          <span>Last {{ selectedDays }} days</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-row">
+
+    <div class="custom-card">
+      <div class="top-block">
+        <div class="text-container">
+          <p>Total Customers</p>
+          <h4 *ngIf="!isLoadingTiles">{{ tiles.totalCustomers }}</h4>
+          <h4 *ngIf="isLoadingTiles" class="shimmer">&nbsp;</h4>
+          <h6 *ngIf="tiles.newThisMonth > 0" class="trend-up">+{{ tiles.newThisMonth }} this month</h6>
+          <h6 *ngIf="!(tiles.newThisMonth > 0)" class="trend-spacer">&nbsp;</h6>
+        </div>
+        <div class="image-container icon-blue">
+          <i class="bi bi-people"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="custom-card">
+      <div class="top-block">
+        <div class="text-container">
+          <p>Active Customers</p>
+          <h4 *ngIf="!isLoadingTiles">{{ tiles.activeCustomers }}</h4>
+          <h4 *ngIf="isLoadingTiles" class="shimmer">&nbsp;</h4>
+          <h6 class="trend-spacer">&nbsp;</h6>
+        </div>
+        <div class="image-container icon-green">
+          <i class="bi bi-person-check"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="custom-card">
+      <div class="top-block">
+        <div class="text-container">
+          <p>Trial Customers</p>
+          <h4 *ngIf="!isLoadingTiles">{{ tiles.trialCustomers }}</h4>
+          <h4 *ngIf="isLoadingTiles" class="shimmer">&nbsp;</h4>
+          <h6 class="trend-spacer">&nbsp;</h6>
+        </div>
+        <div class="image-container icon-teal">
+          <i class="bi bi-clock-history"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="custom-card">
+      <div class="top-block">
+        <div class="text-container">
+          <p>Expiring Soon</p>
+          <h4 *ngIf="!isLoadingTiles">{{ tiles.expiringSoon }}</h4>
+          <h4 *ngIf="isLoadingTiles" class="shimmer">&nbsp;</h4>
+          <h6 class="trend-spacer">&nbsp;</h6>
+        </div>
+        <div class="image-container icon-amber">
+          <i class="bi bi-exclamation-circle"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="custom-card">
+      <div class="top-block">
+        <div class="text-container">
+          <p>Sales (MTD)</p>
+          <h4 *ngIf="!isLoadingTiles">{{ formatCurrency(tiles.salesMtd) }}</h4>
+          <h4 *ngIf="isLoadingTiles" class="shimmer">&nbsp;</h4>
+          <h6 *ngIf="tiles.salesMtdChangePercent > 0" class="trend-up">+{{ tiles.salesMtdChangePercent }}% vs last month</h6>
+          <h6 *ngIf="tiles.salesMtdChangePercent < 0" class="trend-down">{{ tiles.salesMtdChangePercent }}% vs last month</h6>
+          <h6 *ngIf="!(tiles.salesMtdChangePercent > 0) && !(tiles.salesMtdChangePercent < 0)" class="trend-spacer">&nbsp;</h6>
+        </div>
+        <div class="image-container icon-indigo">
+          <i class="bi bi-currency-rupee"></i>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="scrollDashBordMain">
+    <div class="row rowAllSpaceMain">
+      <div class="col-lg-8 spaceDivBottom mainAllSpace">
+        <div class="single-container">
+          <div class="section-header">
+            <h2>Sales Trend</h2>
+            <div class="section-actions">
+              <div class="toggle-group">
+                <button type="button" class="toggle-btn" [class.active]="selectedPeriod === 'daily'"
+                  (click)="onPeriodChange('daily')">Daily</button>
+                <button type="button" class="toggle-btn" [class.active]="selectedPeriod === 'monthly'"
+                  (click)="onPeriodChange('monthly')">Monthly</button>
+              </div>
+              <a class="bordered-button view-all-btn" href="#">View Details <i class="bi bi-arrow-up-right"></i></a>
+            </div>
+          </div>
+          <div class="chart-container" *ngIf="!isLoadingGraph">
+            <highcharts-chart [options]="salesChartOptions" [update]="updateSalesChart"
+              style="width: 100%; display: block;">
+            </highcharts-chart>
+          </div>
+          <div class="chart-placeholder" *ngIf="isLoadingGraph">
+            <div class="shimmer shimmer-chart"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4 spaceDivBottom mainAllSpace">
+        <div class="single-container subscription-breakdown">
+          <div class="section-header">
+            <h2>Subscription Status</h2>
+          </div>
+          <div class="donut-wrap" *ngIf="!isLoadingGraph">
+            <highcharts-chart [options]="donutChartOptions" [update]="updateDonutChart"
+              style="width: 200px; display: block;">
+            </highcharts-chart>
+            <ul class="legend">
+              <li *ngIf="subscriptionBreakdown.active"><span class="dot active"></span>Active: {{
+                subscriptionBreakdown.active }}</li>
+              <li *ngIf="subscriptionBreakdown.trial"><span class="dot trial"></span>Trial: {{
+                subscriptionBreakdown.trial
+                }}</li>
+              <li *ngIf="subscriptionBreakdown.expired"><span class="dot expired"></span>Expired: {{
+                subscriptionBreakdown.expired }}</li>
+              <li *ngIf="subscriptionBreakdown.suspended"><span class="dot suspended"></span>Suspended: {{
+                subscriptionBreakdown.suspended }}</li>
+              <li *ngIf="subscriptionBreakdown.pending"><span class="dot pending"></span>Pending: {{
+                subscriptionBreakdown.pending }}</li>
+            </ul>
+          </div>
+          <div class="chart-placeholder" *ngIf="isLoadingGraph">
+            <div class="shimmer shimmer-donut"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8 spaceDivBottom mainAllSpace">
+        <div class="single-container executive-performance">
+          <div class="section-header">
+            <h2>Executive Performance</h2>
+            <a class="bordered-button view-all-btn" routerLink="/dealer/executives">View All <i class="bi bi-arrow-up-right"></i></a>
+          </div>
+          <div class="shimmer shimmer-table" *ngIf="isLoadingExecutives"></div>
+          <table class="exec-perf-table" *ngIf="!isLoadingExecutives">
+            <thead>
+              <tr>
+                <th class="ep-col-exec">EXECUTIVE</th>
+                <th class="ep-col-num">CUSTOMERS</th>
+                <th class="ep-col-num">ACTIVE</th>
+                <th class="ep-col-num ep-col-sales">SALES MTD</th>
+                <th class="ep-col-num">TRIAL &rarr; PAID</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let exec of execRowData">
+                <td class="ep-col-exec">
+                  <div class="cell-person">
+                    <div class="avatar" [style.background]="getAvatarBg(exec.initials)" [style.color]="getAvatarColor(exec.initials)">{{ exec.initials }}</div>
+                    <div>
+                      <div class="name">{{ exec.name }}</div>
+                      <div class="sub">{{ exec.city }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="ep-col-num">{{ exec.customers }}</td>
+                <td class="ep-col-num">{{ exec.active }}</td>
+                <td class="ep-col-num ep-col-sales">{{ formatCurrencyValue(exec.salesMtd) }}</td>
+                <td class="ep-col-num">{{ exec.conversions }}</td>
+              </tr>
+              <tr *ngIf="execRowData.length === 0">
+                <td colspan="5" class="ep-empty">No executive data available</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-lg-4 spaceDivBottom mainAllSpace">
+        <div class="single-container mb-3">
+          <div class="section-header">
+            <h2>Quick Actions</h2>
+          </div>
+          <div class="actions-grid">
+            <button type="button" class="action-tile">
+              <div class="action-tile-icon">
+                <i class="bi bi-person-plus"></i>
+              </div>
+              <span>Add Customer</span>
+            </button>
+            <button type="button" class="action-tile">
+              <div class="action-tile-icon">
+                <i class="bi bi-person-vcard"></i>
+              </div>
+              <span>Add Executive</span>
+            </button>
+            <button type="button" class="action-tile">
+              <div class="action-tile-icon">
+                <i class="bi bi-upload"></i>
+              </div>
+              <span>Import CSV</span>
+            </button>
+            <button type="button" class="action-tile">
+              <div class="action-tile-icon">
+                <i class="bi bi-send"></i>
+              </div>
+              <span>Send Reminders</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="single-container">
+          <div class="section-header">
+            <h2>Top Executive</h2>
+          </div>
+          <div class="shimmer shimmer-exec" *ngIf="isLoadingExecutives"></div>
+          <div class="top-exec" *ngIf="!isLoadingExecutives && topExecutive">
+            <div class="trophy"><i class="bi bi-trophy"></i></div>
+            <div>
+              <div class="name">{{ topExecutive.name }}</div>
+              <div class="sub">{{ formatCurrency(topExecutive.salesMtd) }} sales this month</div>
+            </div>
+          </div>
+          <div class="no-data" *ngIf="!isLoadingExecutives && !topExecutive">
+            <p>No executive data yet</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-12 spaceDivBottom mainAllSpace">
+        <div class="single-container">
+          <div class="section-header">
+            <h2>Recent Activity</h2>
+          </div>
+          <div class="shimmer shimmer-activity" *ngIf="isLoadingActivity"></div>
+          <div class="activity-list" *ngIf="!isLoadingActivity">
+            <div class="activity-item" *ngFor="let item of activities">
+              <div class="bullet" [ngClass]="getActivityBulletClass(item.type)"></div>
+              <div class="text-block">
+                <h4>{{ item.message }}</h4>
+                <p>{{ formatTimestamp(item.timestamp) }}<span *ngIf="item.executiveName"> · {{ item.executiveName
+                    }}</span>
+                </p>
+              </div>
+            </div>
+            <div *ngIf="activities.length === 0" class="no-data">
+              <p>No recent activity</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

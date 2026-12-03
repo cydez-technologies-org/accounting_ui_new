@@ -1,0 +1,97 @@
+<div class="master-tables-page">
+  <!-- Header -->
+  <div class="page-header">
+    <button class="back-btn" (click)="goBack()">
+      <i class="bi bi-arrow-left"></i>
+    </button>
+    <h5 class="page-title">Tables</h5>
+
+    <!-- Branch Selector -->
+    <div class="branch-selector" *ngIf="branches.length > 1">
+      <select [(ngModel)]="selectedBranchId" (ngModelChange)="onBranchChange()">
+        <option *ngFor="let b of branches" [ngValue]="b.id">{{ b.branchName }}</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Summary + Search row -->
+  <div class="summary-row">
+    <div class="total-card">
+      <i class="bi bi-grid-3x3-gap total-icon"></i>
+      <div>
+        <div class="total-label">Total Tables</div>
+        <div class="total-count">{{ tables.length }}</div>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="text" placeholder="Search table..." [(ngModel)]="searchTerm" (ngModelChange)="applyFilter()">
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading tables...</p>
+  </div>
+
+  <!-- Table List -->
+  <div class="table-list" *ngIf="!isLoading">
+    <div class="table-item" *ngFor="let table of filteredTables">
+      <div class="table-avatar">{{ table.tableName?.charAt(0)?.toUpperCase() || 'T' }}</div>
+      <div class="table-info">
+        <div class="table-name">{{ table.tableName || table.tableNo }}</div>
+        <div class="table-type"><i class="bi bi-cup-hot"></i> {{ table.tableType }}</div>
+      </div>
+      <button class="edit-btn" (click)="startEdit(table)">
+        <i class="bi bi-pencil"></i>
+      </button>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="filteredTables.length === 0 && !isLoading">
+      <i class="bi bi-inbox"></i>
+      <p>No tables found</p>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="edit-modal-overlay" *ngIf="editingTableId !== null" (click)="cancelEdit()">
+  <div class="edit-modal" (click)="$event.stopPropagation()">
+    <div class="edit-modal-header">
+      <h6>Edit Table</h6>
+      <button class="close-btn" (click)="cancelEdit()" [disabled]="isSaving">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="edit-form">
+      <div class="edit-grid">
+        <div class="edit-row">
+          <label>Table Name</label>
+          <input type="text" [(ngModel)]="editTableName" class="edit-input">
+        </div>
+        <div class="edit-row">
+          <label>Order Type</label>
+          <select [(ngModel)]="editTableType" class="edit-select">
+            <option *ngFor="let t of tableTypes" [value]="t">{{ t }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="edit-actions">
+        <button class="cancel-btn" (click)="cancelEdit()" [disabled]="isSaving">Cancel</button>
+        <button class="save-btn" (click)="saveEditById()" [disabled]="isSaving">
+          {{ isSaving ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Success Toast -->
+<div class="success-toast" *ngIf="successMessage">
+  <i class="bi bi-check-circle-fill"></i>
+  {{ successMessage }}
+</div>

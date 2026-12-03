@@ -1,0 +1,271 @@
+<div class="main-section">
+    <div class="page-header">
+
+    <div class="custom-header">
+
+        <div class="content">
+            <h1>Managers</h1>
+        </div>
+        <div class="action-button-container">
+
+            <button class="main-button" (click)="openDialog()"><svg xmlns="http://www.w3.org/2000/svg" width="20"
+                    height="20" viewBox="0 0 20 20" fill="none">
+                    <g clip-path="url(#clip0_551_4066)">
+                        <path
+                            d="M10 18.75C14.8325 18.75 18.75 14.8325 18.75 10C18.75 5.16751 14.8325 1.25 10 1.25C5.16751 1.25 1.25 5.16751 1.25 10C1.25 14.8325 5.16751 18.75 10 18.75Z"
+                            stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M6.25 10H13.75" stroke="white" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M10 6.25V13.75" stroke="white" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </g>
+                    <defs>
+                        <clipPath id="clip0_551_4066">
+                            <rect width="20" height="20" fill="white" />
+                        </clipPath>
+                    </defs>
+                </svg>Add New Manager</button>
+        </div>
+    </div>
+    </div>
+    <!--  -->
+    <div class="single-container">
+        <div class="custom-header searchBtn">
+            <div class="search-box d-flex align-items-center">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search Users" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" />
+                <i class="bi bi-x-circle-fill search-clear" *ngIf="searchTerm" (click)="clearSearch()" title="Clear search"></i>
+            </div>
+
+        </div>
+        <!--  -->
+        <div class="inventory-grid-container">
+            <ag-grid-angular class="ag-theme-quartz interface-table"
+                [rowData]="rowData"
+                [columnDefs]="columnDefs"
+                [defaultColDef]="defaultColDef"
+                [rowHeight]="54"
+                
+                [overlayNoRowsTemplate]="'Loading managers...'"
+                (gridReady)="onGridReady($event)" style="width: 100%; height: 100%;">
+            </ag-grid-angular>
+        </div>
+
+        <!-- Footer Section -->
+        <div class="table-footer">
+            <p>Showing {{ startItem }} - {{ endItem }} of {{ filteredUsersCount }} items</p>
+
+            <div class="pagination-controls">
+                <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                        <path d="M3.75 6.75L0.75 3.75L3.75 0.75" stroke="black" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg></button>
+
+                <button *ngFor="let page of getPageNumbers()"
+                        [class.active]="page === currentPage"
+                        (click)="goToPage(page)">{{ page }}</button>
+
+                <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                        <path d="M0.75 6.75L3.75 3.75L0.75 0.75" stroke="black" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg></button>
+            </div>
+
+            <div class="rows-per-page">
+                <span>Rows per page</span>
+                <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
+                    <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+                </select>
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+<!--  -->
+<ng-template #addManagerDialog>
+    <div class="dialog-header">
+        <h3>Add Manager</h3>
+        <button class="close-btn" (click)="closeDialog()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <form [formGroup]="managerForm" (ngSubmit)="onSubmit()">
+        <div mat-dialog-content class="dialog-body">
+            <div class="paddindSpace">
+                <div class="filter-inputs">
+                    <div class="row rowAllSpaceMain">
+                        <!-- Full Name -->
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group"
+                                [class.has-error]="managerForm.controls['fullName'].invalid && managerForm.controls['fullName'].touched">
+                                <label class="form-label required">Full Name</label>
+                                <input type="text" class="form-control" placeholder="Enter Full Name" formControlName="fullName" />
+                            </div>
+                            <span class="error-text"
+                                [style.visibility]="(managerForm.controls['fullName'].invalid && managerForm.controls['fullName'].touched) ? 'visible' : 'hidden'">
+                                Full name is required.
+                            </span>
+                        </div>
+                        <!-- Phone -->
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group"
+                                [class.has-error]="managerForm.controls['phone'].invalid && managerForm.controls['phone'].touched">
+                                <label class="form-label required">Phone</label>
+                                <input type="text" class="form-control" placeholder="Enter Phone Number" formControlName="phone"
+                                    maxlength="10"
+                                    (keypress)="allowOnlyNumbers($event)"
+                                    (input)="filterPhoneInput($event)" />
+                            </div>
+                            <span class="error-text"
+                                [style.visibility]="(managerForm.controls['phone'].invalid && managerForm.controls['phone'].touched) ? 'visible' : 'hidden'">
+                                <ng-container *ngIf="managerForm.controls['phone'].errors?.['required']">Phone number is required.</ng-container>
+                                <ng-container *ngIf="managerForm.controls['phone'].errors?.['pattern']">Please enter a valid 10-digit phone number.</ng-container>
+                            </span>
+                        </div>
+                        <!-- Role -->
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label for="" class="form-label">Role</label>
+                                <input type="text" class="form-control" value="Manager" disabled />
+                            </div>
+                        </div>
+                        <!-- Email -->
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group"
+                                [class.has-error]="managerForm.controls['email'].invalid && managerForm.controls['email'].touched">
+                                <label class="form-label required">Email</label>
+                                <input type="email" class="form-control" placeholder="Enter Email" formControlName="email" />
+                            </div>
+                            <span class="error-text"
+                                [style.visibility]="(managerForm.controls['email'].invalid && managerForm.controls['email'].touched) ? 'visible' : 'hidden'">
+                                <ng-container *ngIf="managerForm.controls['email'].errors?.['required']">Email is required.</ng-container>
+                                <ng-container *ngIf="managerForm.controls['email'].errors?.['pattern']">Please enter a valid email.</ng-container>
+                            </span>
+                        </div>
+                        <!-- Branch -->
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group"
+                                [class.has-error]="managerForm.controls['branchId'].invalid && managerForm.controls['branchId'].touched">
+                                <label for="" class="form-label required">Branch</label>
+                                <select class="form-select formMainSelectdiv" formControlName="branchId">
+                                    <option [ngValue]="null" disabled>Select Branch</option>
+                                    <option *ngFor="let branch of branches" [ngValue]="branch.id">{{branch.branchName}}</option>
+                                </select>
+                            </div>
+                            <span class="error-text"
+                                [style.visibility]="(managerForm.controls['branchId'].invalid && managerForm.controls['branchId'].touched) ? 'visible' : 'hidden'">
+                                Branch is required.
+                            </span>
+                        </div>
+                        <!-- Password -->
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group"
+                                [class.has-error]="managerForm.controls['password'].invalid && managerForm.controls['password'].touched">
+                                <label class="form-label required">Password</label>
+                                <div class="password-wrapper">
+                                    <input [type]="showPassword ? 'text' : 'password'" class="form-control" placeholder="Set New Password" formControlName="password" />
+                                    <button type="button" class="password-toggle-btn" (click)="showPassword = !showPassword">
+                                        <i class="bi" [ngClass]="showPassword ? 'bi-eye' : 'bi-eye-slash'"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <span class="error-text"
+                                [style.visibility]="(managerForm.controls['password'].invalid && managerForm.controls['password'].touched) ? 'visible' : 'hidden'">
+                                <ng-container *ngIf="managerForm.controls['password'].errors?.['required']">Password is required.</ng-container>
+                                <ng-container *ngIf="managerForm.controls['password'].errors?.['minlength'] && !managerForm.controls['password'].errors?.['required']">Password must be at least 6 characters.</ng-container>
+                                <ng-container *ngIf="managerForm.controls['password'].errors?.['pattern'] && !managerForm.controls['password'].errors?.['required'] && !managerForm.controls['password'].errors?.['minlength']">Must include uppercase, lowercase, number & special character.</ng-container>
+                            </span>
+                        </div>
+                        <!-- Confirm Password -->
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group"
+                                [class.has-error]="(managerForm.controls['confirmPassword'].invalid && managerForm.controls['confirmPassword'].touched) || passwordMismatch">
+                                <label class="form-label required">Confirm Password</label>
+                                <div class="password-wrapper">
+                                    <input [type]="showConfirmPassword ? 'text' : 'password'" class="form-control" placeholder="Confirm Password" formControlName="confirmPassword" />
+                                    <button type="button" class="password-toggle-btn" (click)="showConfirmPassword = !showConfirmPassword">
+                                        <i class="bi" [ngClass]="showConfirmPassword ? 'bi-eye' : 'bi-eye-slash'"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <span class="error-text"
+                                [style.visibility]="(managerForm.controls['confirmPassword'].invalid && managerForm.controls['confirmPassword'].touched) || passwordMismatch ? 'visible' : 'hidden'">
+                                {{ passwordMismatch ? 'Passwords do not match.' : 'Confirm password is required.' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="dialog-actions">
+            <div class="buttonMaxMain">
+                <button type="button" class="bordered-button" (click)="closeDialog()">
+                    Cancel
+                </button>
+                <button type="submit" class="main-button" [disabled]="submitAttempted && (managerForm.invalid || isSubmitting)">
+                    {{ isSubmitting ? 'Adding...' : 'Add Manager' }}
+                </button>
+            </div>
+        </div>
+    </form>
+</ng-template>
+
+<!--  -->
+<ng-template #permissionsDialog>
+    <div class="dialog-header">
+        <h3>User Permissions</h3>
+        <button class="close-btn" (click)="closeDialog()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <div mat-dialog-content class="dialog-body">
+        <div class="paddindSpace">
+            <!-- User Info Card -->
+            <div class="permission-user-card" *ngIf="selectedUser">
+                <div class="permission-user-avatar">
+                    {{ selectedUser.fullName?.charAt(0)?.toUpperCase() || selectedUser.userName?.charAt(0)?.toUpperCase() }}
+                </div>
+                <div class="permission-user-info">
+                    <h4>{{ selectedUser.fullName || selectedUser.userName }}</h4>
+                    <p>{{ selectedUser.email || selectedUser.userEmail }}</p>
+                </div>
+            </div>
+
+            <!-- Permissions List -->
+            <div class="permissions-section">
+                <h4 class="permissions-title">Permissions ({{ permissions.length }})</h4>
+
+                <div *ngIf="isLoadingPermissions" class="permissions-loading">
+                    Loading permissions...
+                </div>
+
+                <div class="permissions-grid" *ngIf="!isLoadingPermissions">
+                    <div class="permission-card" *ngFor="let permission of permissions">
+                        <div class="permission-card-top">
+                            <span class="permission-name">{{ permission.permissionName }}</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" [checked]="permission.isGranted" (change)="onPermissionToggle(permission)" />
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <span class="permission-desc">{{ permission.description }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="dialog-actions">
+        <div class="buttonMaxMain">
+            <button type="button" class="bordered-button" (click)="closeDialog()">
+                Cancel
+            </button>
+            <button type="button" class="main-button" [disabled]="isUpdatingPermissions || isLoadingPermissions" (click)="updatePermissions()">
+                {{ isUpdatingPermissions ? 'Updating...' : 'Update Permissions' }}
+            </button>
+        </div>
+    </div>
+</ng-template>

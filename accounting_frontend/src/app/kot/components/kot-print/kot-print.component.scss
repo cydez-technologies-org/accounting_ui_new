@@ -1,0 +1,168 @@
+// ── Screen styles ──────────────────────────────────────
+
+.kot-print-page {
+  min-height: 100vh;
+  background: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px;
+}
+
+.action-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-back {
+    background: #fff;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+
+    &:hover { background: #f8fafc; }
+  }
+
+  .btn-print {
+    background: #4f46e5;
+    color: #fff;
+
+    &:hover { background: #4338ca; }
+  }
+}
+
+// ── KOT Slip (screen preview) ──────────────────────────
+
+.kot-slip {
+  width: 300px;
+  background: #fff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  padding: 20px 16px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.slip-header {
+  text-align: center;
+  margin-bottom: 4px;
+
+  .slip-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    letter-spacing: 2px;
+  }
+
+  p {
+    margin: 2px 0;
+    font-size: 13px;
+    color: #475569;
+
+    strong { color: #1e293b; }
+  }
+}
+
+.slip-divider {
+  border-top: 1px dashed #94a3b8;
+  margin: 10px 0;
+}
+
+.slip-items {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 0;
+    text-align: left;
+    color: #1e293b;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  td {
+    font-size: 13px;
+    padding: 5px 0;
+    vertical-align: top;
+  }
+
+  .col-name { width: 75%; }
+  .col-qty { width: 25%; text-align: right; }
+  th.col-qty { text-align: right; }
+}
+
+.item-note {
+  display: block;
+  font-size: 11px;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.slip-note {
+  font-size: 12px;
+  color: #64748b;
+  font-style: italic;
+  margin: 4px 0 0;
+}
+
+// ── Print styles ───────────────────────────────────────
+
+@media print {
+  // Hide everything except the slip
+  .no-print { display: none !important; }
+
+  .kot-print-page {
+    background: none !important;
+    padding: 0 !important;
+    min-height: auto !important;
+  }
+
+  .kot-slip {
+    width: 80mm !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 2mm !important;
+    margin: 0 !important;
+    font-size: 12px !important;
+    color: #000 !important;
+    background: #fff !important;
+  }
+
+  .slip-header {
+    .slip-title { font-size: 20px !important; color: #000 !important; }
+    p { color: #000 !important; }
+    strong { color: #000 !important; }
+  }
+
+  .slip-divider {
+    border-color: #000 !important;
+  }
+
+  .slip-items {
+    th { color: #000 !important; }
+    td { color: #000 !important; font-size: 13px !important; }
+  }
+
+  .item-note { color: #333 !important; }
+  .slip-note { color: #000 !important; }
+
+  // Remove page margins for thermal printers
+  @page {
+    margin: 0;
+    size: 80mm auto;
+  }
+}

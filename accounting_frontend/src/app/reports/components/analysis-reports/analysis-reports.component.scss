@@ -1,0 +1,229 @@
+.breadcrumb-container {
+    width: 100%;
+
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 500;
+
+        .crumb {
+            color: #6d6d6d;
+            text-decoration: none;
+
+            &:hover {
+                text-decoration: underline;
+            }
+
+            &.active {
+                color: var(--primary-color);
+            }
+        }
+
+        .divider {
+            color: #b4b4b4;
+            font-size: 18px;
+            line-height: 0;
+        }
+    }
+}
+
+// 
+// Analysis Card — vertical layout: label → amount → comparison → sparkline → "Last 7 Days"
+.analysis-card {
+    background: #fff;
+    border: 1px solid #EDEDED;
+    border-radius: 10px;
+    padding: 22px 21px 14px;
+    height: 100%;
+
+    .card-label {
+        font-size: 13px;
+        color: #676767;
+        margin: 0 0 4px 0;
+        font-weight: 400;
+    }
+
+    .card-amount {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        color: #000;
+    }
+
+    .card-comparison {
+        display: inline-block;
+        margin-top: 4px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #28C76F;
+    }
+
+    .sparkline-area {
+        margin-top: 12px;
+    }
+
+    .sparkline-label {
+        display: block;
+        text-align: center;
+        font-size: 12px;
+        color: #999;
+        margin-top: 2px;
+        padding-bottom: 4px;
+    }
+}
+
+/* Responsive Fix—Exact 2 cards per row on mobile like screenshot */
+@media (max-width: 768px) {
+    .mainAllSpace {
+        flex: 0 0 50%;
+        max-width: 50%;
+        margin-bottom: 15px;
+    }
+}
+
+/* Full-width single card on smaller devices */
+@media (max-width: 480px) {
+    .mainAllSpace {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    .analysis-card {
+        padding: 18px 16px 12px;
+
+        .card-amount {
+            font-size: 24px;
+        }
+    }
+}
+
+// Date picker button (replaces the old quarter dropdown)
+.date-picker-wrapper {
+    display: inline-block;
+}
+
+.btn-date {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    background: #fff;
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 500;
+
+    padding: 8px 14px !important;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    outline: none;
+    cursor: pointer;
+    min-width: 160px;
+
+    &::-webkit-calendar-picker-indicator {
+        filter: none;
+        cursor: pointer;
+    }
+}
+
+// Monthly Performance
+.monthly-performance-layout {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 8px 0;
+}
+
+.monthly-donut {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.monthly-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+}
+
+.month-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    border-radius: 8px;
+
+    .month-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .month-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .month-name {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+    .month-amount {
+        font-size: 15px;
+        font-weight: 700;
+        color: #1e293b;
+    }
+}
+
+.month-empty {
+    color: #94a3b8;
+    padding: 16px 0;
+    font-size: 13px;
+}
+
+@media (max-width: 768px) {
+    .monthly-performance-layout {
+        flex-direction: column;
+    }
+
+    .monthly-donut {
+        align-self: center;
+    }
+
+    .monthly-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.single-container {
+    height: 100%;
+}
+
+.scrollDashBordMainAll {
+
+    .scrollDashBordMain {
+        overflow: auto;
+        height: calc(100dvh - 363px);
+        margin: 0 -10px;
+
+        .rowAllSpaceMain {
+            margin: 0px !important;
+        }
+    }
+}
+
+.scrollDashBordMainAll{
+    .single-container{
+        overflow: auto;
+      height: calc(100dvh - 155px);
+    }
+}

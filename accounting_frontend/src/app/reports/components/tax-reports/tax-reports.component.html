@@ -1,0 +1,201 @@
+<div class="main-section">
+    <div class="page-header">
+
+    <div class="custom-header">
+
+        <div class="content">
+            <h1>Tax Reports</h1>
+        </div>
+        <div class="action-button-container">
+
+            <button class="bordered-button" (click)="exportToExcel()">Export<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                    viewBox="0 0 20 20" fill="none">
+                    <path
+                        d="M13.7004 7.41797C16.7004 7.6763 17.9254 9.21797 17.9254 12.593V12.7013C17.9254 16.4263 16.4337 17.918 12.7087 17.918H7.28368C3.55868 17.918 2.06702 16.4263 2.06702 12.7013V12.593C2.06702 9.24297 3.27535 7.7013 6.22535 7.4263"
+                        stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M10 12.4989V3.01562" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <path d="M12.792 4.8737L10.0003 2.08203L7.20862 4.8737" stroke="#2563EB" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                </svg></button>
+        </div>
+    </div>
+    </div>
+    <!--  -->
+    <div class="single-container">
+        <div class="filter-inputs">
+            <div class="row rowAllSpaceMain">
+
+                <div class="col-sm-3 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">Report Type</label>
+                        <select name="reportType" id="reportType" class="form-select fomMainSelectdiv" [(ngModel)]="selectedReportType">
+                            <option value="salesRegister">Sales Register</option>
+                            <option value="purchaseRegister">Purchase Register</option>
+                            <option value="salesTaxSplit">Sales Tax Split Report</option>
+                            <option value="purchaseTaxSplit">Purchase Tax Split Report</option>
+                            <option value="salesTaxSplitSummary">Sales Tax Split Summary Report</option>
+                            <option value="gstr1">GSTR1</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Branch (all report types) -->
+                <div class="col-sm-2 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">Branch</label>
+                        <select name="branchId" class="form-select fomMainSelectdiv" [(ngModel)]="selectedBranchId">
+                            <option [ngValue]="null">All Branches</option>
+                            <option *ngFor="let branch of branches" [ngValue]="branch.id">{{branch.branchName}}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Customer (salesRegister only) -->
+                <div class="col-sm-2 spaceDivBottom mainAllSpace" *ngIf="selectedReportType === 'salesRegister'">
+                    <div class="form-group">
+                        <label class="form-label">Customer</label>
+                        <select name="customerId" class="form-select fomMainSelectdiv" [(ngModel)]="selectedCustomerId">
+                            <option [ngValue]="null">All Customers</option>
+                            <option *ngFor="let customer of customers" [ngValue]="customer.id">{{customer.name}}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Vendor (purchaseRegister only) -->
+                <div class="col-sm-2 spaceDivBottom mainAllSpace" *ngIf="selectedReportType === 'purchaseRegister'">
+                    <div class="form-group">
+                        <label class="form-label">Vendor</label>
+                        <select name="vendorId" class="form-select fomMainSelectdiv" [(ngModel)]="selectedVendorId">
+                            <option [ngValue]="null">All Vendors</option>
+                            <option *ngFor="let vendor of vendors" [ngValue]="vendor.id">{{vendor.vendorName}}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- From Date -->
+                <div class="col-sm-2 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">From Date</label>
+                        <input type="date" class="form-control" [(ngModel)]="fromDate" />
+                    </div>
+                </div>
+
+                <!-- To Date -->
+                <div class="col-sm-2 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">To Date</label>
+                        <input type="date" class="form-control" [(ngModel)]="toDate" />
+                    </div>
+                </div>
+
+                <div class="col-auto spaceDivBottom mainAllSpace d-flex align-items-end">
+                    <button class="bordered-button" (click)="applyFilter()">Apply</button>
+                </div>
+
+
+            </div>
+        </div>
+
+    <!--  -->
+    <div class="row rowAllSpaceMain">
+        <div class="col-xl-4 col-lg-4 col-sm-6 mainAllSpace">
+            <div class="custom-card">
+                <div class="top-block">
+                    <div class="text-container">
+                        <p>{{getReportTitle()}}</p>
+                        <h4>{{totalRecords}} Records</h4>
+                    </div>
+                    <div class="image-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M17 13.0006H21V19.0006C21 20.1052 20.1046 21.0006 19 21.0006M17 13.0006V19.0006C17 20.1052 17.8954 21.0006 19 21.0006M17 13.0006V5.75768C17 4.85229 17 4.39959 16.8098 4.13707C16.6439 3.90807 16.3888 3.76002 16.1076 3.72958C15.7853 3.69469 15.3923 3.91929 14.6062 4.36849L14.2938 4.54698C14.0045 4.71231 13.8598 4.79499 13.7062 4.82736C13.5702 4.856 13.4298 4.856 13.2938 4.82736C13.1402 4.79499 12.9955 4.71231 12.7062 4.54698L10.7938 3.4542C10.5045 3.28887 10.3598 3.2062 10.2062 3.17383C10.0702 3.14518 9.92978 3.14518 9.79383 3.17383C9.64019 3.2062 9.49552 3.28887 9.20618 3.45421L7.29382 4.54698C7.00448 4.71232 6.85981 4.79499 6.70617 4.82736C6.57022 4.856 6.42978 4.856 6.29383 4.82736C6.14019 4.79499 5.99552 4.71232 5.70618 4.54698L5.39382 4.36849C4.60772 3.91929 4.21467 3.69469 3.89237 3.72958C3.61123 3.76002 3.35611 3.90807 3.1902 4.13707C3 4.39959 3 4.85229 3 5.75768V16.2006C3 17.8807 3 18.7208 3.32698 19.3626C3.6146 19.927 4.07354 20.386 4.63803 20.6736C5.27976 21.0006 6.11984 21.0006 7.8 21.0006H19M12 10.5006C11.5 10.3766 10.6851 10.372 10 10.3766C9.77091 10.3781 9.90941 10.3684 9.6 10.3766C8.79258 10.4018 8.00165 10.7374 8 11.6881C7.99825 12.7009 9 13.0006 10 13.0006C11 13.0006 12 13.2318 12 14.3131C12 15.1257 11.1925 15.4818 10.1861 15.5997C9.3861 15.5997 9 15.6256 8 15.5006M10 16.0006V17.0006M10 9.00059V10.0006"
+                                stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-4 col-sm-6 mainAllSpace">
+            <div class="custom-card">
+                <div class="top-block secondCard">
+                    <div class="text-container">
+                        <p>Total Amount</p>
+                        <h4>₹{{totalAmount | number:'1.2-2'}}</h4>
+                    </div>
+                    <div class="image-container secondCardImage">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="14" viewBox="0 0 24 14" fill="none">
+                            <path d="M22.75 0.75L12.75 10.7501L7.75 5.74977L0.75 12.75" stroke="#28C76F"
+                                stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-4 col-sm-6 mainAllSpace">
+            <div class="custom-card">
+                <div class="top-block secondCardSec">
+                    <div class="text-container">
+                        <p>Tax Amount</p>
+                        <h4>₹{{totalTaxAmount | number:'1.2-2'}}</h4>
+                    </div>
+                    <div class="image-container secondCardImage">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="14" viewBox="0 0 24 14" fill="none">
+                            <path d="M22.75 12.75L12.75 2.74987L7.75 7.75023L0.75 0.75" stroke="#FFB547"
+                                stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--  -->
+        <div class="custom-header" style="margin-top: 16px;">
+            <h1>{{getReportTitle()}}</h1>
+            <p *ngIf="totalRecords > 0">{{totalRecords}} results</p>
+        </div>
+        <div class="inventory-grid-container">
+            <ag-grid-angular class="ag-theme-quartz interface-table" [rowData]="rowData" [columnDefs]="columnDefs"
+                [defaultColDef]="defaultColDef" [rowHeight]="54"
+                [isFullWidthRow]="isFullWidthRow"
+                [fullWidthCellRenderer]="fullWidthCellRenderer"
+                [getRowHeight]="getRowHeight"
+                (rowClicked)="onRowClicked($event)"
+                (gridReady)="onGridReady($event)" style="width: 100%; height: 100%;">
+            </ag-grid-angular>
+        </div>
+
+        <!-- Footer Section -->
+        <div class="table-footer">
+            <p>Showing {{ startItem }} - {{ endItem }} of {{ totalFilteredCount }} items</p>
+
+            <div class="pagination-controls">
+                <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                        <path d="M3.75 6.75L0.75 3.75L3.75 0.75" stroke="black" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg></button>
+
+                <button *ngFor="let page of getPageNumbers()"
+                        [class.active]="page === currentPage"
+                        (click)="goToPage(page)">{{ page }}</button>
+
+                <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                        <path d="M0.75 6.75L3.75 3.75L0.75 0.75" stroke="black" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg></button>
+            </div>
+
+            <div class="rows-per-page">
+                <span>Rows per page</span>
+                <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
+                    <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+                </select>
+            </div>
+        </div>
+
+    </div>
+</div>

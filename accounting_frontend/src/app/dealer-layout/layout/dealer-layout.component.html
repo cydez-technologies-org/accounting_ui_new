@@ -1,0 +1,11 @@
+<div class="dealer-layout">
+  <app-dealer-navbar (menuToggle)="toggleSidebar()"></app-dealer-navbar>
+
+  <app-dealer-sidebar [isOpen]="isSidebarOpen" (closeSidebar)="closeSidebar()"></app-dealer-sidebar>
+
+  <div class="dealer-overlay" [class.show]="isSidebarOpen" (click)="closeSidebar()"></div>
+
+  <div class="dealer-content">
+    <router-outlet></router-outlet>
+  </div>
+</div>

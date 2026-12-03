@@ -1,0 +1,66 @@
+.breadcrumb-container {
+    width: 100%;
+
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 500;
+
+        .crumb {
+            color: #6d6d6d;
+            text-decoration: none;
+
+            &:hover {
+                text-decoration: underline;
+            }
+
+            &.active {
+                color: var(--primary-color);
+            }
+        }
+
+        .divider {
+            color: #b4b4b4;
+            font-size: 18px;
+            line-height: 0;
+        }
+    }
+}
+
+// .boxHeightMainAll {
+//     overflow: auto;
+//     height: calc(100dvh - 341px);
+// }
+.inventory-grid-container {
+    overflow: auto;
+    height: calc(100dvh - 437px);
+    margin-left: 0px;
+    margin-right: 0px;
+}
+
+.refund-total-box {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+  gap: 10px;
+  font-size: 16px;
+
+  strong {
+    color: #007BFF;
+    font-size: 18px;
+  }
+}
+.single-container{
+    height: 100%;
+}
+@media (max-width: 768px) {
+.single-container {
+      .contentBtn{
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+      }
+}
+}

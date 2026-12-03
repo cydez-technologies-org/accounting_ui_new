@@ -1,0 +1,171 @@
+<div class="issued-keys-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>Issued Keys</h2>
+      <p class="subtitle">Track keys issued from distributors to dealers</p>
+    </div>
+    <button class="export-btn" (click)="exportCsv()" *ngIf="filteredTransactions.length > 0">
+      <i class="fas fa-download"></i> Export CSV
+    </button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-cards">
+    <div class="card total">
+      <div class="card-icon"><i class="fas fa-key"></i></div>
+      <div class="card-info">
+        <span class="card-value">{{ totalKeysIssued }}</span>
+        <span class="card-label">Total Issued</span>
+      </div>
+    </div>
+    <div class="card used">
+      <div class="card-icon"><i class="fas fa-check-circle"></i></div>
+      <div class="card-info">
+        <span class="card-value">{{ totalKeysUsed }}</span>
+        <span class="card-label">Used</span>
+      </div>
+    </div>
+    <div class="card available">
+      <div class="card-icon"><i class="fas fa-clock"></i></div>
+      <div class="card-info">
+        <span class="card-value">{{ totalKeysAvailable }}</span>
+        <span class="card-label">Available</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Date Filter -->
+  <div class="filter-row">
+    <div class="search-bar">
+      <i class="fas fa-search"></i>
+      <input type="text" [(ngModel)]="searchTerm" (input)="onSearch()" placeholder="Search by distributor, dealer, or key type...">
+    </div>
+    <div class="date-filters">
+      <div class="date-field">
+        <label>From</label>
+        <input type="date" [(ngModel)]="dateFrom" (change)="applyFilters()">
+      </div>
+      <div class="date-field">
+        <label>To</label>
+        <input type="date" [(ngModel)]="dateTo" (change)="applyFilters()">
+      </div>
+      <button class="clear-btn" *ngIf="dateFrom || dateTo" (click)="clearDates()" title="Clear dates">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <i class="fas fa-spinner fa-spin"></i> Loading issued keys...
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage" class="error-state">
+    <i class="fas fa-exclamation-circle"></i> {{ errorMessage }}
+  </div>
+
+  <!-- Transactions Table -->
+  <div class="table-wrapper" *ngIf="!loading && !errorMessage">
+    <table>
+      <thead>
+        <tr>
+          <th>Transaction ID</th>
+          <th>Distributor</th>
+          <th>Dealer</th>
+          <th>Keys Issued</th>
+          <th>Used</th>
+          <th>Available</th>
+          <th>Type</th>
+          <th>Amount</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of filteredTransactions">
+          <td class="mono">{{ t.transactionDisplayId || t.transactionId }}</td>
+          <td>{{ t.distributorName }}</td>
+          <td>{{ t.dealerName }}</td>
+          <td class="center"><strong>{{ t.keysIssued }}</strong></td>
+          <td class="center">
+            <span class="badge used" (click)="viewKeys(t)" style="cursor: pointer;" title="Click to view key details">{{ t.keysUsed }}</span>
+          </td>
+          <td class="center">
+            <span class="badge available" (click)="viewKeys(t)" style="cursor: pointer;" title="Click to view key details">{{ t.keysAvailable }}</span>
+          </td>
+          <td><span class="key-type" [class.commercial]="t.keyType === 'Commercial'" [class.promotional]="t.keyType === 'Promotional'">{{ t.keyType }}</span></td>
+          <td class="right">{{ t.amountPaid | number:'1.2-2' }}</td>
+          <td>{{ t.transactionDate | date:'dd MMM yyyy' }}</td>
+          <td>
+            <button class="view-btn" (click)="viewKeys(t)" title="View key codes">
+              <i class="fas fa-eye"></i> View Keys
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="filteredTransactions.length === 0">
+          <td colspan="10" class="empty-state">No issued key transactions found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Key Details Modal -->
+  <div class="modal-overlay" *ngIf="selectedTransaction" (click)="closeKeyDetails()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h3>Key Codes — {{ selectedTransaction!.transactionDisplayId || selectedTransaction!.transactionId }}</h3>
+          <p class="modal-subtitle">
+            {{ selectedTransaction!.distributorName }} → {{ selectedTransaction!.dealerName }}
+            &nbsp;|&nbsp;
+            <span class="badge used">{{ getUsedCount() }} Used</span>
+            <span class="badge available">{{ getAvailableCount() }} Available</span>
+          </p>
+        </div>
+        <div class="modal-actions">
+          <button class="export-btn small" (click)="exportKeyDetailsCsv()" *ngIf="keyDetails.length > 0">
+            <i class="fas fa-download"></i> Export
+          </button>
+          <button class="close-btn" (click)="closeKeyDetails()"><i class="fas fa-times"></i></button>
+        </div>
+      </div>
+
+      <div *ngIf="keysLoading" class="loading-state" style="padding: 40px;">
+        <i class="fas fa-spinner fa-spin"></i> Loading keys...
+      </div>
+
+      <div class="modal-body" *ngIf="!keysLoading">
+        <table class="keys-table">
+          <thead>
+            <tr>
+              <th>Key Code</th>
+              <th>Status</th>
+              <th>Type</th>
+              <th>Plan</th>
+              <th>Created</th>
+              <th>Used At</th>
+              <th>Used By</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let k of keyDetails" [class.row-used]="k.isUsed">
+              <td class="mono"><strong>{{ k.keyCode }}</strong></td>
+              <td>
+                <span class="status-badge" [class.status-used]="k.isUsed" [class.status-available]="!k.isUsed">
+                  {{ k.isUsed ? 'Used' : 'Available' }}
+                </span>
+              </td>
+              <td>{{ k.keyType }}</td>
+              <td>{{ k.planName || '—' }}</td>
+              <td>{{ k.createdAt | date:'dd MMM yyyy' }}</td>
+              <td>{{ k.usedAt ? (k.usedAt | date:'dd MMM yyyy') : '—' }}</td>
+              <td>{{ k.usedBy || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

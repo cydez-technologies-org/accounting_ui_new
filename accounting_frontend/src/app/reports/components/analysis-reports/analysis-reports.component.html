@@ -1,0 +1,86 @@
+<div class="scrollDashBordMainAll">
+
+    <!-- Breadcrumb -->
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="custom-header">
+            <div class="content">
+                <h1>Analysis Reports</h1>
+            </div>
+            <div class="action-button-container">
+                <div class="date-picker-wrapper">
+                    <input type="date" class="btn-date" [(ngModel)]="selectedDate" (change)="onDateChange()" />
+                </div>
+                <button class="bordered-button" (click)="exportToExcel()">
+                    <i class="bi bi-upload"></i> Export
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading / Error states -->
+    <div *ngIf="isLoading" class="text-center p-4">Loading...</div>
+    <div *ngIf="errorMessage" class="text-center p-4 text-danger">{{ errorMessage }}</div>
+
+    <!-- Main content (shown after data loads) -->
+    <ng-container *ngIf="analysisData">
+        <div class="single-container">
+
+            <!-- Summary Cards -->
+            <div class="row rowAllSpaceMain">
+                <div class="col-xl-6 col-lg-6 col-sm-6 mainAllSpace">
+                    <div class="analysis-card">
+                        <p class="card-label">Total Sales</p>
+                        <h4 class="card-amount">{{ formatCurrency(analysisData!.totalSales.amount) }}</h4>
+                        <span class="card-comparison">{{ analysisData!.totalSales.comparisonText }}</span>
+                        <div class="sparkline-area">
+                            <highcharts-chart [options]="salesSparkOptions"
+                                style="width: 100%; height: 130px; display: block;">
+                            </highcharts-chart>
+                        </div>
+                        <span class="sparkline-label">Last 7 Days</span>
+                    </div>
+                </div>
+                <div class="col-xl-6 col-lg-6 col-sm-6 mainAllSpace">
+                    <div class="analysis-card">
+                        <p class="card-label">Profit Margin</p>
+                        <h4 class="card-amount">{{ formatCurrency(analysisData!.profitMargin.amount) }}</h4>
+                        <span class="card-comparison">{{ analysisData!.profitMargin.comparisonText }}</span>
+                        <div class="sparkline-area">
+                            <highcharts-chart [options]="profitSparkOptions"
+                                style="width: 100%; height: 130px; display: block;">
+                            </highcharts-chart>
+                        </div>
+                        <span class="sparkline-label">Last 7 Days</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monthly Performance -->
+            <div class="custom-header" style="margin-top: 16px;">
+                <h1>Monthly Performance</h1>
+            </div>
+            <div class="monthly-performance-layout">
+                <div class="monthly-donut">
+                    <highcharts-chart [options]="monthlyDonutOptions"
+                        style="width: 180px; height: 180px; display: block;">
+                    </highcharts-chart>
+                </div>
+                <div class="monthly-grid">
+                    <div class="month-card" *ngFor="let month of analysisData!.monthlyPerformance; let i = index">
+                        <span class="month-dot" [style.background]="monthColors[i]"></span>
+                        <div class="month-info">
+                            <span class="month-name">{{ month.monthName }}</span>
+                            <span class="month-amount">{{ formatCurrency(month.amount) }}</span>
+                        </div>
+                    </div>
+                    <div *ngIf="!analysisData!.monthlyPerformance.length" class="month-empty">
+                        No monthly data available.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </ng-container>
+</div>

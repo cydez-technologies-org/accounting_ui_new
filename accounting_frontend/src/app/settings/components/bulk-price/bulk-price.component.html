@@ -1,0 +1,124 @@
+<div class="main-section">
+    <div class="page-header">
+
+    <div class="custom-header">
+
+        <div class="content">
+            <h1>Bulk Price Updater</h1>
+        </div>
+        <div class="action-button-container">
+
+            <button class="main-button"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                    viewBox="0 0 20 20" fill="none">
+                    <path
+                        d="M13.3334 17.5V16.25C13.3334 14.6063 13.3334 13.7844 12.8794 13.2312C12.7963 13.1299 12.7034 13.0371 12.6022 12.954C12.049 12.5 11.2271 12.5 9.58337 12.5C7.93963 12.5 7.11776 12.5 6.56459 12.954C6.46332 13.0371 6.37046 13.1299 6.28735 13.2312C5.83337 13.7844 5.83337 14.6063 5.83337 16.25V17.5"
+                        stroke="white" stroke-width="1.5" />
+                    <path d="M5.83337 6.66797H10" stroke="white" stroke-width="1.5" stroke-linecap="round" />
+                    <path
+                        d="M2.5 8.5C2.5 5.67157 2.5 4.25736 3.37868 3.37868C4.25736 2.5 5.67157 2.5 8.5 2.5H13.3382C13.747 2.5 13.9514 2.5 14.1351 2.57612C14.3189 2.65224 14.4634 2.79676 14.7525 3.08579L16.9142 5.24755C17.2032 5.53658 17.3478 5.68109 17.4239 5.86486C17.5 6.04863 17.5 6.25301 17.5 6.66176V11.5C17.5 14.3284 17.5 15.7426 16.6213 16.6213C15.7426 17.5 14.3284 17.5 11.5 17.5H8.5C5.67157 17.5 4.25736 17.5 3.37868 16.6213C2.5 15.7426 2.5 14.3284 2.5 11.5V8.5Z"
+                        stroke="white" stroke-width="1.5" />
+                </svg>Save Changes</button>
+        </div>
+    </div>
+    </div>
+    <!--  -->
+    <div class="single-container spaceDivBottom">
+        <div class="custom-header">
+            <h1>
+                Price Adjustment
+            </h1>
+        </div>
+        <!--  -->
+        <div class="filter-inputs">
+            <div class="row rowAllSpaceMain">
+
+                <div class="col-sm-3 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">Adjustment Type</label>
+                        <select name="adjustmentType" id="adjustmentType" class="form-select fomMainSelectdiv">
+                            <option value="">Percentage (%) </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-sm-3 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">Value</label>
+                        <input type="number" class="form-control" placeholder="₹10 " />
+                    </div>
+                </div>
+
+
+
+                <div class="col-sm-2 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label for="routeName" class="form-label">Category</label>
+                        <select name="" id="" class="form-select fomMainSelectdiv">
+                            <option value="">All </option>
+                        </select>
+                    </div>
+                </div>
+                <div class="w-auto col spaceDivBottom mainAllSpace">
+                    <button class="bordered-button">Apply to Selected</button>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+    <!--  -->
+    <div class="single-container">
+        <div class="custom-header searchBtn">
+            <div class="search-box d-flex align-items-center">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search items" />
+            </div>
+            <button class="bordered-button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                    viewBox="0 0 24 24" fill="none">
+                    <path
+                        d="M4 3H20C20.2652 3 20.5196 3.10536 20.7071 3.29289C20.8946 3.48043 21 3.73478 21 4V5.586C20.9999 5.85119 20.8946 6.10551 20.707 6.293L14.293 12.707C14.1055 12.8945 14.0001 13.1488 14 13.414V19.719C14 19.871 13.9653 20.021 13.8987 20.1576C13.832 20.2942 13.735 20.4138 13.6152 20.5073C13.4954 20.6008 13.3558 20.6658 13.2071 20.6973C13.0584 20.7288 12.9044 20.7259 12.757 20.689L10.757 20.189C10.5408 20.1348 10.3488 20.01 10.2117 19.8342C10.0745 19.6585 10 19.4419 10 19.219V13.414C9.99994 13.1488 9.89455 12.8945 9.707 12.707L3.293 6.293C3.10545 6.10551 3.00006 5.85119 3 5.586V4C3 3.73478 3.10536 3.48043 3.29289 3.29289C3.48043 3.10536 3.73478 3 4 3Z"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>Filter</button>
+        </div>
+        <div class="price-update-container">
+            <ag-grid-angular class="ag-theme-quartz price-update-grid" [rowData]="rowData" [columnDefs]="columnDefs"
+                [defaultColDef]="defaultColDef" rowSelection="multiple" [rowHeight]="56"  style="width: 100%; height: 100%;">
+            </ag-grid-angular>
+        </div>
+
+        <!-- Footer Section -->
+        <div class="table-footer">
+            <p>Showing 10 - 20 of 300 items</p>
+
+            <div class="pagination-controls">
+                <button><svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                        <path d="M3.75 6.75L0.75 3.75L3.75 0.75" stroke="black" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg></button>
+
+                <button class="active">1</button>
+                <button>2</button>
+                <button>3</button>
+                <button>4</button>
+                <button>5</button>
+
+                <button><svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                        <path d="M0.75 6.75L3.75 3.75L0.75 0.75" stroke="black" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg></button>
+            </div>
+
+            <div class="rows-per-page">
+                <span>Rows per page</span>
+                <select>
+                    <option>5</option>
+                    <option>10</option>
+                    <option>20</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+
+
+</div>

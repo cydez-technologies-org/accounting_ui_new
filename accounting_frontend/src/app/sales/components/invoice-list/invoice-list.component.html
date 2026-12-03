@@ -1,0 +1,280 @@
+<div class="main-section">
+
+    <div class="page-header">
+        <div class="custom-header">
+            <div class="content">
+                <h1>Invoices</h1>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-row">
+        <div class="custom-card">
+            <div class="top-block">
+                <div class="text-container">
+                    <p>Total Invoices</p>
+                    <h4>{{ totalInvoices }}</h4>
+                </div>
+                <div class="image-container">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path
+                            d="M17 13.0001H21V19.0001C21 20.1047 20.1046 21.0001 19 21.0001M17 13.0001V19.0001C17 20.1047 17.8954 21.0001 19 21.0001M17 13.0001V5.75719C17 4.8518 17 4.3991 16.8098 4.13658C16.6439 3.90758 16.3888 3.75953 16.1076 3.72909C15.7853 3.6942 15.3923 3.9188 14.6062 4.368L14.2938 4.54649C14.0045 4.71182 13.8598 4.7945 13.7062 4.82687C13.5702 4.85551 13.4298 4.85551 13.2938 4.82687C13.1402 4.7945 12.9955 4.71182 12.7062 4.54649L10.7938 3.45371C10.5045 3.28838 10.3598 3.20571 10.2062 3.17334C10.0702 3.14469 9.92978 3.14469 9.79383 3.17334C9.64019 3.20571 9.49552 3.28838 9.20618 3.45372L7.29382 4.54649C7.00448 4.71183 6.85981 4.7945 6.70617 4.82687C6.57022 4.85551 6.42978 4.85551 6.29383 4.82687C6.14019 4.7945 5.99552 4.71183 5.70618 4.54649L5.39382 4.368C4.60772 3.9188 4.21467 3.6942 3.89237 3.72909C3.61123 3.75953 3.35611 3.90758 3.1902 4.13658C3 4.3991 3 4.8518 3 5.75719V16.2001C3 17.8802 3 18.7203 3.32698 19.3621C3.6146 19.9265 4.07354 20.3855 4.63803 20.6731C5.27976 21.0001 6.11984 21.0001 7.8 21.0001H19M12 10.5001C11.5 10.3761 10.6851 10.3715 10 10.3761C9.77091 10.3776 9.90941 10.3679 9.6 10.3761C8.79258 10.4013 8.00165 10.7369 8 11.6876C7.99825 12.7004 9 13.0001 10 13.0001C11 13.0001 12 13.2313 12 14.3126C12 15.1252 11.1925 15.4813 10.1861 15.5992C9.3861 15.5992 9 15.6251 8 15.5001M10 16.0001V17.0001M10 9.0001V10.0001"
+                            stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+        <div class="custom-card">
+            <div class="top-block">
+                <div class="text-container">
+                    <p>Total Amount</p>
+                    <h4 class="green-text">{{ totalAmount | currency:'INR':'symbol':'1.1-1' }}</h4>
+                </div>
+                <div class="image-container">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13.41 18.09V20H10.74V18.07C9.03 17.71 7.58 16.61 7.47 14.67H9.43C9.53 15.72 10.25 16.54 12.08 16.54C14.04 16.54 14.48 15.56 14.48 14.95C14.48 14.12 14.04 13.34 11.81 12.81C9.33 12.21 7.63 11.19 7.63 9.14C7.63 7.42 9.02 6.3 10.74 5.93V4H13.41V5.95C15.27 6.4 16.2 7.81 16.26 9.34H14.3C14.25 8.23 13.66 7.47 12.08 7.47C10.58 7.47 9.68 8.15 9.68 9.11C9.68 9.95 10.33 10.5 12.35 11.02C14.37 11.54 16.53 12.41 16.53 14.93C16.52 16.76 15.15 17.76 13.41 18.09Z"
+                            fill="#2563EB" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div>
+
+    <!-- Search & Invoice List -->
+    <div class="single-container">
+        <div class="custom-header searchBtn">
+            <div class="search-box d-flex align-items-center">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search Invoices..." [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" />
+                <i class="bi bi-x-circle-fill search-clear" *ngIf="searchTerm"
+                    (click)="searchTerm = ''; onSearchChange()"></i>
+            </div>
+            <div class="filter-actions">
+                <div class="active-filter-chip" *ngIf="activeFilterSummary">
+                    <span class="filter-summary">{{ activeFilterSummary }}</span>
+                    <span class="clear-filter" (click)="clearFilter()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none">
+                            <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+                        </svg>
+                        Clear
+                    </span>
+                </div>
+                <div class="view-toggle">
+                    <button type="button" class="toggle-btn" [class.active]="viewMode === 'cards'" (click)="setViewMode('cards')" title="Card View">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                            <rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5" />
+                            <rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5" />
+                            <rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5" />
+                            <rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5" />
+                        </svg>
+                    </button>
+                    <button type="button" class="toggle-btn" [class.active]="viewMode === 'table'" (click)="setViewMode('table')" title="Table View">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                            <path d="M3 6H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                            <path d="M3 12H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                            <path d="M3 18H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        </svg>
+                    </button>
+                </div>
+                <button class="bordered-button" (click)="openFilterDialog()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path
+                            d="M4 3H20C20.2652 3 20.5196 3.10536 20.7071 3.29289C20.8946 3.48043 21 3.73478 21 4V5.586C20.9999 5.85119 20.8946 6.10551 20.707 6.293L14.293 12.707C14.1055 12.8945 14.0001 13.1488 14 13.414V19.719C14 19.871 13.9653 20.021 13.8987 20.1576C13.832 20.2942 13.735 20.4138 13.6152 20.5073C13.4954 20.6008 13.3558 20.6658 13.2071 20.6973C13.0584 20.7288 12.9044 20.7259 12.757 20.689L10.757 20.189C10.5408 20.1348 10.3488 20.01 10.2117 19.8342C10.0745 19.6585 10 19.4419 10 19.219V13.414C9.99994 13.1488 9.89455 12.8945 9.707 12.707L3.293 6.293C3.10545 6.10551 3.00006 5.85119 3 5.586V4C3 3.73478 3.10536 3.48043 3.29289 3.29289C3.48043 3.10536 3.73478 3 4 3Z"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <ng-container *ngIf="!isLoading && !listError; else invoiceState">
+            <!-- Card View -->
+            <div class="invoice-grid" *ngIf="viewMode === 'cards' && paginatedInvoices.length > 0">
+                <div class="invoice-card" *ngFor="let invoice of paginatedInvoices; trackBy: trackByInvoiceId">
+                    <div class="card-header">
+                        <div class="left">
+                            <div class="invoice-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none">
+                                    <path
+                                        d="M17 13.0001H21V19.0001C21 20.1047 20.1046 21.0001 19 21.0001M17 13.0001V19.0001C17 20.1047 17.8954 21.0001 19 21.0001M17 13.0001V5.75719C17 4.8518 17 4.3991 16.8098 4.13658C16.6439 3.90758 16.3888 3.75953 16.1076 3.72909C15.7853 3.6942 15.3923 3.9188 14.6062 4.368L14.2938 4.54649C14.0045 4.71182 13.8598 4.7945 13.7062 4.82687C13.5702 4.85551 13.4298 4.85551 13.2938 4.82687C13.1402 4.7945 12.9955 4.71182 12.7062 4.54649L10.7938 3.45371C10.5045 3.28838 10.3598 3.20571 10.2062 3.17334C10.0702 3.14469 9.92978 3.14469 9.79383 3.17334C9.64019 3.20571 9.49552 3.28838 9.20618 3.45372L7.29382 4.54649C7.00448 4.71183 6.85981 4.7945 6.70617 4.82687C6.57022 4.85551 6.42978 4.85551 6.29383 4.82687C6.14019 4.7945 5.99552 4.71183 5.70618 4.54649L5.39382 4.368C4.60772 3.9188 4.21467 3.6942 3.89237 3.72909C3.61123 3.75953 3.35611 3.90758 3.1902 4.13658C3 4.3991 3 4.8518 3 5.75719V16.2001C3 17.8802 3 18.7203 3.32698 19.3621C3.6146 19.9265 4.07354 20.3855 4.63803 20.6731C5.27976 21.0001 6.11984 21.0001 7.8 21.0001H19M7 9H13M7 13H10"
+                                        stroke="#2563EB" stroke-width="1.5" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h3>{{ invoice.invoiceNumber }}</h3>
+                                <span class="inv-date">{{ formatDate(invoice.date) }}</span>
+                            </div>
+                        </div>
+                        <div class="dots" [matMenuTriggerFor]="invoiceMenu">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+                                <g fill="currentColor">
+                                    <circle cx="10" cy="4" r="1.5" />
+                                    <circle cx="10" cy="10" r="1.5" />
+                                    <circle cx="10" cy="16" r="1.5" />
+                                </g>
+                            </svg>
+                        </div>
+                        <mat-menu #invoiceMenu="matMenu">
+                             <button mat-menu-item (click)="editInvoice(invoice.invoiceNumber)" [class.disabled-action]="!canEditInvoice">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                            <button mat-menu-item (click)="deleteInvoice(invoice)" [class.disabled-action]="!canDeleteInvoice">
+                                <i class="bi bi-trash"></i> Delete
+                                <i class="bi bi-lock-fill permission-lock" *ngIf="!canDeleteInvoice"></i>
+                            </button>  
+                        </mat-menu>
+                    </div>
+
+                    <hr>
+
+                    <div class="footer">
+                        <div>
+                            <p class="label">Total Amount</p>
+                        </div>
+                        <div class="right">
+                            <p class="amount green">
+                                {{ invoice.totalAmount | currency:'INR':'symbol':'1.1-1' }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table View -->
+            <div class="invoice-table-container" *ngIf="viewMode === 'table' && paginatedInvoices.length > 0">
+                <ag-grid-angular 
+                    class="ag-theme-quartz interface-table" 
+                    [rowData]="rowData" 
+                    [columnDefs]="columnDefs"
+                    [defaultColDef]="defaultColDef" 
+                    [rowHeight]="54"
+                    [overlayNoRowsTemplate]="isLoading ? 'Loading...' : 'No invoices found.'" 
+                    (gridReady)="onGridReady($event)"
+                    style="width: 100%; height: 100%;">
+                </ag-grid-angular>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" *ngIf="paginatedInvoices.length === 0">
+                <p>No invoices found.</p>
+            </div>
+        </ng-container>
+
+        <ng-template #invoiceState>
+            <div class="loading-state" *ngIf="isLoading">
+                <p>Loading invoices…</p>
+            </div>
+            <div class="error-state" *ngIf="!isLoading && listError">
+                <p>{{ listError }}</p>
+            </div>
+        </ng-template>
+
+        <!-- Pagination Footer -->
+        <div class="table-footer" *ngIf="!isLoading && !listError && totalFilteredCount > 0">
+            <p>Showing {{ showingFrom }} - {{ showingTo }} of {{ totalFilteredCount }} items</p>
+
+            <div class="pagination-controls">
+                <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                        <path d="M3.75 6.75L0.75 3.75L3.75 0.75" stroke="black" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </button>
+
+                <button *ngFor="let p of paginationPages" [class.active]="p === currentPage"
+                    (click)="goToPage(p)">{{ p }}</button>
+
+                <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                        <path d="M0.75 6.75L3.75 3.75L0.75 0.75" stroke="black" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="rows-per-page">
+                <span>Rows per page</span>
+                <select [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+                    <option *ngFor="let opt of pageSizeOptions" [ngValue]="opt">{{ opt }}</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+<!-- Filter Dialog -->
+<ng-template #filterDialog>
+    <div class="dialog-header">
+        <h3>Filter Invoices</h3>
+        <button class="close-btn" (click)="closeFilterDialog()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <div mat-dialog-content class="dialog-body" [formGroup]="filterForm">
+        <div class="paddindSpace">
+            <div class="filter-inputs">
+                <div class="row rowAllSpaceMain">
+                    <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                        <div class="form-group">
+                            <label class="form-label">Branch</label>
+                            <select class="form-select formMainSelectdiv" formControlName="branchId">
+                                <option [ngValue]="null">All Branches</option>
+                                <option *ngFor="let branch of branches" [ngValue]="branch.id">
+                                    {{ branch.branchName }}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                        <div class="form-group">
+                            <label class="form-label">From Date</label>
+                            <input type="date" class="form-control" formControlName="fromDate" />
+                        </div>
+                    </div>
+                    <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                        <div class="form-group">
+                            <label class="form-label">To Date</label>
+                            <input type="date" class="form-control" formControlName="toDate" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="dialog-actions">
+        <div class="buttonMaxMain">
+            <button class="bordered-button" type="button" (click)="resetFilter()">
+                Reset
+            </button>
+            <button class="main-button" (click)="applyFilter()">
+                Apply
+            </button>
+        </div>
+    </div>
+</ng-template>
+
+<!-- Permission Denied Dialog -->
+<ng-template #permissionDeniedDialog>
+    <div class="dialog-header">
+        <h3>Permission Denied</h3>
+        <button class="close-btn" (click)="closePermissionDialog()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <div mat-dialog-content class="dialog-body">
+        <div class="paddindSpace">
+            <p class="permission-denied-msg">
+                You don't have permission to <strong>{{ deniedAction }}</strong>. Please enable it in permissions.
+            </p>
+        </div>
+    </div>
+    <div class="dialog-actions">
+        <div class="buttonMaxMain single-btn">
+            <button class="main-button" (click)="closePermissionDialog()">OK</button>
+        </div>
+    </div>
+</ng-template>

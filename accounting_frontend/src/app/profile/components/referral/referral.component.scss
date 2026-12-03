@@ -1,0 +1,339 @@
+// ─── Breadcrumb ───
+.breadcrumb-container {
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+
+    .crumb {
+      color: #6d6d6d;
+      text-decoration: none;
+      &:hover { text-decoration: underline; }
+      &.active { color: var(--primary-color, #2568ff); }
+    }
+    .divider { color: #b4b4b4; font-size: 18px; line-height: 0; }
+  }
+}
+
+// ─── Page Header ───
+.custom-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+
+  .back-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #1e293b;
+    font-size: 16px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    &:hover { background: #f1f5f9; }
+  }
+
+  .content {
+    text-align: left;
+    h1 { font-size: 20px; font-weight: 700; color: #1e293b; margin: 0; }
+    p  { font-size: 13px; color: #64748b; margin: 2px 0 0; }
+  }
+}
+
+// ─── Loading ───
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 80px 0;
+  color: #64748b;
+}
+
+// ─── Toast ───
+.toast-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 16px;
+
+  &.error { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+}
+
+// ─── Content wrapper ───
+.referral-content {
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+// ═══════════════════════════════════════
+//  INVITE CODE BANNER
+// ═══════════════════════════════════════
+.invite-banner {
+  background: linear-gradient(135deg, #2568ff 0%, #38bdf8 100%);
+  border-radius: 10px;
+  padding: 20px 20px;
+  text-align: center;
+
+  .banner-icon {
+    font-size: 28px;
+    color: #fff;
+    margin-bottom: 4px;
+    opacity: 0.9;
+  }
+
+  .banner-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
+    margin: 0 0 10px;
+  }
+
+  .banner-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .code-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+    padding: 8px 20px;
+    cursor: pointer;
+    transition: background 0.2s;
+
+    &:hover { background: rgba(255, 255, 255, 0.3); }
+
+    .code-text {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 2px;
+    }
+
+    i {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+  }
+
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 22px;
+    border-radius: 10px;
+    border: 1px solid #fff;
+    background: #fff;
+    color: #2568ff;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    i { font-size: 13px; }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+  }
+}
+
+// ═══════════════════════════════════════
+//  STAT CARD
+// ═══════════════════════════════════════
+.stat-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .stat-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #dcfce7;
+    color: #16a34a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .stat-text {
+    display: flex;
+    flex-direction: column;
+
+    .stat-label {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1.2;
+    }
+  }
+}
+
+// ═══════════════════════════════════════
+//  REFERRALS CARD
+// ═══════════════════════════════════════
+.referrals-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 18px;
+
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+
+    .card-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+
+      &.green { background: #dcfce7; color: #16a34a; }
+    }
+
+    h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0;
+    }
+  }
+}
+
+// ─── Empty state ───
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 0;
+  text-align: center;
+
+  i {
+    font-size: 36px;
+    color: #cbd5e1;
+    margin-bottom: 10px;
+  }
+
+  h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 3px;
+  }
+
+  p {
+    font-size: 12px;
+    color: #94a3b8;
+    margin: 0;
+  }
+}
+
+// ─── Referral List ───
+.referral-list {
+  .referral-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9;
+
+    &:last-child { border-bottom: none; }
+  }
+
+  .ref-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #2568ff;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ref-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    .ref-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .ref-email {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+  }
+
+  .ref-date {
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+}
+
+// ═══════════════════════════════════════
+//  RESPONSIVE
+// ═══════════════════════════════════════
+@media (max-width: 480px) {
+  .invite-banner {
+    padding: 24px 16px;
+
+    .code-box {
+      padding: 10px 18px;
+      .code-text { font-size: 22px; }
+    }
+  }
+
+  .referrals-card { padding: 14px; }
+}

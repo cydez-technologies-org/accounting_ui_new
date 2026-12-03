@@ -1,0 +1,45 @@
+<nav class="dealer-navbar">
+  <div class=" d-flex justify-content-between align-items-center flex-nowrap">
+    <button class="mobile-menu-btn d-lg-none me-2" (click)="menuToggle.emit()">
+      <i class="bi bi-list"></i>
+    </button>
+
+    <div class="search-box d-none d-sm-flex align-items-center flex-grow-1 ">
+      <i class="bi bi-search"></i>
+      <input type="text" placeholder="Search customers, executives, IDs..." />
+    </div>
+
+    <!-- RIGHT SECTION -->
+    <div class="d-flex align-items-center gap-3 flex-shrink-0 ms-auto">
+      <div class="referral-badge" *ngIf="referralCode" (click)="shareCode()" title="Click to share your referral">
+        <i class="bi bi-link-45deg"></i>
+        <span class="referral-label d-none d-md-inline">Referral:</span>
+        <span class="referral-code">{{ referralCode }}</span>
+        <i class="bi" [ngClass]="codeCopied ? 'bi-check-lg text-success' : 'bi-share'"></i>
+      </div>
+
+      <div class="position-relative">
+        <i class="bi bi-bell nav-icon"></i>
+        <span class="notify-dot"></span>
+      </div>
+
+      <ng-container *ngIf="isAuthenticated$ | async; else loginLink">
+        <div class="profile-section" [class.open]="profileDropdownOpen" (click)="toggleProfileDropdown()">
+          <div class="avatar">{{ (userInitials$ | async) || 'DP' }}</div>
+          <span class="name d-none d-md-inline">{{ (displayName$ | async) || 'Demo Partner' }}</span>
+          <i class="bi bi-chevron-down profile-chevron d-none d-md-inline"></i>
+        </div>
+      </ng-container>
+      <ng-template #loginLink>
+        <a class="login-link" [routerLink]="['/auth/login']">Sign in</a>
+      </ng-template>
+    </div>
+  </div>
+</nav>
+
+<div class="profile-dropdown" *ngIf="profileDropdownOpen">
+  <button type="button" class="dropdown-item" (click)="logout()">
+    <i class="bi bi-box-arrow-right"></i>
+    <span>Logout</span>
+  </button>
+</div>

@@ -1,0 +1,99 @@
+.breadcrumb-container {
+  width: 100%;
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+
+    .crumb {
+      color: #6d6d6d;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+
+      &.active {
+        color: var(--primary-color);
+      }
+    }
+
+    .divider {
+      color: #b4b4b4;
+      font-size: 18px;
+      line-height: 0;
+    }
+  }
+}
+
+// .boxHeightMainAll {
+//     overflow: auto;
+//     height: calc(100dvh - 341px);
+//     padding-right: 10px;
+// }
+.list-grid-container {
+  overflow: auto;
+  height: calc(100dvh - 435px);
+  padding-right: 10px;
+}
+
+@media (max-width: 768px) {
+  .single-container {
+    .contentBtn {
+      display: flex;
+      flex-direction: row;
+      gap: 10px;
+    }
+  }
+}
+
+
+
+.summary-box {
+  margin-top: 20px;
+  width: 250px;
+  margin-left: auto;
+  font-size: 15px;
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 6px 0;
+
+    &.grand {
+      font-weight: bold;
+
+      strong {
+        color: #007BFF;
+      }
+    }
+  }
+}
+
+.suggestions-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 120px; /* leave space for fetch button */
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  border-radius: 6px;
+  margin-top: 6px;
+  max-height: 200px;
+  overflow: auto;
+  z-index: 50;
+  list-style: none;
+  padding: 6px 0;
+
+  li {
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+
+  li:hover {
+    background: #f5f7fb;
+  }
+}

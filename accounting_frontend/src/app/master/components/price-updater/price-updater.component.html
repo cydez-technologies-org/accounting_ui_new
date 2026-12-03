@@ -1,0 +1,149 @@
+<div class="main-section">
+    <div class="page-header">
+        <div class="custom-header">
+            <div class="content">
+                <h1>Price Updater</h1>
+            </div>
+            <div class="action-button-container">
+                <button class="main-button" (click)="saveUpdatedPrices()" [disabled]="isSaving">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M3.33334 10L8.33334 15L16.6667 5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    {{ isSaving ? 'Saving...' : 'Save Prices' }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="single-container">
+        <!-- Filter bar -->
+        <div class="custom-header searchBtn">
+            <div class="search-box d-flex align-items-center">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search items..." [(ngModel)]="searchTerm"
+                    (ngModelChange)="onSearchChange()" />
+                <i class="bi bi-x-circle-fill search-clear" *ngIf="searchTerm"
+                    (click)="searchTerm = ''; onSearchChange()"></i>
+            </div>
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                <label class="filter-label">Branch:</label>
+                <select class="form-select branch-select" [(ngModel)]="selectedBranchId"
+                    (ngModelChange)="onBranchChange()">
+                    <option [ngValue]="null">Select Branch</option>
+                    <option *ngFor="let b of branches" [ngValue]="b.id">{{ b.name }}</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-row" *ngIf="isLoading">
+            <i class="bi bi-arrow-repeat spin"></i> Loading items...
+        </div>
+
+        <!-- Table -->
+        <div class="price-table-wrap" *ngIf="!isLoading">
+            <table class="price-table">
+                <thead>
+                    <tr>
+                        <th class="col-no">#</th>
+                        <th class="col-code">Code</th>
+                        <th class="col-name">Item Name</th>
+                        <th class="col-cat">Category</th>
+                        <th class="col-rate">Current Rate (₹)</th>
+                        <th class="col-new">New Rate (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <ng-container *ngFor="let item of filteredItems; let i = index">
+                        <!-- Item row -->
+                        <tr [class.row-has-variants]="item.hasVariants"
+                            [class.row-expanded]="item.isExpanded">
+                            <td class="col-no">{{ i + 1 }}</td>
+                            <td class="col-code">{{ item.itemCode }}</td>
+                            <td class="col-name">
+                                <div class="name-cell">
+                                    <span>{{ item.itemName }}</span>
+                                    <ng-container *ngIf="item.hasVariants">
+                                        <span class="var-badge">Var</span>
+                                        <button class="expand-btn" (click)="toggleVariants(item)"
+                                            [title]="item.isExpanded ? 'Collapse variants' : 'Expand variants'">
+                                            <i class="bi"
+                                                [class.bi-chevron-down]="!item.isExpanded"
+                                                [class.bi-chevron-up]="item.isExpanded"></i>
+                                        </button>
+                                    </ng-container>
+                                </div>
+                            </td>
+                            <td class="col-cat">{{ item.category || '—' }}</td>
+                            <!-- No-variant item: show rate + input -->
+                            <ng-container *ngIf="!item.hasVariants">
+                                <td class="col-rate">₹{{ item.salesRate | number:'1.2-2' }}</td>
+                                <td class="col-new">
+                                    <div class="rate-input-wrap">
+                                        <span class="rupee-sym">₹</span>
+                                        <input type="number" class="rate-input" [(ngModel)]="item.newRate"
+                                            min="0" step="0.01" />
+                                    </div>
+                                </td>
+                            </ng-container>
+                            <!-- Variant item: dash -->
+                            <ng-container *ngIf="item.hasVariants">
+                                <td class="col-rate text-muted">—</td>
+                                <td class="col-new text-muted">—</td>
+                            </ng-container>
+                        </tr>
+
+                        <!-- Variant sub-rows -->
+                        <ng-container *ngIf="item.isExpanded">
+                            <!-- Loading variants -->
+                            <tr *ngIf="!item.variantsLoaded" class="variant-loading-row">
+                                <td colspan="6">
+                                    <i class="bi bi-arrow-repeat spin"></i> Loading variants...
+                                </td>
+                            </tr>
+                            <!-- Variant rows -->
+                            <ng-container *ngIf="item.variantsLoaded">
+                                <tr *ngFor="let v of item.variants" class="variant-row">
+                                    <td></td>
+                                    <td></td>
+                                    <td class="col-name">
+                                        <div class="variant-name-cell">
+                                            <i class="bi bi-arrow-return-right variant-icon"></i>
+                                            {{ v.name }}
+                                        </div>
+                                    </td>
+                                    <td></td>
+                                    <td class="col-rate">₹{{ v.saleRate | number:'1.2-2' }}</td>
+                                    <td class="col-new">
+                                        <div class="rate-input-wrap">
+                                            <span class="rupee-sym">₹</span>
+                                            <input type="number" class="rate-input" [(ngModel)]="v.newRate"
+                                                min="0" step="0.01" />
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="item.variants.length === 0" class="variant-row">
+                                    <td colspan="6" class="text-muted" style="padding-left:3rem;">
+                                        No variants found.
+                                    </td>
+                                </tr>
+                            </ng-container>
+                        </ng-container>
+                    </ng-container>
+
+                    <!-- Empty state -->
+                    <tr *ngIf="filteredItems.length === 0 && !isLoading">
+                        <td colspan="6" class="empty-row">
+                            {{ selectedBranchId ? (searchTerm ? 'No items match your search.' : 'No items found.') : 'Select a branch to load items.' }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Footer count -->
+        <div class="table-footer" *ngIf="!isLoading && filteredItems.length > 0">
+            <p>{{ filteredItems.length }} item{{ filteredItems.length !== 1 ? 's' : '' }} shown</p>
+        </div>
+    </div>
+</div>

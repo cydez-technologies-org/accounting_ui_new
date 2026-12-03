@@ -1,0 +1,122 @@
+<div class="form-overlay">
+  <div class="form-modal">
+    <div class="form-header">
+      <h3>{{ isEditMode ? 'Edit Distributor' : 'Add New Distributor' }}</h3>
+      <button class="close-btn" (click)="cancel()"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div class="form-body">
+      <div *ngIf="errorMessage" class="alert-error">
+        <i class="bi bi-exclamation-circle-fill"></i> {{ errorMessage }}
+      </div>
+
+      <form [formGroup]="distributorForm" (ngSubmit)="onSubmit()">
+
+        <!-- Company Information -->
+        <div class="section-title">Company Information</div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Company Name <span class="req">*</span></label>
+            <input type="text" formControlName="companyName" placeholder="Enter company name">
+            <span class="field-error" *ngIf="distributorForm.get('companyName')?.touched && distributorForm.get('companyName')?.invalid">
+              Company name is required
+            </span>
+          </div>
+          <div class="form-field">
+            <label>Business Type</label>
+            <input type="text" formControlName="businessType" placeholder="e.g., Retail, Wholesale">
+          </div>
+          <div class="form-field span-2">
+            <label>Address</label>
+            <textarea formControlName="address" rows="2" placeholder="Enter complete address"></textarea>
+          </div>
+          <div class="form-field">
+            <label>Location/City</label>
+            <input type="text" formControlName="location" placeholder="City">
+          </div>
+          <div class="form-field">
+            <label>Email</label>
+            <input type="email" formControlName="email" placeholder="company@example.com">
+            <span class="field-error" *ngIf="distributorForm.get('email')?.touched && distributorForm.get('email')?.invalid">
+              Invalid email format
+            </span>
+          </div>
+          <div class="form-field">
+            <label>Phone Number</label>
+            <input type="tel" formControlName="phoneNumber" placeholder="+1234567890">
+          </div>
+          <div class="form-field">
+            <label>GSTIN</label>
+            <input type="text" formControlName="gstin" placeholder="22AAAAA0000A1Z5">
+            <span class="field-error" *ngIf="distributorForm.get('gstin')?.touched && distributorForm.get('gstin')?.invalid">
+              Invalid GSTIN format
+            </span>
+          </div>
+          <div class="form-field span-2">
+            <label>Domain</label>
+            <input type="text" formControlName="domain" placeholder="distributor.example.com">
+            <span class="field-hint">Domain for this distributor's portal (e.g., distributor1.billex.com)</span>
+            <span class="field-error" *ngIf="distributorForm.get('domain')?.touched && distributorForm.get('domain')?.invalid">
+              Invalid domain format
+            </span>
+          </div>
+        </div>
+
+        <!-- Logo -->
+        <div class="form-field" style="margin-top: 12px;">
+          <label>Company Logo</label>
+          <div class="logo-upload-area">
+            <div class="logo-preview" *ngIf="logoPreview || distributor?.logoUrl">
+              <img [src]="logoPreview || getFullLogoUrl(distributor?.logoUrl)" alt="Logo preview">
+              <button type="button" class="remove-logo-btn" (click)="removeLogo()" title="Remove logo"><i class="bi bi-x"></i></button>
+            </div>
+            <div class="logo-upload-btn" *ngIf="!logoPreview && !distributor?.logoUrl" (click)="logoInput.click()">
+              <div class="upload-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+              <div class="upload-text">
+                <span>Upload Logo</span>
+                <small>PNG, JPG, SVG — max 1MB</small>
+              </div>
+            </div>
+            <input type="file" class="logo-file-input" accept="image/png,image/jpeg,image/jpg,image/webp,image/svg+xml" (change)="onLogoSelected($event)" #logoInput>
+            <button type="button" class="change-logo-btn" (click)="logoInput.click()" *ngIf="logoPreview || distributor?.logoUrl">Change</button>
+          </div>
+        </div>
+
+        <!-- Contact Person -->
+        <div class="section-title" style="margin-top: 20px;">Contact Person</div>
+        <div class="form-grid three-col">
+          <div class="form-field">
+            <label>Name</label>
+            <input type="text" formControlName="contactPersonName" placeholder="Contact person name">
+          </div>
+          <div class="form-field">
+            <label>Email</label>
+            <input type="email" formControlName="contactPersonEmail" placeholder="contact@example.com">
+            <span class="field-error" *ngIf="distributorForm.get('contactPersonEmail')?.touched && distributorForm.get('contactPersonEmail')?.invalid">
+              Invalid email format
+            </span>
+          </div>
+          <div class="form-field">
+            <label>Phone</label>
+            <input type="tel" formControlName="contactPersonPhone" placeholder="+1234567890">
+          </div>
+        </div>
+
+        <!-- Info note -->
+        <div class="info-note" *ngIf="!isEditMode">
+          <i class="bi bi-info-circle"></i>
+          Admin login credentials will be auto-generated and sent to the company email.
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Fixed Footer -->
+    <div class="form-footer">
+      <button type="button" class="bordered-button" (click)="cancel()" [disabled]="submitting">Cancel</button>
+      <button type="button" class="main-button" (click)="onSubmit()" [disabled]="submitting || distributorForm.invalid">
+        {{ submitting ? 'Saving...' : (isEditMode ? 'Update' : 'Create Distributor') }}
+      </button>
+    </div>
+  </div>
+</div>

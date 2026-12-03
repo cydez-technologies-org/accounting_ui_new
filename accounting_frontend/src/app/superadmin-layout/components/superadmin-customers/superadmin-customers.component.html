@@ -1,0 +1,443 @@
+<div class="customers-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="custom-header">
+      <div class="content">
+        <h1>All Customers</h1>
+      </div>
+      <div class="action-button-container">
+        <button class="bordered-button" (click)="exportCsv()" [disabled]="loading || filteredCustomers.length === 0">
+          <i class="bi bi-download"></i> Export CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- All content in single container -->
+  <div class="single-container">
+
+  <!-- Summary Tiles -->
+  <div class="stats-row" *ngIf="!loading">
+    <div class="stat-chip" (click)="filterSource = ''; filteringToday = false; applyFilters()" [class.active]="filterSource === '' && !filteringToday">
+      <span class="stat-chip-value">{{ totalCount }}</span>
+      <span class="stat-chip-label">Total</span>
+    </div>
+    <div class="stat-chip" (click)="filterSource = 'Direct Registration'; filteringToday = false; applyFilters()" [class.active]="filterSource === 'Direct Registration'">
+      <span class="stat-chip-value">{{ directCount }}</span>
+      <span class="stat-chip-label">Direct</span>
+    </div>
+    <div class="stat-chip" (click)="filterSource = 'Dealer Referral'; filteringToday = false; applyFilters()" [class.active]="filterSource === 'Dealer Referral'">
+      <span class="stat-chip-value">{{ dealerReferralCount }}</span>
+      <span class="stat-chip-label">Dealer Ref</span>
+    </div>
+    <div class="stat-chip" (click)="filterSource = 'Customer Referral'; filteringToday = false; applyFilters()" [class.active]="filterSource === 'Customer Referral'">
+      <span class="stat-chip-value">{{ customerReferralCount }}</span>
+      <span class="stat-chip-label">Customer Ref</span>
+    </div>
+    <div class="stat-chip" (click)="filterToday()" [class.active]="filteringToday">
+      <span class="stat-chip-value">{{ todayCount }}</span>
+      <span class="stat-chip-label">Today</span>
+    </div>
+  </div>
+
+  <!-- Filters -->
+    <div class="filter-inputs">
+      <div class="row rowAllSpaceMain">
+        <div class="col-sm-3 mainAllSpace">
+          <div class="form-group">
+            <label class="form-label">Search</label>
+            <input type="text" class="form-control" placeholder="Search name, email, store..."
+              [(ngModel)]="searchTerm" (input)="onSearch()">
+          </div>
+        </div>
+        <div class="col-sm-2 mainAllSpace">
+          <div class="form-group">
+            <label class="form-label">Source</label>
+            <select class="form-select fomMainSelectdiv" [(ngModel)]="filterSource" (ngModelChange)="applyFilters()">
+              <option value="">All Sources</option>
+              <option value="Direct Registration">Direct</option>
+              <option value="Dealer Referral">Dealer Referral</option>
+              <option value="Customer Referral">Customer Referral</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-sm-2 mainAllSpace">
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-select fomMainSelectdiv" [(ngModel)]="filterStatus" (ngModelChange)="applyFilters()">
+              <option value="">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Trial">Trial</option>
+              <option value="Expired">Expired</option>
+              <option value="Unassigned">Unassigned</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-sm-2 mainAllSpace">
+          <div class="form-group">
+            <label class="form-label">From Date</label>
+            <input type="date" class="form-control" [(ngModel)]="dateFrom" (change)="applyFilters()">
+          </div>
+        </div>
+        <div class="col-sm-2 mainAllSpace">
+          <div class="form-group">
+            <label class="form-label">To Date</label>
+            <input type="date" class="form-control" [(ngModel)]="dateTo" (change)="applyFilters()">
+          </div>
+        </div>
+        <div class="col-auto mainAllSpace d-flex align-items-end" *ngIf="searchTerm || filterSource || filterStatus || dateFrom || dateTo">
+          <button class="bordered-button" (click)="clearFilters()">
+            <i class="bi bi-x-circle"></i> Clear
+          </button>
+        </div>
+      </div>
+    </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="loading-spinner"></div>
+    <p>Loading customers...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage && !loading" class="error-state">
+    <i class="fas fa-exclamation-triangle"></i>
+    <p>{{ errorMessage }}</p>
+    <button class="btn btn-retry" (click)="loadCustomers()">
+      <i class="fas fa-redo"></i> Retry
+    </button>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap" *ngIf="!loading && !errorMessage">
+    <table class="customers-table">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Store</th>
+          <th>Contact</th>
+          <th>Registration Type</th>
+          <th>Dealer / Referred By</th>
+          <th>Status</th>
+          <th>Plan</th>
+          <th>Expires</th>
+          <th>Joined</th>
+          <th>Account</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let customer of filteredCustomers; let i = index">
+        <tr class="table-row" [class.row-expanded]="expandedCustomerIds.has(customer.userId)">
+
+          <!-- Customer -->
+          <td>
+            <div class="customer-cell">
+              <button class="expand-btn" (click)="toggleExpand(customer.userId)" [title]="expandedCustomerIds.has(customer.userId) ? 'Collapse' : 'View Branches'">
+                <i class="bi" [class.bi-chevron-right]="!expandedCustomerIds.has(customer.userId)" [class.bi-chevron-down]="expandedCustomerIds.has(customer.userId)"></i>
+              </button>
+              <div class="avatar" [style.background]="getAvatarColor(i)">
+                {{ (customer.fullName || '?').charAt(0).toUpperCase() }}
+              </div>
+              <div class="customer-info">
+                <div class="customer-name">{{ customer.fullName || '—' }}</div>
+                <div class="customer-code" *ngIf="customer.customerCode">{{ customer.customerCode }}</div>
+                <div class="account-status" [class.acc-inactive]="customer.isActive === false">
+                  <i [class]="customer.isActive !== false ? 'fas fa-circle' : 'fas fa-circle'"></i>
+                  {{ customer.isActive !== false ? 'Active Account' : 'Inactive Account' }}
+                </div>
+              </div>
+            </div>
+          </td>
+
+          <!-- Store -->
+          <td><span class="cell-text">{{ customer.storeName || '—' }}</span></td>
+
+          <!-- Contact -->
+          <td>
+            <div class="contact-cell">
+              <div class="contact-email">{{ customer.email || '—' }}</div>
+              <div class="contact-phone" *ngIf="customer.phoneNumber">{{ customer.phoneNumber }}</div>
+            </div>
+          </td>
+
+          <!-- Registration Type (Source) -->
+          <td>
+            <span class="source-chip" [ngClass]="getSourceClass(customer.source)">
+              <i [class]="getSourceIcon(customer.source)"></i>
+              {{ customer.source || '—' }}
+            </span>
+          </td>
+
+          <!-- Dealer / Referred By -->
+          <td>
+            <div class="dealer-cell">
+              <ng-container *ngIf="customer.referredByName; else dealerBlock">
+                <span class="ref-type-tag" [ngClass]="customer.referralType === 'Dealer' ? 'tag-dealer' : 'tag-customer'">
+                  <i [class]="customer.referralType === 'Dealer' ? 'fas fa-building' : 'fas fa-user'"></i>
+                  {{ customer.referralType }}
+                </span>
+                <span class="ref-name">{{ customer.referredByName }}</span>
+                <code *ngIf="customer.referredByInviteCode" class="invite-code">{{ customer.referredByInviteCode }}</code>
+              </ng-container>
+              <ng-template #dealerBlock>
+                <span *ngIf="customer.dealerName" class="ref-name">{{ customer.dealerName }}</span>
+                <span *ngIf="customer.distributorName" class="distributor-inline">{{ customer.distributorName }}</span>
+                <span *ngIf="customer.executiveName" class="executive-name">via {{ customer.executiveName }}</span>
+
+                <!-- Assign dealer for direct registration customers -->
+                <ng-container *ngIf="!customer.dealerName && !customer.referredByName">
+                  <ng-container *ngIf="assigningUserId !== customer.userId; else assignForm">
+                    <button class="btn-assign-dealer" (click)="openAssignDealer(customer.userId)" title="Assign a dealer">
+                      <i class="fas fa-plus-circle"></i> Assign Dealer
+                    </button>
+                  </ng-container>
+                  <ng-template #assignForm>
+                    <div class="assign-dealer-form" *ngIf="assigningUserId === customer.userId">
+                      <select class="assign-select" [(ngModel)]="selectedDealerId">
+                        <option [ngValue]="null" disabled>Select dealer...</option>
+                        <option *ngFor="let d of dealers" [ngValue]="d.id">
+                          {{ d.dealerCompanyName }} ({{ d.dealerId || '—' }}){{ d.distributorName ? ' — ' + d.distributorName : '' }}
+                        </option>
+                      </select>
+                      <div class="assign-actions">
+                        <button class="btn-assign-confirm" [disabled]="!selectedDealerId || assignLoading"
+                          (click)="confirmAssignDealer()">
+                          <i class="bi bi-check-lg" *ngIf="!assignLoading && !assignSuccess"></i>
+                          <i class="bi bi-arrow-repeat spin" *ngIf="assignLoading"></i>
+                          <i class="bi bi-check-circle-fill" *ngIf="assignSuccess"></i>
+                        </button>
+                        <button class="btn-assign-cancel" (click)="cancelAssign()">
+                          <i class="bi bi-x-lg"></i>
+                        </button>
+                      </div>
+                      <div class="assign-error" *ngIf="assignError">{{ assignError }}</div>
+                    </div>
+                  </ng-template>
+                </ng-container>
+              </ng-template>
+            </div>
+          </td>
+
+          <!-- Subscription Status -->
+          <td>
+            <div class="status-cell">
+              <span class="status-pill" [ngClass]="expandedBranches.has(customer.userId) ? getAggregateStatusClass(customer.userId, customer.subscriptionStatus || '') : getStatusClass(customer.subscriptionStatus || '')">
+                <span class="status-dot"></span>
+                {{ expandedBranches.has(customer.userId) ? getAggregateStatus(customer.userId, customer.subscriptionStatus || '') : (customer.subscriptionStatus || 'Unassigned') }}
+              </span>
+              <span *ngIf="hasMixedStatus(customer.userId)" class="mixed-status-warning" title="{{ getExpiredBranchCount(customer.userId) }} branch(es) expired">
+                <i class="bi bi-exclamation-triangle-fill"></i> {{ getExpiredBranchCount(customer.userId) }} expired
+              </span>
+              <button class="btn-activate-mini" (click)="openActivate(customer.userId)" title="Activate / Extend">
+                <i class="bi bi-lightning-charge-fill"></i>
+              </button>
+            </div>
+          </td>
+
+          <!-- Plan -->
+          <td>
+            <span *ngIf="customer.planName" class="plan-name">{{ customer.planName }}</span>
+            <span *ngIf="!customer.planName" class="text-muted">—</span>
+          </td>
+
+          <!-- Expires -->
+          <td>
+            <div class="expires-cell-wrap">
+              <span class="expires-cell" [ngClass]="getExpiresClass(customer.subscriptionEndDate || customer.trialEndDate)">
+                {{ getDaysRemaining(customer.subscriptionEndDate || customer.trialEndDate) }}
+              </span>
+              <button class="btn-edit-mini" (click)="openExtend(customer.userId, customer.subscriptionEndDate || customer.trialEndDate)" title="Edit expiry">
+                <i class="bi bi-pencil-fill"></i>
+              </button>
+            </div>
+          </td>
+
+          <!-- Joined -->
+          <td>
+            <span class="date-cell">{{ customer.createdAt | date:'MMM d, yyyy' }}</span>
+          </td>
+
+          <!-- Active / Inactive Toggle -->
+          <td>
+            <button class="btn-toggle-status"
+              [class.active]="customer.isActive !== false"
+              [class.inactive]="customer.isActive === false"
+              (click)="openToggleStatus(customer)"
+              [title]="customer.isActive !== false ? 'Deactivate customer' : 'Activate customer'">
+              <span class="toggle-track">
+                <span class="toggle-thumb"></span>
+              </span>
+              <span class="toggle-label">{{ customer.isActive !== false ? 'Active' : 'Inactive' }}</span>
+            </button>
+          </td>
+
+        </tr>
+
+        <!-- Expandable branch rows -->
+        <tr *ngIf="expandedCustomerIds.has(customer.userId)" class="branch-expand-row">
+          <td colspan="10">
+            <div *ngIf="expandedBranchesLoading.has(customer.userId)" class="branch-loading">
+              <i class="bi bi-arrow-repeat"></i> Loading branches...
+            </div>
+            <div *ngIf="!expandedBranchesLoading.has(customer.userId)" class="branch-list">
+              <div *ngFor="let b of expandedBranches.get(customer.userId) || []" class="branch-item">
+                <div class="branch-item-info">
+                  <span class="branch-item-name"><i class="bi bi-shop"></i> {{ b.branchName }}</span>
+                  <span class="branch-item-type" *ngIf="b.branchType">{{ b.branchType }}</span>
+                  <span class="branch-plan-name" *ngIf="b.planName">{{ b.planName }}</span>
+                  <span class="status-pill" [ngClass]="getBranchStatusClass(b.subscriptionStatus)">
+                    <span class="status-dot"></span>{{ b.subscriptionStatus }}
+                  </span>
+                  <span class="branch-item-date" *ngIf="b.subscriptionEndDate">
+                    Expires: {{ b.subscriptionEndDate | date:'dd MMM yyyy' }}
+                  </span>
+                </div>
+                <div class="branch-item-actions">
+                  <button class="btn-activate-mini" (click)="openActivate(customer.userId, b.branchId)" title="Activate this branch">
+                    <i class="bi bi-lightning-charge-fill"></i> Activate
+                  </button>
+                  <button class="btn-edit-mini" (click)="openExtend(customer.userId, customer.subscriptionEndDate || customer.trialEndDate, b.branchId)" title="Edit expiry for this branch">
+                    <i class="bi bi-pencil-fill"></i> Edit Expiry
+                  </button>
+                </div>
+              </div>
+              <div *ngIf="(expandedBranches.get(customer.userId) || []).length === 0" class="branch-empty">
+                No branches found for this customer.
+              </div>
+            </div>
+          </td>
+        </tr>
+        </ng-container>
+      </tbody>
+    </table>
+
+    <!-- Empty state -->
+    <div *ngIf="filteredCustomers.length === 0" class="empty-state">
+      <div class="empty-icon"><i class="fas fa-user-friends"></i></div>
+      <h3>No customers found</h3>
+      <p *ngIf="searchTerm || filterSource || filterStatus || dateFrom || dateTo">
+        Try clearing your filters to see all customers.
+      </p>
+      <p *ngIf="!searchTerm && !filterSource && !filterStatus && !dateFrom && !dateTo">
+        No registered customers yet.
+      </p>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- ── Toggle Customer Status Confirmation ── -->
+<div class="sa-modal-backdrop" *ngIf="toggleTarget" (click)="cancelToggle()"></div>
+<div class="sa-modal" *ngIf="toggleTarget">
+  <div class="sa-modal-header">
+    <h3>{{ toggleTarget.isActive !== false ? 'Deactivate Customer' : 'Activate Customer' }}</h3>
+    <button class="sa-close-btn" (click)="cancelToggle()"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="sa-modal-body">
+    <p *ngIf="toggleTarget.isActive !== false">
+      Are you sure you want to <strong>deactivate</strong> <strong>{{ toggleTarget.fullName }}</strong>?
+      <span class="sa-hint">They will not be able to log in until reactivated.</span>
+    </p>
+    <p *ngIf="toggleTarget.isActive === false">
+      Are you sure you want to <strong>activate</strong> <strong>{{ toggleTarget.fullName }}</strong>?
+      <span class="sa-hint">They will regain access to their account.</span>
+    </p>
+    <div class="sa-error" *ngIf="toggleError">{{ toggleError }}</div>
+  </div>
+  <div class="sa-modal-actions">
+    <button class="bordered-button" (click)="cancelToggle()" [disabled]="toggleLoading">Cancel</button>
+    <button class="main-button" [class.danger]="toggleTarget.isActive !== false"
+      (click)="confirmToggle()" [disabled]="toggleLoading">
+      <span *ngIf="!toggleLoading">{{ toggleTarget.isActive !== false ? 'Yes, Deactivate' : 'Yes, Activate' }}</span>
+      <span *ngIf="toggleLoading">Please wait...</span>
+    </button>
+  </div>
+</div>
+
+<!-- ── SuperAdmin Activate Popup ── -->
+<div class="sa-modal-backdrop" *ngIf="activateUserId" (click)="cancelActivate()"></div>
+<div class="sa-modal" *ngIf="activateUserId">
+  <div class="sa-modal-header">
+    <h3>Activate Subscription</h3>
+    <button class="sa-close-btn" (click)="cancelActivate()"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="sa-modal-body">
+    <p>Activate plan for this customer without requiring a key.</p>
+    <div class="sa-field">
+      <label>Branch</label>
+      <span *ngIf="activateBranchesLoading" class="sa-hint">Loading branches...</span>
+      <select *ngIf="!activateBranchesLoading" [(ngModel)]="activateBranchId" class="sa-input">
+        <option *ngFor="let b of activateBranches" [ngValue]="b.id">{{ b.branchName }}</option>
+        <option *ngIf="activateBranches.length === 0" [ngValue]="null" disabled>No branches found</option>
+      </select>
+    </div>
+    <div class="sa-field">
+      <label>Plan</label>
+      <span *ngIf="isLoadingPlans" class="sa-hint">Loading plans...</span>
+      <select *ngIf="!isLoadingPlans" [(ngModel)]="activatePlanId" class="sa-input">
+        <option [ngValue]="null" disabled>— Select a plan —</option>
+        <option *ngFor="let p of plans" [ngValue]="p.id">{{ p.name }} ({{ p.durationDays }}d) — {{ p.planType }}</option>
+      </select>
+      <span *ngIf="activatePlanId" class="sa-plan-type-badge"
+        [class.badge-online]="getActivatePlanType() === 'Online'"
+        [class.badge-offline]="getActivatePlanType() === 'Offline'">
+        {{ getActivatePlanType() }}
+      </span>
+    </div>
+    <div class="sa-field" *ngIf="getActivatePlanType() === 'Offline'">
+      <label>Device ID <span class="sa-required">*</span></label>
+      <input type="text" [(ngModel)]="activateDeviceId" class="sa-input" placeholder="Enter device identifier" />
+      <span class="sa-hint">Required for Offline plan — binds subscription to this device.</span>
+    </div>
+    <div class="sa-error" *ngIf="activateError">{{ activateError }}</div>
+  </div>
+  <div class="sa-modal-actions">
+    <button class="bordered-button" (click)="cancelActivate()" [disabled]="activateLoading">Cancel</button>
+    <button class="main-button" (click)="confirmActivate()" [disabled]="activateLoading || activateBranchesLoading">
+      <span *ngIf="!activateLoading"><i class="bi bi-lightning-charge-fill"></i> Activate</span>
+      <span *ngIf="activateLoading">Activating...</span>
+    </button>
+  </div>
+</div>
+
+<!-- ── SuperAdmin Extend / Edit Expiry Popup ── -->
+<div class="sa-modal-backdrop" *ngIf="extendUserId" (click)="cancelExtend()"></div>
+<div class="sa-modal" *ngIf="extendUserId">
+  <div class="sa-modal-header">
+    <h3>{{ extendMode === 'add' ? 'Add Subscription Days' : 'Reduce Subscription Days' }}</h3>
+    <button class="sa-close-btn" (click)="cancelExtend()"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="sa-modal-body">
+    <div class="sa-field">
+      <label>Branch</label>
+      <span *ngIf="extendBranchesLoading" class="sa-hint">Loading branches...</span>
+      <select *ngIf="!extendBranchesLoading" [(ngModel)]="extendBranchId" class="sa-input">
+        <option *ngFor="let b of extendBranches" [ngValue]="b.id">{{ b.branchName }}</option>
+        <option *ngIf="extendBranches.length === 0" [ngValue]="null" disabled>No branches found</option>
+      </select>
+    </div>
+    <div class="sa-field">
+      <label>Mode</label>
+      <div class="sa-toggle-group">
+        <button type="button" class="sa-toggle-btn" [class.active]="extendMode === 'add'" (click)="extendMode = 'add'">Add Days</button>
+        <button type="button" class="sa-toggle-btn" [class.active]="extendMode === 'subtract'" (click)="extendMode = 'subtract'">Reduce Days</button>
+      </div>
+    </div>
+    <p class="sa-hint" *ngIf="extendMode === 'add'">Days will be added to existing expiry.</p>
+    <p class="sa-hint" *ngIf="extendMode === 'subtract'">Days will be subtracted from existing expiry.</p>
+    <div class="sa-field">
+      <label>{{ extendMode === 'add' ? 'Days to add' : 'Days to reduce' }}</label>
+      <input type="number" [(ngModel)]="extendDays" min="1" max="3650" class="sa-input" />
+      <span class="sa-hint">Default: 365 days</span>
+    </div>
+    <div class="sa-error" *ngIf="extendError">{{ extendError }}</div>
+  </div>
+  <div class="sa-modal-actions">
+    <button class="bordered-button" (click)="cancelExtend()" [disabled]="extendLoading">Cancel</button>
+    <button class="main-button" (click)="confirmExtend()" [disabled]="extendLoading || extendBranchesLoading">
+      <span *ngIf="!extendLoading"><i class="bi bi-check2"></i> Save</span>
+      <span *ngIf="extendLoading">Saving...</span>
+    </button>
+  </div>
+</div>

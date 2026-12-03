@@ -1,0 +1,344 @@
+<ng-container *ngIf="isLoading">
+  <div class="sr-page">
+    <div class="sr-header">
+      <div class="page-header">
+        <div class="custom-header">
+          <div class="content">
+            <h1>Sales Report</h1>
+            <p>Loading...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="sr-scroll-area">
+      <div class="summary-row">
+        <div class="custom-card" *ngFor="let i of [1,2,3,4,5]">
+          <div class="top-block skeleton-card">
+            <div class="text-container">
+              <div class="skeleton-line short"></div>
+              <div class="skeleton-line long"></div>
+              <div class="skeleton-line short"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <div class="single-container chart-panel">
+          <div class="skeleton-line long" style="margin-bottom: 12px;"></div>
+          <div class="skeleton-chart"></div>
+        </div>
+        <div class="single-container list-panel">
+          <div class="skeleton-line long" style="margin-bottom: 12px;"></div>
+          <div class="skeleton-line long" *ngFor="let i of [1,2,3,4,5]" style="margin-bottom: 8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<div class="error-banner" *ngIf="hasError && !isLoading">
+  <i class="bi bi-exclamation-triangle"></i>
+  <span>Unable to load sales data. Showing defaults.</span>
+</div>
+
+<ng-container *ngIf="!isLoading">
+  <div class="sr-page">
+    <div class="sr-header">
+      <div class="page-header">
+        <div class="custom-header">
+          <div class="content">
+            <h1>Sales Report</h1>
+            <p>{{ dealerName }} · Dealer Sales Overview</p>
+          </div>
+          <div class="action-button-container">
+            <button class="bordered-button" type="button">
+              <i class="bi bi-upload"></i>
+              <span>Export Report</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sr-scroll-area">
+      <div class="summary-row">
+        <div class="custom-card" *ngFor="let card of kpiCards; let idx = index">
+          <div class="top-block">
+            <div class="text-container">
+              <p>{{ card.title }}</p>
+              <h4>{{ card.value }}</h4>
+              <h6 *ngIf="card.change" [ngClass]="card.trend === 'up' ? 'trend-up' : 'trend-down'">
+                {{ card.trend === 'up' ? '↑' : '↓' }} {{ card.change }}
+              </h6>
+              <h6 *ngIf="!card.change" class="trend-spacer">—</h6>
+            </div>
+            <div class="image-container"
+                 [ngClass]="idx === 0 ? 'icon-blue' : idx === 1 ? 'icon-green' : idx === 2 ? 'icon-indigo' : idx === 3 ? 'icon-teal' : 'icon-blue'">
+              <i class="bi" [ngClass]="card.icon"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-bar">
+        <button
+          class="tab-item"
+          *ngFor="let tab of tabs; let i = index"
+          [class.active]="activeTab === i"
+          (click)="selectTab(i)"
+          type="button"
+        >{{ tab }}</button>
+      </div>
+
+      <div class="content-grid" *ngIf="activeTab === 0">
+        <div class="single-container chart-panel">
+          <div class="section-header">
+            <h2>Monthly Revenue{{ fyLabel ? ' (' + fyLabel + ')' : '' }}</h2>
+            <div class="legend-inline"><span class="legend-dot"></span> Revenue</div>
+          </div>
+          <div class="bar-chart" *ngIf="revenueBars.length; else noChartData">
+            <div class="bar" *ngFor="let bar of revenueBars" [style.height]="bar.height">
+              <span class="value">{{ bar.value }}</span>
+              <span class="label">{{ bar.label }}</span>
+            </div>
+          </div>
+          <ng-template #noChartData>
+            <div class="empty-state">
+              <i class="bi bi-bar-chart-line"></i>
+              <p>No revenue data available for this financial year.</p>
+            </div>
+          </ng-template>
+        </div>
+
+        <div class="single-container list-panel">
+          <div class="section-header">
+            <h2>Month-on-Month</h2>
+          </div>
+          <div class="month-list" *ngIf="monthStats.length; else noMomData">
+            <div class="month-item" *ngFor="let stat of monthStats">
+              <div class="month-info">
+                <p class="month">{{ stat.month }}</p>
+                <p class="amount">{{ stat.amount }}</p>
+              </div>
+              <div class="change-pill" [ngClass]="stat.trend">{{ stat.change }}</div>
+            </div>
+          </div>
+          <ng-template #noMomData>
+            <div class="empty-state">
+              <i class="bi bi-calendar-x"></i>
+              <p>No month-on-month data yet.</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <div class="executive-sales" *ngIf="activeTab === 3">
+        <ng-container *ngIf="isExecSalesLoading">
+          <div class="single-container">
+            <div class="skeleton-line long" *ngFor="let i of [1,2,3,4,5,6,7]" style="margin-bottom: 10px;"></div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="!isExecSalesLoading">
+          <div class="single-container exec-table-panel" *ngIf="execRows.length; else noExecData">
+            <div class="exec-table-scroll">
+              <table class="exec-table">
+                <thead>
+                  <tr>
+                    <th class="col-exec sticky-col">EXECUTIVE</th>
+                    <th *ngFor="let col of execMonthColumns" class="col-month">{{ col }}</th>
+                    <th class="col-total">TOTAL</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of execRows">
+                    <td class="col-exec sticky-col">
+                      <div class="exec-info">
+                        <span class="exec-name">{{ row.name }}</span>
+                        <span class="exec-meta">{{ row.city }}<ng-container *ngIf="row.customerCount"> · {{ row.customerCount }} customer{{ row.customerCount !== 1 ? 's' : '' }}</ng-container></span>
+                      </div>
+                    </td>
+                    <td *ngFor="let val of row.monthValues" class="col-month" [class.empty-cell]="val === '—'">{{ val }}</td>
+                    <td class="col-total">{{ row.total }}</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr class="total-row">
+                    <td class="col-exec sticky-col"><strong>Total</strong></td>
+                    <td *ngFor="let t of execMonthTotals" class="col-month"><strong>{{ t }}</strong></td>
+                    <td class="col-total"><strong>{{ execGrandTotal }}</strong></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <ng-template #noExecData>
+            <div class="single-container">
+              <div class="empty-state">
+                <i class="bi bi-person-badge"></i>
+                <p>No executive sales data available for this period.</p>
+              </div>
+            </div>
+          </ng-template>
+        </ng-container>
+      </div>
+
+      <div class="customer-sales" *ngIf="activeTab === 2">
+        <div class="filter-bar">
+          <div class="filter-select-wrapper">
+            <select
+              class="filter-select"
+              [ngModel]="selectedExecutiveId"
+              (ngModelChange)="onExecutiveFilterChange($event)">
+              <option [ngValue]="null">All Executives</option>
+              <option *ngFor="let exec of customerExecutives" [ngValue]="exec.id">{{ exec.name }}</option>
+            </select>
+            <i class="bi bi-chevron-down filter-chevron"></i>
+          </div>
+        </div>
+
+        <ng-container *ngIf="isCustomerSalesLoading">
+          <div class="single-container">
+            <div class="skeleton-line long" *ngFor="let i of [1,2,3,4,5,6,7,8]" style="margin-bottom: 10px;"></div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="!isCustomerSalesLoading">
+          <div class="single-container customer-table-panel" *ngIf="customerRows.length; else noCustomerData">
+            <div class="customer-table-scroll">
+              <table class="customer-table">
+                <thead>
+                  <tr>
+                    <th class="col-customer sticky-col">CUSTOMER</th>
+                    <th *ngFor="let col of customerMonthColumns" class="col-month">{{ col }}</th>
+                    <th class="col-total">TOTAL</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of customerRows">
+                    <td class="col-customer sticky-col">
+                      <div class="customer-info">
+                        <span class="customer-name">{{ row.name }}</span>
+                        <span class="customer-meta">{{ row.location }}<ng-container *ngIf="row.execName"> · {{ row.execName }}</ng-container></span>
+                      </div>
+                    </td>
+                    <td *ngFor="let val of row.monthValues" class="col-month" [class.empty-cell]="val === '—'">{{ val }}</td>
+                    <td class="col-total">{{ row.total }}</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr class="total-row">
+                    <td class="col-customer sticky-col"><strong>Total</strong></td>
+                    <td *ngFor="let t of customerMonthTotals" class="col-month"><strong>{{ t }}</strong></td>
+                    <td class="col-total"><strong>{{ customerGrandTotal }}</strong></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <ng-template #noCustomerData>
+            <div class="single-container">
+              <div class="empty-state">
+                <i class="bi bi-people"></i>
+                <p>No customer sales data available for this period.</p>
+              </div>
+            </div>
+          </ng-template>
+        </ng-container>
+      </div>
+
+      <div class="daily-breakdown" *ngIf="activeTab === 1">
+        <ng-container *ngIf="isDailyLoading">
+          <div class="single-container">
+            <div class="skeleton-line long" style="margin-bottom: 12px;"></div>
+            <div class="skeleton-chart"></div>
+          </div>
+          <div class="single-container" style="margin-top: 16px;">
+            <div class="skeleton-line long" *ngFor="let i of [1,2,3,4,5,6]" style="margin-bottom: 8px;"></div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="!isDailyLoading">
+          <div class="single-container daily-chart-panel" *ngIf="dailyChartPoints.length; else noDailyChart">
+            <div class="section-header">
+              <h2>Daily Sales – {{ dailyMonthLabel }}</h2>
+            </div>
+            <div class="line-chart-wrapper">
+              <svg class="line-chart" viewBox="0 0 1000 300" preserveAspectRatio="none">
+                <line *ngFor="let y of [0, 75, 150, 225, 300]"
+                      [attr.x1]="0" [attr.y1]="y" [attr.x2]="1000" [attr.y2]="y"
+                      stroke="var(--border-light)" stroke-width="0.5" />
+
+                <defs>
+                  <linearGradient id="dailyGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="var(--primary-color)" stop-opacity="0.15" />
+                    <stop offset="100%" stop-color="var(--primary-color)" stop-opacity="0.01" />
+                  </linearGradient>
+                </defs>
+
+                <polygon
+                  [attr.points]="dailyAreaPoints"
+                  fill="url(#dailyGradient)" />
+
+                <polyline
+                  [attr.points]="dailyLinePoints"
+                  fill="none" stroke="var(--primary-color)" stroke-width="2.5"
+                  stroke-linejoin="round" stroke-linecap="round" />
+              </svg>
+
+              <div class="x-labels">
+                <span *ngFor="let pt of dailyChartPoints; let i = index"
+                      [class.hidden-label]="dailyChartPoints.length > 15 && i % 2 !== 0">
+                  {{ pt.label }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <ng-template #noDailyChart>
+            <div class="single-container">
+              <div class="empty-state">
+                <i class="bi bi-graph-up"></i>
+                <p>No daily sales data available.</p>
+              </div>
+            </div>
+          </ng-template>
+
+          <div class="single-container daily-table-panel" *ngIf="dailyRows.length">
+            <table class="daily-table">
+              <thead>
+                <tr>
+                  <th class="col-date">DATE</th>
+                  <th class="col-sales">SALES</th>
+                  <th class="col-change">CHANGE</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of dailyRows">
+                  <td class="col-date">{{ row.date }}</td>
+                  <td class="col-sales">{{ row.sales }}</td>
+                  <td class="col-change">
+                    <span *ngIf="row.change" [ngClass]="row.trend === 'up' ? 'text-up' : 'text-down'">
+                      {{ row.change }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td class="col-date"><strong>Total</strong></td>
+                  <td class="col-sales"><strong>{{ dailyTotal }}</strong></td>
+                  <td class="col-change"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</ng-container>

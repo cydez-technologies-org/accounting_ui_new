@@ -1,0 +1,50 @@
+<div class="theme-toggle-wrapper" *ngIf="isVisible">
+  <!-- FAB Button -->
+  <button class="theme-fab" (click)="toggle()" [class.open]="isOpen" title="Theme Settings">
+    <i class="fas fa-palette"></i>
+  </button>
+
+  <!-- Panel -->
+  <div class="theme-panel" *ngIf="isOpen">
+    <h4 class="panel-title">Theme Settings</h4>
+
+    <!-- Mode Toggle -->
+    <div class="panel-section">
+      <span class="section-label">Mode</span>
+      <div class="mode-toggle">
+        <button
+          class="mode-btn"
+          [class.active]="themeService.mode === 'light'"
+          (click)="themeService.setMode('light')">
+          <i class="fas fa-sun"></i> Light
+        </button>
+        <button
+          class="mode-btn"
+          [class.active]="themeService.mode === 'dark'"
+          (click)="themeService.setMode('dark')">
+          <i class="fas fa-moon"></i> Dark
+        </button>
+      </div>
+    </div>
+
+    <!-- Color Themes -->
+    <div class="panel-section">
+      <span class="section-label">Color Theme</span>
+      <div class="theme-cards">
+        <button
+          *ngFor="let t of themes"
+          class="theme-card"
+          [class.active]="themeService.color === t.name"
+          (click)="themeService.setColor(t.name)">
+          <div class="theme-preview">
+            <div class="preview-sidebar" [style.background]="t.colors[1]"></div>
+            <div class="preview-content" [style.background]="t.colors[2]">
+              <div class="preview-accent" [style.background]="t.colors[0]"></div>
+            </div>
+          </div>
+          <span class="theme-label">{{ t.label }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

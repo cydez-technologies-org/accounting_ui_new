@@ -1,0 +1,82 @@
+<div class="main-section">
+  <!-- Breadcrumb -->
+
+  <!-- Page Header -->
+  <div class="custom-header">
+    <button class="back-btn" routerLink="/app/profile">
+      <i class="bi bi-arrow-left"></i>
+    </button>
+    <div class="content">
+      <h1>Referral & Earn</h1>
+    </div>
+  </div>
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p>Loading referral data...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !loading" class="toast-message error">
+    <i class="bi bi-exclamation-circle-fill"></i> {{ errorMessage }}
+  </div>
+
+  <div class="referral-content" *ngIf="!loading && data">
+
+    <!-- ═══ Invite Code Banner ═══ -->
+    <div class="invite-banner">
+      <div class="banner-icon">
+        <i class="bi bi-gift-fill"></i>
+      </div>
+      <p class="banner-label">Your Invite Code</p>
+      <div class="banner-actions">
+        <div class="code-box" (click)="copyCode()">
+          <span class="code-text">{{ data.inviteCode || '—' }}</span>
+          <i class="bi" [ngClass]="copied ? 'bi-check-lg' : 'bi-clipboard'"></i>
+        </div>
+        <button class="share-btn" (click)="shareCode()">
+          <i class="bi bi-share"></i> Share Code
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══ Stats ═══ -->
+    <div class="stat-card">
+      <div class="stat-icon">
+        <i class="bi bi-people-fill"></i>
+      </div>
+      <div class="stat-text">
+        <span class="stat-label">Total Referrals</span>
+        <span class="stat-value">{{ data.referralCount }}</span>
+      </div>
+    </div>
+
+    <!-- ═══ Referrals List ═══ -->
+    <div class="referrals-card">
+      <div *ngIf="data.referrals.length === 0" class="empty-state">
+        <i class="bi bi-people"></i>
+        <h3>No referrals yet</h3>
+        <p>Share your code to start earning!</p>
+      </div>
+
+      <div *ngIf="data.referrals.length > 0">
+        <div class="card-title-row">
+          <div class="card-icon green"><i class="bi bi-people-fill"></i></div>
+          <h3>Your Referrals</h3>
+        </div>
+        <div class="referral-list">
+          <div class="referral-item" *ngFor="let ref of data.referrals">
+            <div class="ref-avatar">
+              {{ getInitials(ref.fullName) }}
+            </div>
+            <div class="ref-info">
+              <span class="ref-name">{{ ref.fullName || 'Unknown' }}</span>
+              <span class="ref-email">{{ ref.email || '—' }}</span>
+            </div>
+            <span class="ref-date">{{ ref.joinedAt | date:'mediumDate' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,320 @@
+<div class="generate-bill-page">
+  <!-- Header -->
+  <div class="gb-header">
+    <button type="button" class="gb-back-btn" (click)="goBack()">
+      <i class="bi bi-arrow-left"></i>
+    </button>
+    <h2 class="gb-title">{{ isEditMode ? 'Edit Invoice' : 'Generate Bill' }}</h2>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="gb-loading">
+    <div class="spinner"></div>
+    <p>Loading bill details...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="errorMsg" class="gb-error">
+    <i class="bi bi-exclamation-circle"></i> {{ errorMsg }}
+  </div>
+
+  <ng-container *ngIf="!isLoading && kots.length > 0">
+    <div class="gb-content">
+      <!-- Order Info Card -->
+      <div class="gb-info-card">
+        <div class="gb-info-row">
+          <div class="gb-info-item">
+            <i class="bi bi-clipboard2-check"></i>
+            <div>
+              <span class="gb-info-label">Order Type</span>
+              <span class="gb-info-value">{{ orderTypeName || '—' }}</span>
+            </div>
+          </div>
+          <span class="gb-kot-badge">{{ kotNo }}</span>
+        </div>
+        <div class="gb-info-row">
+          <div class="gb-info-item">
+            <i class="bi bi-grid-3x3-gap"></i>
+            <div>
+              <span class="gb-info-label">Table</span>
+              <span class="gb-info-value">{{ tableNo || '—' }}</span>
+            </div>
+          </div>
+          <div class="gb-info-item">
+            <i class="bi bi-person"></i>
+            <div>
+              <span class="gb-info-label">Customer</span>
+              <span class="gb-info-value">{{ customerName }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="gb-info-row" *ngIf="waiterName">
+          <div class="gb-info-item">
+            <i class="bi bi-person-badge"></i>
+            <div>
+              <span class="gb-info-label">Waiter</span>
+              <span class="gb-info-value">{{ waiterName }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Items Table -->
+      <div class="gb-items-card">
+        <div class="gb-items-header">
+          <span class="gb-items-table-label" *ngIf="tableNo">Table: {{ tableNo }}</span>
+          <span class="gb-items-kot-label">{{ kotNo }}</span>
+          <span class="gb-items-type-label">
+            <i class="bi bi-broadcast"></i> {{ orderTypeName }}
+          </span>
+        </div>
+
+        <div class="gb-items-table-header">
+          <span class="gbt-desc">Item</span>
+          <span class="gbt-qty">Qty</span>
+          <span class="gbt-rate">Rate</span>
+          <span class="gbt-tax">Tax</span>
+          <span class="gbt-total">Total</span>
+          <span class="gbt-del"></span>
+        </div>
+
+        <div class="gb-item-row" *ngFor="let entry of allItems; let i = index">
+          <div class="gb-item-name-col">
+            <span class="gb-item-num">{{ i + 1 }}.</span>
+            <span class="gb-item-name">{{ entry.item.itemName }}<span class="gb-item-variant" *ngIf="entry.item.variantName"> ({{ entry.item.variantName }})</span></span>
+          </div>
+          <div class="gb-qty-controls">
+            <button type="button" class="gb-qty-btn minus" (click)="changeQty(entry.kotIndex, entry.itemIndex, -1)"><i class="bi bi-dash"></i></button>
+            <span class="gb-qty-value">{{ entry.item.quantity }}</span>
+            <button type="button" class="gb-qty-btn plus" (click)="changeQty(entry.kotIndex, entry.itemIndex, 1)"><i class="bi bi-plus"></i></button>
+          </div>
+          <span class="gb-col-rate">₹{{ entry.item.rate | number:'1.0-0' }}</span>
+          <span class="gb-col-tax" [class.zero-tax]="entry.item.taxPercent === 0">
+            <ng-container *ngIf="entry.item.taxPercent > 0">₹{{ entry.item.tax | number:'1.0-0' }}</ng-container>
+            <ng-container *ngIf="entry.item.taxPercent === 0">—</ng-container>
+          </span>
+          <span class="gb-col-total">₹{{ entry.item.amount | number:'1.0-0' }}</span>
+          <button type="button" class="gb-delete-btn" (click)="openRemoveModal(entry.kotIndex, entry.itemIndex)">
+            <i class="bi bi-trash3"></i>
+          </button>
+        </div>
+
+        <!-- Totals -->
+        <div class="gb-totals">
+          <div class="gb-total-row">
+            <span>Subtotal</span>
+            <span>₹{{ subtotal | number:'1.2-2' }}</span>
+          </div>
+          <div class="gb-total-row">
+            <span>Tax</span>
+            <span>₹{{ totalTax | number:'1.2-2' }}</span>
+          </div>
+          <div class="gb-total-row discount-row" *ngIf="discountAmount > 0">
+            <span>Discount ({{ discountPercent }}%)</span>
+            <span>- ₹{{ discountAmount | number:'1.2-2' }}</span>
+          </div>
+          <div class="gb-total-row grand-total">
+            <span>Total</span>
+            <span class="total-value">₹{{ total | number:'1.2-2' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add More Items (edit mode only) -->
+      <button *ngIf="isEditMode && editBillNo" type="button" class="gb-add-items-btn" (click)="addMoreItems()">
+        <i class="bi bi-plus-lg"></i> Add More Items
+      </button>
+
+      <!-- Tax Type -->
+      <div class="gb-section-card">
+        <div class="gb-section-header">
+          <i class="bi bi-receipt"></i>
+          <span>Tax:</span>
+        </div>
+        <div class="gb-toggle-group">
+          <button type="button" class="gb-toggle-btn" [class.active]="taxType === 'GST'" (click)="taxType = 'GST'">GST</button>
+          <button type="button" class="gb-toggle-btn" [class.active]="taxType === 'IGST'" (click)="taxType = 'IGST'">IGST</button>
+        </div>
+      </div>
+
+      <!-- Invoice Discount -->
+      <div class="gb-section-card">
+        <div class="gb-section-header">
+          <i class="bi bi-tag"></i>
+          <span>Invoice Discount</span>
+        </div>
+        <div class="gb-discount-row">
+          <div class="gb-discount-input-wrap">
+            <input type="number" [(ngModel)]="discountPercent" placeholder="Enter discount %" min="0" max="100" class="gb-discount-input"/>
+            <span class="gb-discount-symbol">%</span>
+          </div>
+          <div class="gb-discount-presets">
+            <button type="button" class="gb-preset-btn" [class.active]="discountPercent === 5" (click)="setDiscount(5)">5%</button>
+            <button type="button" class="gb-preset-btn" [class.active]="discountPercent === 10" (click)="setDiscount(10)">10%</button>
+            <button type="button" class="gb-preset-btn" [class.active]="discountPercent === 15" (click)="setDiscount(15)">15%</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Method -->
+      <div class="gb-section-card">
+        <div class="gb-section-header">
+          <i class="bi bi-wallet2"></i>
+          <span>Payment Method</span>
+        </div>
+        <div class="gb-payment-methods">
+          <button *ngFor="let method of paymentMethods" type="button" class="gb-payment-btn"
+            [class.active]="paymentMethod === method" (click)="selectPaymentMethod(method)">
+            <i class="bi" [ngClass]="{
+              'bi-cash-coin': method === 'Cash',
+              'bi-credit-card': method === 'Credit',
+              'bi-diagram-3': method === 'Split'
+            }"></i>
+            {{ method }}
+          </button>
+        </div>
+
+        <!-- Cash Payment -->
+        <div class="gb-cash-section" *ngIf="paymentMethod === 'Cash'">
+          <div class="gb-cash-header">
+            <span class="gb-cash-title">Cash Payment</span>
+            <span class="gb-cash-total">Total: ₹{{ total | number:'1.2-2' }}</span>
+          </div>
+          <div class="gb-cash-body">
+            <div class="gb-cash-presets">
+              <button type="button" class="gb-cash-preset-btn"
+                [class.active]="cashGiven === total" (click)="cashGiven = total">
+                Exact
+              </button>
+              <button *ngFor="let d of cashPresets" type="button" class="gb-cash-preset-btn"
+                [class.active]="cashGiven === d" (click)="cashGiven = d">
+                ₹{{ d }}
+              </button>
+            </div>
+            <div class="gb-cash-fields-row">
+              <div class="gb-cash-field">
+                <label class="gb-cash-label">Cash Received</label>
+                <input type="number" class="gb-cash-input" [(ngModel)]="cashGiven"
+                  placeholder="₹ 0.00" min="0" autocomplete="off" />
+              </div>
+              <div class="gb-cash-field">
+                <label class="gb-cash-label">Balance</label>
+                <input type="text" class="gb-cash-input gb-cash-balance" readonly
+                  [value]="'₹ ' + (balanceAmount | number:'1.2-2')"
+                  [class.negative]="balanceAmount < 0"
+                  [class.positive]="balanceAmount > 0" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Split Payment Summary -->
+        <div class="gb-split-summary" *ngIf="paymentMethod === 'Split' && savedSplitEntries.length > 0">
+          <span *ngFor="let se of savedSplitEntries">
+            <ng-container *ngIf="se.amount && se.amount > 0">{{ se.method }}: ₹{{ se.amount | number:'1.2-2' }}</ng-container>
+          </span>
+          <button type="button" class="gb-split-edit" (click)="openSplitModal()"><i class="bi bi-pencil-square"></i> Edit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="gb-bottom-bar">
+      <div class="gb-bottom-summary">
+        <span>Sub: ₹{{ subtotal | number:'1.2-2' }}</span>
+        <span class="gb-bottom-divider">|</span>
+        <span>Tax: ₹{{ totalTax | number:'1.2-2' }}</span>
+        <span class="gb-bottom-total">₹{{ total | number:'1.2-2' }}</span>
+      </div>
+      <div class="gb-bottom-actions">
+        <button type="button" class="gb-close-btn" (click)="goBack()">Close</button>
+        <button type="button" class="gb-settle-btn" [disabled]="isSettling || allItems.length === 0"
+          (click)="isEditMode && editSaleId ? updateBill() : settleBill()">
+          {{ isSettling ? 'Processing...' : (isEditMode && editSaleId ? 'Update Invoice' : 'Settle Bill') }}
+        </button>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Empty state -->
+  <div *ngIf="!isLoading && kots.length === 0 && !errorMsg" class="gb-empty">
+    <i class="bi bi-receipt-cutoff"></i>
+    <p>No generated bills found.</p>
+    <button type="button" class="gb-back-link" (click)="goBack()">Back to Tables</button>
+  </div>
+</div>
+
+<!-- ── Remove Item Modal ────────────────────────────── -->
+<div class="rim-overlay" *ngIf="removeItemModal">
+  <div class="rim-backdrop" (click)="closeRemoveModal()"></div>
+  <div class="rim-modal">
+    <div class="rim-header">
+      <div class="rim-icon">
+        <i class="bi bi-exclamation-circle-fill"></i>
+      </div>
+      <h3 class="rim-title">Remove Item</h3>
+      <button type="button" class="rim-close" (click)="closeRemoveModal()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <p class="rim-subtitle">Please provide a reason for removing this item.</p>
+
+    <div class="rim-reasons">
+      <button *ngFor="let reason of removeReasons" type="button" class="rim-reason-chip"
+        [class.active]="removeItemModal.reason === reason" (click)="selectRemoveReason(reason)">
+        {{ reason }}
+      </button>
+    </div>
+
+    <div class="rim-actions">
+      <button type="button" class="rim-cancel-btn" (click)="closeRemoveModal()">Cancel</button>
+      <button type="button" class="rim-confirm-btn" [disabled]="!removeItemModal.reason || removeItemSubmitting"
+        (click)="confirmRemoveItem()">
+        {{ removeItemSubmitting ? 'Removing...' : 'Confirm' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Split Payment Modal ────────────────────────────── -->
+<div class="split-overlay" *ngIf="showSplitModal">
+  <div class="split-backdrop" (click)="closeSplitModal()"></div>
+  <div class="split-modal">
+    <div class="split-modal-header">
+      <h3><i class="bi bi-arrow-left-right"></i> Split Payment</h3>
+      <button type="button" class="split-close-btn" (click)="closeSplitModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="split-modal-total">
+      Bill Total: <strong>₹{{ total | number:'1.2-2' }}</strong>
+    </div>
+    <div class="split-modal-body">
+      <div class="split-row" *ngFor="let entry of splitEntries">
+        <div class="split-row-label">
+          <i class="bi" [ngClass]="{
+            'bi-cash-stack': entry.method === 'Cash',
+            'bi-credit-card-2-front': entry.method === 'Card',
+            'bi-phone': entry.method === 'UPI',
+            'bi-person-lines-fill': entry.method === 'Credit'
+          }"></i>
+          {{ entry.method }}
+        </div>
+        <div class="split-row-input">
+          <span class="rupee-prefix">₹</span>
+          <input type="number" [(ngModel)]="entry.amount" placeholder="0.00" min="0" autocomplete="off" />
+        </div>
+      </div>
+    </div>
+    <div class="split-modal-remaining" [class.exact]="splitRemaining === 0" [class.over]="splitRemaining < 0">
+      <span *ngIf="splitRemaining > 0.01">Remaining: ₹{{ splitRemaining | number:'1.2-2' }}</span>
+      <span *ngIf="splitRemaining <= 0.01 && splitRemaining >= -0.01"><i class="bi bi-check-circle-fill"></i> Fully allocated</span>
+      <span *ngIf="splitRemaining < -0.01">Over by: ₹{{ (splitRemaining * -1) | number:'1.2-2' }}</span>
+    </div>
+    <div class="split-modal-error" *ngIf="splitError">{{ splitError }}</div>
+    <div class="split-modal-actions">
+      <button type="button" class="split-cancel-btn" (click)="closeSplitModal()">Cancel</button>
+      <button type="button" class="split-confirm-btn" (click)="confirmSplit()" [disabled]="splitRemaining !== 0">
+        <i class="bi bi-check2"></i> Confirm Split
+      </button>
+    </div>
+  </div>
+</div>

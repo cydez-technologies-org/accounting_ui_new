@@ -1,0 +1,248 @@
+.breadcrumb-container {
+    width: 100%;
+
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 500;
+
+        .crumb {
+            color: #6d6d6d;
+            text-decoration: none;
+
+            &:hover {
+                text-decoration: underline;
+            }
+
+            &.active {
+                color: var(--primary-color);
+            }
+        }
+
+        .divider {
+            color: #b4b4b4;
+            font-size: 18px;
+            line-height: 0;
+        }
+    }
+}
+
+// 
+
+.payment-container {
+
+
+
+    .title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 12px;
+    }
+
+    /* OPTIONS WRAPPER */
+    .payment-options {
+        display: flex;
+        gap: 10px;
+    }
+
+    /* PAYMENT CARD */
+    .payment-card {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        padding: 8px 28px;
+        background: #fff;
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        cursor: pointer;
+
+        font-size: 13px;
+        font-weight: 600;
+        color: #555;
+    }
+
+  
+
+    /* ACTIVE STATE */
+    .payment-card.active {
+        border: 1px solid var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    /* HOVER */
+    .payment-card:hover {
+        border-color: var(--primary-color);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 480px) {
+        .payment-options {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+.single-container{
+    height: 100%;
+}
+
+// 
+.ledger-card {
+ 
+
+
+/* LINE */
+.ledger-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+
+/* LABEL */
+.label {
+  font-size: 14px;
+  color: #545454;
+  font-weight: 400;
+}
+
+/* VALUE */
+.value {
+  font-size: 14px;
+  font-weight: 500;
+  color: #000;
+  white-space: nowrap;
+}
+
+/* PAYABLE */
+.value.danger {
+  color: #EA5455;
+}
+
+/* SMALL TEXT */
+.value small {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* DIVIDER */
+hr {
+  border: none;
+  border-top: 1px solid #E4E4E4;
+  margin: 14px 0;
+}
+
+/* FINAL TOTAL */
+.total .label {
+  font-weight: 600;
+}
+
+/* RESPONSIVE */
+@media (max-width: 480px) {
+  .ledger-card {
+    padding: 16px;
+  }
+
+  .ledger-line {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .value {
+    margin-top: 4px;
+  }
+}
+}
+
+.filter-inputs{
+    p{
+        font-size: 14px;
+        color: #000;
+    }
+}
+
+.required {
+    color: #EA5455;
+}
+
+// Entry cards
+.entries-section {
+    .entry-card {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 14px;
+
+        .entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+
+            .entry-title {
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--primary-color);
+            }
+
+            .remove-entry-btn {
+                background: none;
+                border: none;
+                cursor: pointer;
+                padding: 4px;
+                border-radius: 6px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                &:hover {
+                    background: #fee2e2;
+                }
+            }
+        }
+    }
+
+    .add-entry-container {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 4px;
+        margin-bottom: 16px;
+
+        .add-entry-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: #fff;
+            border: 1px solid var(--primary-color);
+            border-radius: 8px;
+            color: var(--primary-color);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+
+            &:hover {
+                background: #eff6ff;
+            }
+        }
+    }
+}
+
+// Save button
+.save-section {
+    margin-top: 8px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.scrollDivMain{
+overflow: auto;
+  height: calc(100dvh - 145px);
+  padding-right: 12px;
+}

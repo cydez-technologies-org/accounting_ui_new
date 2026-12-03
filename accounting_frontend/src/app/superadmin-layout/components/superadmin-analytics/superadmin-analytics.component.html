@@ -1,0 +1,231 @@
+<div class="analytics-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="custom-header">
+      <div class="content">
+        <h1>Analytics</h1>
+      </div>
+      <div class="action-button-container">
+        <span class="date-badge">{{ formatDisplayDate(todayDate) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Date Filter Bar -->
+  <div class="date-filter-bar">
+    <div class="preset-btns">
+      <button class="preset-btn" [class.active]="selectedPreset === '7'" (click)="applyPreset('7')">Last 7 Days</button>
+      <button class="preset-btn" [class.active]="selectedPreset === '30'" (click)="applyPreset('30')">Last 30 Days</button>
+      <button class="preset-btn" [class.active]="selectedPreset === '90'" (click)="applyPreset('90')">Last 3 Months</button>
+      <button class="preset-btn" [class.active]="selectedPreset === '180'" (click)="applyPreset('180')">Last 6 Months</button>
+      <button class="preset-btn" [class.active]="selectedPreset === '365'" (click)="applyPreset('365')">Last Year</button>
+    </div>
+    <div class="custom-range">
+      <input type="date" [(ngModel)]="customDateFrom" class="date-input" />
+      <span class="range-sep">to</span>
+      <input type="date" [(ngModel)]="customDateTo" class="date-input" />
+      <button class="apply-btn" (click)="applyCustomRange()" [disabled]="!customDateFrom || !customDateTo">Apply</button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <span>Loading analytics...</span>
+  </div>
+
+  <div *ngIf="errorMessage" class="loading-state" style="color: #ef4444;">
+    <i class="bi bi-exclamation-triangle"></i> {{ errorMessage }}
+  </div>
+
+  <div class="analytics-scroll" *ngIf="!loading && !errorMessage">
+
+    <!-- Stats + Charts in single container -->
+    <div class="single-container">
+
+      <!-- Today Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="bi bi-people-fill"></i></div>
+          <div class="stat-body">
+            <span class="stat-value">{{ todayActiveCustomers }}</span>
+            <span class="stat-label">Active Customers Today</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="bi bi-receipt"></i></div>
+          <div class="stat-body">
+            <span class="stat-value">{{ todayTotalInvoices }}</span>
+            <span class="stat-label">Total Invoices Today</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-row">
+        <div class="chart-box">
+          <div class="chart-head">
+            <h3>Daily Activity</h3>
+            <span class="chart-period">Last 30 days</span>
+          </div>
+          <highcharts-chart
+            [options]="dailyChartOptions"
+            [update]="updateFlag"
+            style="width:100%;display:block;">
+          </highcharts-chart>
+        </div>
+        <div class="chart-box">
+          <div class="chart-head">
+            <h3>Cumulative Totals</h3>
+            <span class="chart-period">Last 30 days</span>
+          </div>
+          <highcharts-chart
+            [options]="totalChartOptions"
+            [update]="updateFlag"
+            style="width:100%;display:block;">
+          </highcharts-chart>
+        </div>
+      </div>
+
+      <!-- History Table -->
+      <div class="table-section">
+        <div class="table-head">
+          <h3>Daily History</h3>
+          <span class="chart-period">Last 30 days</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Active Customers</th>
+                <th>Total Invoices</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="historyData.length === 0">
+                <td colspan="4" class="empty-cell">No historical data available</td>
+              </tr>
+              <tr *ngFor="let row of historyData; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ formatDisplayDate(row.date) }}</td>
+                <td>
+                  <span class="pill purple clickable"
+                    (click)="openCustomerDetail(row.date, row.activeCustomers)"
+                    [title]="row.activeCustomers > 0 ? 'Click to view customers' : ''">
+                    {{ row.activeCustomers }}
+                  </span>
+                </td>
+                <td>
+                  <span class="pill green">{{ row.totalInvoices }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    <!-- ACTIVATION HISTORY -->
+    <div class="activation-section">
+      <div class="activation-header">
+        <h3><i class="bi bi-lightning-charge-fill"></i> Activations</h3>
+        <div class="activation-header-right">
+          <span class="activation-count">{{ activations.length }} activation{{ activations.length !== 1 ? 's' : '' }}</span>
+          <button class="download-btn" (click)="downloadActivationsExcel()" [disabled]="activations.length === 0">
+            <i class="bi bi-file-earmark-excel"></i> Download Excel
+          </button>
+        </div>
+      </div>
+      <div class="table-wrap" style="max-height: 400px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Activated On</th>
+              <th>Customer</th>
+              <th>Branch</th>
+              <th>Plan</th>
+              <th>Plan Type</th>
+              <th>Expires On</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="activations.length === 0">
+              <td colspan="8" class="empty-state">No activations in this period</td>
+            </tr>
+            <tr *ngFor="let a of activations; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td>{{ a.activatedAt ? formatDisplayDate(a.activatedAt) : '—' }}</td>
+              <td>{{ a.customerName || '—' }}</td>
+              <td>{{ a.branchName || '—' }}</td>
+              <td><span class="badge badge--purple">{{ a.planName || '—' }}</span></td>
+              <td>
+                <span class="plan-type-pill"
+                  [class.pill-online]="a.planType === 'Online'"
+                  [class.pill-offline]="a.planType === 'Offline'">
+                  {{ a.planType || '—' }}
+                </span>
+              </td>
+              <td>{{ a.endDate ? formatDisplayDate(a.endDate) : '—' }}</td>
+              <td>
+                <span class="source-pill"
+                  [class.source-key]="a.activationType === 'Key Activation'"
+                  [class.source-admin]="a.activationType === 'SuperAdmin Activation'"
+                  [class.source-razorpay]="a.activationType === 'Razorpay Payment'">
+                  <i class="bi"
+                     [class.bi-key-fill]="a.activationType === 'Key Activation'"
+                     [class.bi-shield-lock-fill]="a.activationType === 'SuperAdmin Activation'"
+                     [class.bi-credit-card-fill]="a.activationType === 'Razorpay Payment'"></i>
+                  {{ a.activationType }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── Active Customers Popup ── -->
+<div class="ac-overlay" *ngIf="customerPopup" (click)="closeCustomerPopup()">
+  <div class="ac-modal" (click)="$event.stopPropagation()">
+    <div class="ac-header">
+      <h3>Active Customers — {{ formatDisplayDate(customerPopup.date) }}</h3>
+      <button class="ac-close" (click)="closeCustomerPopup()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="ac-body">
+      <div *ngIf="customerPopupLoading" class="ac-loading">Loading...</div>
+      <table class="data-table" *ngIf="!customerPopupLoading && customerPopup.customers.length > 0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Store</th>
+            <th>Dealer</th>
+            <th>Distributor</th>
+            <th>Invoices</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of customerPopup.customers; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ c.fullName || '—' }}</td>
+            <td>{{ c.phoneNumber || '—' }}</td>
+            <td>{{ c.storeName || '—' }}</td>
+            <td>{{ c.dealerName || '—' }}</td>
+            <td>{{ c.distributorName || '—' }}</td>
+            <td><span class="pill green">{{ c.invoiceCount }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div *ngIf="!customerPopupLoading && customerPopup.customers.length === 0" class="ac-empty">
+        No customer details found.
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,663 @@
+<div class="page-header">
+  <div class="custom-header">
+    <div class="content">
+      <h1>Customers</h1>
+      <p *ngIf="!isLoadingReferred; else loadingSummary">
+        {{ referredCustomers.length || 0 }} referral customers
+      </p>
+      <ng-template #loadingSummary>
+        <p>Loading customers...</p>
+      </ng-template>
+    </div>
+    <div class="action-button-container">
+      <button type="button" class="bordered-button" (click)="exportCustomers()">
+        <i class="bi bi-upload"></i>
+        <span>Export</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="single-container filter-container mb-3" *ngIf="false">
+  <div class="search-box">
+    <i class="bi bi-search"></i>
+    <input type="text" placeholder="Search name, ID, phone, email, city..."
+           [ngModel]="searchTerm" (ngModelChange)="onSearchChange($event)" />
+  </div>
+  <div class="dropdown-box">
+    <select [ngModel]="filterStatus" (ngModelChange)="onFilterStatusChange($event)">
+      <option value="">All Status</option>
+      <option *ngFor="let s of uniqueStatuses" [value]="s">{{ s }}</option>
+    </select>
+  </div>
+  <div class="dropdown-box">
+    <select [ngModel]="filterPlan" (ngModelChange)="onFilterPlanChange($event)">
+      <option value="">All Plans</option>
+      <option *ngFor="let p of uniquePlans" [value]="p">{{ p }}</option>
+    </select>
+  </div>
+  <div class="dropdown-box">
+    <select [ngModel]="filterSubscription" (ngModelChange)="onFilterSubscriptionChange($event)">
+      <option value="">All Subscriptions</option>
+      <option *ngFor="let sub of uniqueSubscriptions" [value]="sub">{{ sub }}</option>
+    </select>
+  </div>
+  <button class="more-btn" *ngIf="searchTerm || filterStatus || filterPlan || filterSubscription"
+          (click)="searchTerm=''; filterStatus=''; filterPlan=''; filterSubscription=''; applyFilters()">
+    <i class="bi bi-x-circle"></i>
+    Clear
+  </button>
+</div>
+
+<div class="status-banner success mb-3" *ngIf="successMessage" role="status" aria-live="polite">
+  <i class="bi bi-check-circle"></i>
+  <span>{{ successMessage }}</span>
+</div>
+
+<div class="status-banner error mb-3" *ngIf="errorMessage" role="alert" aria-live="assertive">
+  <i class="bi bi-exclamation-triangle"></i>
+  <span>{{ errorMessage }}</span>
+</div>
+
+<div class="single-container form-panel mb-3" *ngIf="showForm">
+  <form [formGroup]="customerForm" (ngSubmit)="submitCustomer()" novalidate>
+      <div class="form-section">
+        <div class="section-title">Account &amp; Store Details</div>
+        <div class="otp-verified-bar" *ngIf="otpSent && !otpExpired">
+          <i class="bi bi-check-circle-fill"></i>
+          OTP sent to <strong>{{ otpEmail }}</strong>
+        </div>
+        <div class="otp-expired-bar" *ngIf="otpExpired">
+          <div class="otp-expired-msg">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            OTP has expired for <strong>{{ otpEmail }}</strong>
+          </div>
+          <button type="button" class="otp-resend-btn" (click)="resendOtp()" [disabled]="isResendingOtp">
+            <span *ngIf="isResendingOtp"><i class="bi bi-arrow-repeat spin"></i> Sending...</span>
+            <span *ngIf="!isResendingOtp"><i class="bi bi-arrow-clockwise"></i> Resend OTP</span>
+          </button>
+        </div>
+        <div class="form-grid">
+          <div class="form-field" [class.full-width]="!otpSent">
+            <label>Customer Email</label>
+            <div class="otp-input-row">
+              <input type="email" formControlName="email" placeholder="Enter customer email address"
+                     [readonly]="otpSent" [class.readonly-field]="otpSent" />
+              <button type="button" class="otp-send-btn" (click)="sendOtp()"
+                      [disabled]="isSendingOtp || customerForm.get('email')?.invalid"
+                      *ngIf="!otpSent">
+                <span *ngIf="isSendingOtp">Sending...</span>
+                <span *ngIf="!isSendingOtp"><i class="bi bi-envelope"></i> Send OTP</span>
+              </button>
+            </div>
+            <div class="field-error" *ngIf="customerForm.get('email')?.invalid && customerForm.get('email')?.touched">
+              A valid email address is required.
+            </div>
+          </div>
+          <div class="form-field" *ngIf="otpSent">
+            <label>OTP Code</label>
+            <input type="text" formControlName="otp" placeholder="Enter 6-digit OTP" maxlength="6" />
+            <div class="field-error" *ngIf="customerForm.get('otp')?.invalid && customerForm.get('otp')?.touched">
+              Enter the 6-digit OTP sent to your email.
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Store Name</label>
+            <input type="text" formControlName="customer" placeholder="Registered store or business" />
+          </div>
+          <div class="form-field">
+            <label>Customer Contact Name</label>
+            <input type="text" formControlName="customerName" placeholder="Primary contact person" />
+          </div>
+          <div class="form-field">
+            <label>Phone</label>
+            <input type="tel" formControlName="phone" placeholder="Primary contact number" />
+          </div>
+          <div class="form-field">
+            <label>City</label>
+            <input type="text" formControlName="city" placeholder="City" />
+          </div>
+          <div class="form-field">
+            <label>State</label>
+            <input type="text" formControlName="state" placeholder="State" />
+          </div>
+          <div class="form-field">
+            <label>Plan</label>
+            <input type="text" value="Trial" disabled readonly />
+            <div class="field-hint">
+              New customers start with a free trial subscription.
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Password</label>
+            <input type="password" formControlName="password" placeholder="Set login password" />
+          </div>
+          <div class="form-field">
+            <label>Confirm Password</label>
+            <input type="password" formControlName="confirmPassword" placeholder="Re-enter password" />
+            <div class="field-error"
+              *ngIf="customerForm.hasError('passwordsMismatch') && customerForm.get('confirmPassword')?.touched">
+              Passwords must match.
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Role</label>
+            <select formControlName="role">
+              <option value="Administrator">Administrator</option>
+              <option value="Manager">Manager</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-title">Store Profile</div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Business Type</label>
+            <input type="text" formControlName="businessType" placeholder="Industry / business model" />
+          </div>
+          <div class="form-field">
+            <label>Store Phone</label>
+            <input type="tel" formControlName="storePhone" placeholder="Official phone" />
+          </div>
+          <div class="form-field">
+            <label>Store Email</label>
+            <input type="email" formControlName="storeEmail" placeholder="Official email" />
+          </div>
+          <div class="form-field full-width">
+            <label>Address</label>
+            <textarea rows="2" formControlName="address" placeholder="Street, area, city"></textarea>
+          </div>
+          <div class="form-field">
+            <label>GSTIN</label>
+            <input type="text" formControlName="gstin" placeholder="GST number" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-title">Branch Setup</div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Branch Name</label>
+            <input type="text" formControlName="branchName" placeholder="Primary branch" />
+          </div>
+          <div class="form-field">
+            <label>Branch Type</label>
+            <select formControlName="branchType">
+              <option value="Main">Main</option>
+              <option value="Retail">Retail</option>
+              <option value="Warehouse">Warehouse</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Branch City</label>
+            <input type="text" formControlName="branchCity" placeholder="City" />
+          </div>
+          <div class="form-field">
+            <label>Branch State</label>
+            <input type="text" formControlName="branchState" placeholder="State" />
+          </div>
+          <div class="form-field">
+            <label>Branch Pincode</label>
+            <input type="text" formControlName="branchPincode" placeholder="Pincode" />
+          </div>
+          <div class="form-field">
+            <label>Regional Language</label>
+            <select formControlName="regionalLanguage">
+              <option value="en">English</option>
+              <option value="hi">Hindi</option>
+              <option value="ta">Tamil</option>
+              <option value="te">Telugu</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Invoice Prefix</label>
+            <input type="text" formControlName="invoicePrefix" placeholder="e.g., INV" />
+          </div>
+          <div class="form-field">
+            <label>Invoice Last Number</label>
+            <input type="number" formControlName="invoiceLastNumber" min="0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="bordered-button" (click)="cancelForm()" [disabled]="isSubmitting">Cancel</button>
+        <button type="submit" class="main-button" [disabled]="customerForm.invalid || isSubmitting || !otpSent">
+          <span *ngIf="isSubmitting">Saving...</span>
+          <span *ngIf="!isSubmitting">Save Customer</span>
+        </button>
+      </div>
+  </form>
+</div>
+
+<div class="single-container" (click)="closeMenu()" *ngIf="false">
+  <div class="customer-cards-list" *ngIf="!isLoadingCustomers && filteredRows.length > 0">
+    <div class="customer-card" *ngFor="let row of filteredRows; let i = index">
+      <div class="card-header" (click)="toggleExpand(row)">
+        <div class="card-left">
+          <div class="store-avatar">
+            {{ (row.storeName || row.customer || 'S').charAt(0).toUpperCase() }}
+          </div>
+          <div class="store-info">
+            <div class="store-name">{{ row.storeName || row.customer }}</div>
+            <div class="customer-meta">
+              <span class="meta-item"><i class="bi bi-person"></i> {{ row.customer }}</span>
+              <span class="meta-item" *ngIf="row.email"><i class="bi bi-envelope"></i> {{ row.email }}</span>
+              <span class="meta-item" *ngIf="row.phone"><i class="bi bi-telephone"></i> {{ row.phone }}</span>
+              <span class="meta-item code"><i class="bi bi-hash"></i> {{ row.customerCode }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-right">
+          <div class="sales-figures">
+            <div class="sales-item">
+              <span class="sales-label">Sales MTD</span>
+              <span class="sales-value">₹{{ row.salesMtd?.toLocaleString('en-IN') || '0' }}</span>
+            </div>
+            <div class="sales-divider"></div>
+            <div class="sales-item">
+              <span class="sales-label">Total Sales</span>
+              <span class="sales-value total">₹{{ row.totalSales?.toLocaleString('en-IN') || '0' }}</span>
+            </div>
+          </div>
+          <span class="status-badge" [ngClass]="{
+            'badge-success': row.subscriptionStatus === 'Active',
+            'badge-info': row.subscriptionStatus === 'Trial',
+            'badge-expired': row.subscriptionStatus === 'Expired'
+          }">{{ row.subscriptionStatus }}</span>
+          <div class="exec-dropdown-wrap" (click)="$event.stopPropagation()">
+            <i class="bi bi-person-badge"></i>
+            <select class="exec-card-dropdown"
+              [value]="row.executiveId || ''"
+              (change)="onExecutiveChanged(row, $any($event.target).value ? +$any($event.target).value : null)">
+              <option value="">Not Assigned</option>
+              <option *ngFor="let exec of executives" [value]="exec.id" [selected]="exec.id === row.executiveId">{{ exec.name }}</option>
+            </select>
+          </div>
+          <button class="expand-btn" type="button" (click)="$event.stopPropagation(); toggleExpand(row)">
+            <i class="bi" [ngClass]="row.expanded ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="branches-section" *ngIf="row.expanded">
+        <div class="branches-header">
+          <h4><i class="bi bi-diagram-3"></i> Branches</h4>
+        </div>
+        <div class="branches-loading" *ngIf="row.loadingBranches">
+          <i class="bi bi-arrow-repeat spin"></i> Loading branches...
+        </div>
+        <div class="branches-empty" *ngIf="!row.loadingBranches && row.branches && row.branches.length === 0">
+          <i class="bi bi-info-circle"></i> No branches found for this customer.
+        </div>
+        <div class="branch-list" *ngIf="!row.loadingBranches && row.branches && row.branches.length > 0">
+          <div class="branch-item" *ngFor="let branch of row.branches">
+            <div class="branch-info">
+              <div class="branch-icon">
+                <i class="bi bi-building"></i>
+              </div>
+              <div class="branch-details">
+                <div class="branch-name">{{ branch.branchName }}</div>
+                <div class="branch-meta">
+                  <span *ngIf="branch.branchType" class="branch-type">{{ branch.branchType }}</span>
+                  <span *ngIf="branch.city">{{ branch.city }}</span>
+                  <span *ngIf="branch.planName" class="branch-plan"><i class="bi bi-box-seam"></i> {{ branch.planName }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="branch-status-area">
+              <span class="branch-sub-badge" [ngClass]="{
+                'bsb-active': branch.subscriptionStatus === 'Active',
+                'bsb-trial': branch.subscriptionStatus === 'Trial',
+                'bsb-expired': branch.subscriptionStatus === 'Expired',
+                'bsb-inactive': branch.subscriptionStatus === 'Inactive'
+              }">
+                <i class="bi" [ngClass]="{
+                  'bi-check-circle-fill': branch.subscriptionStatus === 'Active',
+                  'bi-clock': branch.subscriptionStatus === 'Trial',
+                  'bi-x-circle': branch.subscriptionStatus === 'Expired' || branch.subscriptionStatus === 'Inactive'
+                }"></i>
+                {{ branch.subscriptionStatus }}
+              </span>
+              <span class="branch-end-date" *ngIf="branch.subscriptionEndDate">
+                Expires: {{ branch.subscriptionEndDate | date:'mediumDate' }}
+              </span>
+              <button class="activate-branch-btn"
+                *ngIf="branch.subscriptionStatus !== 'Active'"
+                (click)="openConfirmDialog(row, branch)"
+                type="button">
+                <i class="bi bi-key"></i> Activate
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="!isLoadingCustomers && filteredRows.length === 0">
+    <i class="bi bi-people"></i>
+    <p *ngIf="customersRowData.length === 0">No customers found. Click "Add Customer" to get started.</p>
+    <p *ngIf="customersRowData.length > 0">No customers match your search or filters.</p>
+  </div>
+
+  <div class="loading-state" *ngIf="isLoadingCustomers">
+    <i class="bi bi-arrow-repeat spin"></i>
+    <p>Loading customers...</p>
+  </div>
+</div>
+
+<div class="single-container">
+  <div class="search-toolbar" *ngIf="referredCustomers.length > 0">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="text" placeholder="Search referral customers..."
+             [ngModel]="referralSearchTerm" (ngModelChange)="onReferralSearchChange($event)" />
+    </div>
+  </div>
+
+  <div class="loading-state" *ngIf="isLoadingReferred">
+    <i class="bi bi-arrow-repeat spin"></i>
+    <p>Loading referred customers...</p>
+  </div>
+
+  <div class="customer-cards-list" *ngIf="!isLoadingReferred && filteredReferred.length > 0">
+    <div class="customer-card referral-card" *ngFor="let ref of filteredReferred">
+      <div class="card-header" (click)="toggleReferralExpand(ref)">
+        <div class="card-left">
+          <div class="store-avatar referral-avatar">
+            {{ (ref.storeName || ref.fullName || 'R').charAt(0).toUpperCase() }}
+          </div>
+          <div class="store-info">
+            <div class="store-name">{{ ref.storeName || ref.fullName || 'Customer' }}</div>
+            <div class="customer-meta">
+              <span class="meta-item" *ngIf="ref.fullName"><i class="bi bi-person"></i> {{ ref.fullName }}</span>
+              <span class="meta-item" *ngIf="ref.email"><i class="bi bi-envelope"></i> {{ ref.email }}</span>
+              <span class="meta-item" *ngIf="ref.phoneNumber"><i class="bi bi-telephone"></i> {{ ref.phoneNumber }}</span>
+              <span class="meta-item code" *ngIf="ref.customerCode"><i class="bi bi-hash"></i> {{ ref.customerCode }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-right">
+          <div class="sales-figures">
+            <div class="sales-item">
+              <span class="sales-label">Sales MTD</span>
+              <span class="sales-value">&#x20B9;{{ ref.salesMtd?.toLocaleString('en-IN') || '0' }}</span>
+            </div>
+            <div class="sales-divider"></div>
+            <div class="sales-item">
+              <span class="sales-label">Total Sales</span>
+              <span class="sales-value total">&#x20B9;{{ ref.totalSales?.toLocaleString('en-IN') || '0' }}</span>
+            </div>
+          </div>
+          <span class="status-badge" [ngClass]="{
+            'badge-success': ref.subscriptionStatus === 'Active',
+            'badge-info': ref.subscriptionStatus === 'Trial',
+            'badge-expired': ref.subscriptionStatus === 'Expired' || !ref.subscriptionStatus
+          }">{{ ref.subscriptionStatus || 'Inactive' }}</span>
+          <button class="expand-btn" type="button" (click)="$event.stopPropagation(); toggleReferralExpand(ref)">
+            <i class="bi" [ngClass]="ref.expanded ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="branches-section" *ngIf="ref.expanded">
+        <div class="branches-header">
+          <h4><i class="bi bi-diagram-3"></i> Branches</h4>
+        </div>
+        <div class="branches-loading" *ngIf="ref.loadingBranches">
+          <i class="bi bi-arrow-repeat spin"></i> Loading branches...
+        </div>
+        <div class="branches-empty" *ngIf="!ref.loadingBranches && ref.branches && ref.branches.length === 0">
+          <i class="bi bi-info-circle"></i> No branches found for this customer.
+        </div>
+        <div class="branch-list" *ngIf="!ref.loadingBranches && ref.branches && ref.branches.length > 0">
+          <div class="branch-item" *ngFor="let branch of ref.branches">
+            <div class="branch-info">
+              <div class="branch-icon">
+                <i class="bi bi-building"></i>
+              </div>
+              <div class="branch-details">
+                <div class="branch-name">{{ branch.branchName }}</div>
+                <div class="branch-meta">
+                  <span *ngIf="branch.branchType" class="branch-type">{{ branch.branchType }}</span>
+                  <span *ngIf="branch.city">{{ branch.city }}</span>
+                  <span *ngIf="branch.planName" class="branch-plan"><i class="bi bi-box-seam"></i> {{ branch.planName }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="branch-status-area">
+              <span class="branch-sub-badge" [ngClass]="{
+                'bsb-active': branch.subscriptionStatus === 'Active',
+                'bsb-trial': branch.subscriptionStatus === 'Trial',
+                'bsb-expired': branch.subscriptionStatus === 'Expired',
+                'bsb-inactive': branch.subscriptionStatus === 'Inactive'
+              }">
+                <i class="bi" [ngClass]="{
+                  'bi-check-circle-fill': branch.subscriptionStatus === 'Active',
+                  'bi-clock': branch.subscriptionStatus === 'Trial',
+                  'bi-x-circle': branch.subscriptionStatus === 'Expired' || branch.subscriptionStatus === 'Inactive'
+                }"></i>
+                {{ branch.subscriptionStatus }}
+              </span>
+              <span class="branch-end-date" *ngIf="branch.subscriptionEndDate">
+                Expires: {{ branch.subscriptionEndDate | date:'mediumDate' }}
+              </span>
+              <button class="activate-branch-btn"
+                *ngIf="branch.subscriptionStatus !== 'Active'"
+                (click)="$event.stopPropagation(); openReferralActivateDialog(ref, branch)"
+                type="button">
+                <i class="bi bi-key"></i> Activate
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="!isLoadingReferred && filteredReferred.length === 0">
+    <i class="bi bi-share"></i>
+    <p *ngIf="referredCustomers.length === 0">No referral customers yet. Share your referral code to get started.</p>
+    <p *ngIf="referredCustomers.length > 0">No referral customers match your search.</p>
+  </div>
+</div>
+
+<div class="activate-overlay" *ngIf="showReferralActivateDialog" (click)="cancelReferralActivateDialog()">
+  <div class="activate-dialog" (click)="$event.stopPropagation()">
+    <div class="activate-header">
+      <h3><i class="bi bi-key"></i> Activate Branch</h3>
+      <button type="button" class="close-btn" (click)="cancelReferralActivateDialog()">&times;</button>
+    </div>
+    <div class="activate-body">
+      <div class="activate-customer-card">
+        <div class="customer-card-row">
+          <span class="card-label">Store</span>
+          <span class="card-value">{{ activatingReferral?.storeName || activatingReferral?.fullName }}</span>
+        </div>
+        <div class="customer-card-row">
+          <span class="card-label">Customer</span>
+          <span class="card-value">{{ activatingReferral?.fullName }}</span>
+        </div>
+        <div class="customer-card-row">
+          <span class="card-label">Branch</span>
+          <span class="card-value"><i class="bi bi-building"></i> {{ activatingReferralBranch?.branchName }}</span>
+        </div>
+        <div class="customer-card-row">
+          <span class="card-label">Current Status</span>
+          <span class="card-value status-badge" [ngClass]="{
+            'status-trial': activatingReferralBranch?.subscriptionStatus === 'Trial',
+            'status-expired': activatingReferralBranch?.subscriptionStatus === 'Expired',
+            'status-inactive': activatingReferralBranch?.subscriptionStatus === 'Inactive'
+          }">{{ activatingReferralBranch?.subscriptionStatus }}</span>
+        </div>
+      </div>
+      <p class="activate-hint">
+        Select a key from your available inventory to activate
+        <strong>branch "{{ activatingReferralBranch?.branchName }}"</strong>.
+      </p>
+      <div class="activate-field">
+        <label>Select Key</label>
+        <select [ngModel]="referralActivateKeyCode" (ngModelChange)="onReferralKeyChange($event)" class="activate-input activate-select" [disabled]="isLoadingReferralKeys">
+          <option value="" disabled>{{ isLoadingReferralKeys ? 'Loading keys...' : 'Choose an available key' }}</option>
+          <option *ngFor="let key of referralAvailableKeys" [value]="key.keyCode">{{ key.keyCode }}{{ key.planName ? ' — ' + key.planName : '' }}</option>
+        </select>
+        <div class="keys-count" *ngIf="!isLoadingReferralKeys">
+          {{ referralAvailableKeys.length }} key{{ referralAvailableKeys.length !== 1 ? 's' : '' }} available
+        </div>
+      </div>
+      <div class="activate-field">
+        <label>Select Plan</label>
+        <select [(ngModel)]="referralActivatePlanId" class="activate-input activate-select">
+          <option [ngValue]="null" disabled>— Select a plan —</option>
+          <option *ngFor="let p of plans" [ngValue]="p.id">{{ p.name }}</option>
+        </select>
+        <span *ngIf="referralActivatePlanId" class="plan-type-badge"
+          [class.badge-online]="getSelectedPlanType(referralActivatePlanId) === 'Online'"
+          [class.badge-offline]="getSelectedPlanType(referralActivatePlanId) === 'Offline'">
+          {{ getSelectedPlanType(referralActivatePlanId) }}
+        </span>
+      </div>
+      <div class="activate-field" *ngIf="getSelectedPlanType(referralActivatePlanId) === 'Offline'">
+        <label>Device ID <span class="required-star">*</span></label>
+        <input type="text" [(ngModel)]="referralActivateDeviceId" class="activate-input"
+          placeholder="Enter device identifier" />
+        <span class="sa-hint">Required for Offline plan — binds subscription to this device.</span>
+      </div>
+      <div class="activate-field">
+        <label>Amount Paid (&#x20B9;)</label>
+        <input type="number" [(ngModel)]="referralActivateAmount" min="0" placeholder="Amount received from customer"
+          class="activate-input" />
+      </div>
+      <div class="activate-error" *ngIf="referralActivateError">
+        <i class="bi bi-exclamation-triangle"></i> {{ referralActivateError }}
+      </div>
+      <div class="activate-error" *ngIf="!isLoadingReferralKeys && referralAvailableKeys.length === 0 && !referralActivateError">
+        <i class="bi bi-exclamation-triangle"></i> No keys available. Please purchase keys first.
+      </div>
+    </div>
+    <div class="activate-footer">
+      <button type="button" class="ghost-btn" (click)="cancelReferralActivateDialog()" [disabled]="isReferralActivating">Cancel</button>
+      <button type="button" class="primary-btn" (click)="submitReferralActivation()"
+        [disabled]="isReferralActivating || !referralActivateKeyCode || referralAvailableKeys.length === 0">
+        <span *ngIf="isReferralActivating">Activating...</span>
+        <span *ngIf="!isReferralActivating"><i class="bi bi-key"></i> Activate</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="activate-overlay" *ngIf="showConfirmDialog" (click)="cancelConfirmDialog()">
+  <div class="confirm-dialog" (click)="$event.stopPropagation()">
+    <div class="confirm-icon">
+      <i class="bi bi-shield-lock"></i>
+    </div>
+    <h3 class="confirm-title">Activate Branch?</h3>
+    <p class="confirm-message">
+      Are you sure you want to activate
+      <strong>{{ confirmBranch?.branchName }}</strong>
+      for <strong>{{ confirmCustomer?.storeName || confirmCustomer?.customer }}</strong>?
+    </p>
+    <p class="confirm-note">
+      This will allocate a key and create a subscription for this branch.
+    </p>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-btn-no" (click)="cancelConfirmDialog()">No</button>
+      <button type="button" class="confirm-btn-yes" (click)="confirmActivation()">
+        <i class="bi bi-check-lg"></i> Yes, Activate
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="activate-overlay" *ngIf="showActivateDialog" (click)="cancelActivateDialog()">
+  <div class="activate-dialog" (click)="$event.stopPropagation()">
+    <div class="activate-header">
+      <h3><i class="bi bi-key"></i> Activate {{ activatingBranch ? 'Branch' : 'Subscription' }}</h3>
+      <button type="button" class="close-btn" (click)="cancelActivateDialog()">&times;</button>
+    </div>
+    <div class="activate-body">
+      <div class="activate-customer-card">
+        <div class="customer-card-row">
+          <span class="card-label">Store</span>
+          <span class="card-value">{{ activatingCustomer?.storeName || activatingCustomer?.customer }}</span>
+        </div>
+        <div class="customer-card-row">
+          <span class="card-label">Customer</span>
+          <span class="card-value">{{ activatingCustomer?.customer }}</span>
+        </div>
+        <div class="customer-card-row" *ngIf="activatingBranch">
+          <span class="card-label">Branch</span>
+          <span class="card-value"><i class="bi bi-building"></i> {{ activatingBranch.branchName }}</span>
+        </div>
+        <div class="customer-card-row">
+          <span class="card-label">Customer ID</span>
+          <span class="card-value code">{{ activatingCustomer?.customerCode }}</span>
+        </div>
+        <div class="customer-card-row">
+          <span class="card-label">Current Status</span>
+          <span class="card-value status-badge" [ngClass]="{
+            'status-trial': (activatingBranch?.subscriptionStatus || activatingCustomer?.subscriptionStatus) === 'Trial',
+            'status-expired': (activatingBranch?.subscriptionStatus || activatingCustomer?.subscriptionStatus) === 'Expired',
+            'status-inactive': (activatingBranch?.subscriptionStatus || activatingCustomer?.subscriptionStatus) === 'Inactive'
+          }">{{ activatingBranch?.subscriptionStatus || activatingCustomer?.subscriptionStatus }}</span>
+        </div>
+      </div>
+      <p class="activate-hint">
+        Select a key from your available inventory to activate
+        <strong *ngIf="activatingBranch">branch "{{ activatingBranch.branchName }}"</strong>
+        <strong *ngIf="!activatingBranch">a 1-year subscription</strong>.
+      </p>
+      <div class="activate-field">
+        <label>Select Key</label>
+        <select [ngModel]="activateKeyCode" (ngModelChange)="onActivateKeyChange($event)" class="activate-input activate-select" [disabled]="isLoadingKeys">
+          <option value="" disabled>{{ isLoadingKeys ? 'Loading keys...' : 'Choose an available key' }}</option>
+          <option *ngFor="let key of availableKeys" [value]="key.keyCode">{{ key.keyCode }}{{ key.planName ? ' — ' + key.planName : '' }}</option>
+        </select>
+        <div class="keys-count" *ngIf="!isLoadingKeys">
+          {{ availableKeys.length }} key{{ availableKeys.length !== 1 ? 's' : '' }} available
+        </div>
+      </div>
+      <div class="activate-field">
+        <label>Select Plan</label>
+        <select [(ngModel)]="activatePlanId" class="activate-input activate-select">
+          <option [ngValue]="null" disabled>— Select a plan —</option>
+          <option *ngFor="let p of plans" [ngValue]="p.id">{{ p.name }}</option>
+        </select>
+        <span *ngIf="activatePlanId" class="plan-type-badge"
+          [class.badge-online]="getSelectedPlanType(activatePlanId) === 'Online'"
+          [class.badge-offline]="getSelectedPlanType(activatePlanId) === 'Offline'">
+          {{ getSelectedPlanType(activatePlanId) }}
+        </span>
+      </div>
+      <div class="activate-field" *ngIf="getSelectedPlanType(activatePlanId) === 'Offline'">
+        <label>Device ID <span class="required-star">*</span></label>
+        <input type="text" [(ngModel)]="activateDeviceId" class="activate-input"
+          placeholder="Enter device identifier" />
+        <span class="sa-hint">Required for Offline plan — binds subscription to this device.</span>
+      </div>
+      <div class="activate-field">
+        <label>Amount Paid (₹)</label>
+        <input type="number" [(ngModel)]="activateAmount" min="0" placeholder="Amount received from customer"
+          class="activate-input" />
+      </div>
+      <div class="activate-error" *ngIf="activateError">
+        <i class="bi bi-exclamation-triangle"></i> {{ activateError }}
+      </div>
+      <div class="activate-error" *ngIf="!isLoadingKeys && availableKeys.length === 0 && !activateError">
+        <i class="bi bi-exclamation-triangle"></i> No keys available. Please purchase keys first.
+      </div>
+    </div>
+    <div class="activate-footer">
+      <button type="button" class="ghost-btn" (click)="cancelActivateDialog()" [disabled]="isActivating">Cancel</button>
+      <button type="button" class="primary-btn" (click)="submitActivation()"
+        [disabled]="isActivating || !activateKeyCode || availableKeys.length === 0">
+        <span *ngIf="isActivating">Activating...</span>
+        <span *ngIf="!isActivating"><i class="bi bi-key"></i> Activate</span>
+      </button>
+    </div>
+  </div>
+</div>

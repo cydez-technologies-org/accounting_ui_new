@@ -1,0 +1,256 @@
+<div class="main-section">
+    <!-- Breadcrumb -->
+
+    <div class="page-header">
+    <div class="custom-header">
+        <div class="content">
+            <h1>KOT Invoices</h1>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+ 
+
+    <!-- Search & Filter Bar -->
+  
+</div>
+          <div class="summary-row">
+        <div class="summary-card">
+            <div class="sc-text">
+                <p>Total Invoices</p>
+                <h4>{{ totalInvoices }}</h4>
+            </div>
+            <div class="sc-icon">
+                <i class="bi bi-receipt-cutoff"></i>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="sc-text">
+                <p>Total Amount</p>
+                <h4 class="green">₹{{ totalAmount | number:'1.1-1' }}</h4>
+            </div>
+            <div class="sc-icon green-bg">
+                <i class="bi bi-currency-rupee"></i>
+            </div>
+        </div>
+    </div>
+  <div class="single-container">
+ 
+        <div class="toolbar">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search invoices..." [(ngModel)]="searchTerm" autocomplete="off" />
+                <i class="bi bi-x-circle-fill search-clear" *ngIf="searchTerm" (click)="searchTerm = ''"></i>
+            </div>
+            <div class="toolbar-right">
+                <div class="date-range-wrap">
+                    <input type="date" class="date-input" [(ngModel)]="fromDate" [max]="today" (change)="onDateRangeChange()" title="From date">
+                    <span class="date-sep">—</span>
+                    <input type="date" class="date-input" [(ngModel)]="toDate" [min]="fromDate" [max]="today" (change)="onDateRangeChange()" title="To date">
+                </div>
+                <select class="branch-select" (change)="onBranchChange($any($event.target).value ? +$any($event.target).value : null)">
+                    <option [value]="''">All Branches</option>
+                    <option *ngFor="let b of branches" [value]="b.id" [selected]="selectedBranchId === b.id">
+                        {{ b.branchName }}
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div *ngIf="isLoading" class="state-box">
+            <div class="spinner"></div>
+            <p>Loading invoices...</p>
+        </div>
+
+        <!-- Error -->
+        <div *ngIf="!isLoading && listError" class="state-box error">
+            <i class="bi bi-exclamation-circle"></i>
+            <p>{{ listError }}</p>
+        </div>
+
+        <!-- Invoice Table -->
+        <div class="invoice-table-wrap" *ngIf="!isLoading && !listError && filteredInvoices.length > 0">
+            <table class="invoice-table">
+                <thead>
+                    <tr>
+                        <th>Invoice No</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Payment</th>
+                        <th>Total Amount</th>
+                        <th style="text-align:center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let inv of filteredInvoices" (click)="openInvoice(inv)" class="inv-row">
+                        <td>
+                            <div class="inv-no-cell">
+                                <div class="inv-icon"><i class="bi bi-receipt"></i></div>
+                                <span class="inv-number">{{ inv.invoiceNumber }}</span>
+                            </div>
+                        </td>
+                        <td class="inv-date-cell">{{ formatDate(inv.date) }}</td>
+                        <td>{{ inv.customerName || 'Walk-In' }}</td>
+                        <td>
+                            <span class="payment-badge" [ngClass]="'pay-' + (inv.paymentMethod || 'cash')?.toLowerCase()">
+                                {{ inv.paymentMethod || 'Cash' }}
+                            </span>
+                        </td>
+                        <td class="inv-amount">₹{{ inv.totalAmount | number:'1.2-2' }}</td>
+                        <td (click)="$event.stopPropagation()" style="text-align:center">
+                            <div class="inv-actions">
+                                <button type="button" class="inv-action-btn inv-edit-btn" (click)="editInvoice(inv)" title="Edit Invoice">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button type="button" class="inv-action-btn inv-view-btn" (click)="openInvoice(inv)" title="View Details">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Empty -->
+        <div class="state-box" *ngIf="!isLoading && !listError && filteredInvoices.length === 0">
+            <i class="bi bi-inbox"></i>
+            <p>No invoices found.</p>
+        </div>
+    </div>
+
+<!-- Filter Popup -->
+<div class="filter-overlay" *ngIf="showFilterPopup">
+    <div class="filter-backdrop" (click)="toggleFilterPopup()"></div>
+    <div class="filter-popup">
+        <div class="fp-header">
+            <h3>Filter Invoices</h3>
+            <button type="button" class="dp-close" (click)="toggleFilterPopup()"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="fp-body">
+            <div class="fp-field">
+                <label>Branch</label>
+                <select [(ngModel)]="filterBranchId">
+                    <option [ngValue]="null">All Branches</option>
+                    <option *ngFor="let b of branches" [ngValue]="b.id">{{ b.branchName }}</option>
+                </select>
+            </div>
+            <div class="fp-field">
+                <label>From Date</label>
+                <input type="date" [(ngModel)]="filterFromDate" />
+            </div>
+            <div class="fp-field">
+                <label>To Date</label>
+                <input type="date" [(ngModel)]="filterToDate" />
+            </div>
+        </div>
+        <div class="fp-footer">
+            <button class="fp-reset" (click)="resetFilter()">Reset</button>
+            <button class="fp-apply" (click)="applyFilter()">Apply</button>
+        </div>
+    </div>
+</div>
+
+<!-- Invoice Detail Overlay -->
+<div class="detail-overlay" *ngIf="selectedBillNo">
+    <div class="detail-backdrop" (click)="closeDetail()"></div>
+    <div class="detail-panel">
+        <div class="dp-header">
+            <h2>Invoice Details</h2>
+            <button type="button" class="dp-close" (click)="closeDetail()"><i class="bi bi-x-lg"></i></button>
+        </div>
+
+        <div *ngIf="detailLoading" class="dp-loading">
+            <div class="spinner"></div>
+            <p>Loading...</p>
+        </div>
+
+        <div class="dp-body" *ngIf="invoiceDetail && !detailLoading">
+            <!-- Invoice header info -->
+            <div class="dp-section">
+                <div class="dp-row">
+                    <span class="dp-label">Invoice No.</span>
+                    <span class="dp-value strong">{{ invoiceDetail.billNo }}</span>
+                </div>
+                <div class="dp-row">
+                    <span class="dp-label">Date</span>
+                    <span class="dp-value">{{ formatDate(invoiceDetail.billDates) }} {{ formatTime(invoiceDetail.billDates) }}</span>
+                </div>
+                <div class="dp-row">
+                    <span class="dp-label">Customer</span>
+                    <span class="dp-value">{{ invoiceDetail.customerName || 'Walk-In' }}</span>
+                </div>
+                <div class="dp-row">
+                    <span class="dp-label">Payment</span>
+                    <span class="dp-value">{{ invoiceDetail.paymentMethod }}</span>
+                </div>
+            </div>
+
+            <!-- Items -->
+            <div class="dp-section">
+                <div class="dp-section-title">Items</div>
+                <div class="dp-items-header">
+                    <span class="dpi-name">Item</span>
+                    <span class="dpi-qty">Qty</span>
+                    <span class="dpi-rate">Rate</span>
+                    <span class="dpi-tax">Tax</span>
+                    <span class="dpi-amount">Total</span>
+                </div>
+                <div class="dp-item-row" *ngFor="let item of invoiceDetail.items">
+                    <span class="dpi-name">{{ item.itemName }}
+                        <span class="dpi-variant" *ngIf="item.variantName">({{ item.variantName }})</span>
+                    </span>
+                    <span class="dpi-qty">{{ item.quantity }}</span>
+                    <span class="dpi-rate">&#8377;{{ item.rate | number:'1.2-2' }}</span>
+                    <span class="dpi-tax" [class.zero-tax]="!item.tax || item.tax === 0">
+                        <ng-container *ngIf="item.tax > 0">&#8377;{{ item.tax | number:'1.2-2' }}</ng-container>
+                        <ng-container *ngIf="!item.tax || item.tax === 0">&mdash;</ng-container>
+                    </span>
+                    <span class="dpi-amount">&#8377;{{ item.amount | number:'1.2-2' }}</span>
+                </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="dp-section dp-summary">
+                <div class="dp-row">
+                    <span class="dp-label">Subtotal</span>
+                    <span class="dp-value">₹{{ invoiceDetail.subtotal | number:'1.2-2' }}</span>
+                </div>
+                <div class="dp-row" *ngIf="invoiceDetail.discount > 0">
+                    <span class="dp-label">Discount</span>
+                    <span class="dp-value discount">- ₹{{ invoiceDetail.discount | number:'1.2-2' }}</span>
+                </div>
+                <div class="dp-row" *ngIf="invoiceDetail.taxType === 'GST'">
+                    <span class="dp-label">CGST</span>
+                    <span class="dp-value">₹{{ invoiceDetail.cgstAmount | number:'1.2-2' }}</span>
+                </div>
+                <div class="dp-row" *ngIf="invoiceDetail.taxType === 'GST'">
+                    <span class="dp-label">SGST</span>
+                    <span class="dp-value">₹{{ invoiceDetail.sgstAmount | number:'1.2-2' }}</span>
+                </div>
+                <div class="dp-row" *ngIf="invoiceDetail.taxType === 'IGST'">
+                    <span class="dp-label">IGST</span>
+                    <span class="dp-value">₹{{ invoiceDetail.igstAmount | number:'1.2-2' }}</span>
+                </div>
+                <div class="dp-row dp-total">
+                    <span class="dp-label">Total</span>
+                    <span class="dp-value">₹{{ invoiceDetail.total | number:'1.2-2' }}</span>
+                </div>
+            </div>
+
+            <!-- Payment info -->
+            <div class="dp-section" *ngIf="invoiceDetail.cashGiven > 0">
+                <div class="dp-row">
+                    <span class="dp-label">Cash Given</span>
+                    <span class="dp-value">₹{{ invoiceDetail.cashGiven | number:'1.2-2' }}</span>
+                </div>
+                <div class="dp-row">
+                    <span class="dp-label">Balance</span>
+                    <span class="dp-value">₹{{ invoiceDetail.balanceGiven | number:'1.2-2' }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>

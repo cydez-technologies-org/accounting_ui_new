@@ -1,0 +1,474 @@
+<div class="main-section">
+
+    <div *ngIf="successMessage" class="alert alert-success mt-2">{{ successMessage }}</div>
+
+    <div class="boxHeightMainAll">
+        <div class="pos-layout">
+            <!-- Category Side Panel -->
+            <div class="category-panel">
+                <h4 class="category-panel-title">Categories</h4>
+                <div class="category-list">
+                    <div class="category-item" *ngFor="let cat of categories"
+                        [class.active]="cat.id === 0 ? selectedCategoryId === null : selectedCategoryId === cat.id"
+                        (click)="selectCategory(cat.id)">
+                        <span class="cat-name">{{ cat.categoryName }}</span>
+                        <span class="cat-count">({{cat.itemCount}})</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items Panel -->
+            <div class="items-panel">
+                <div class="single-container">
+                    <div class="custom-header searchBtn">
+                        <div class="search-box d-flex align-items-center">
+                            <i class="bi bi-search"></i>
+                            <input type="text" placeholder="Search items..." [(ngModel)]="searchTerm"
+                                (input)="onSearch(searchTerm)" />
+                        </div>
+                        <div class="branch-select-box">
+                            <select [formControl]="branchControl" (change)="onBranchChange()">
+                                <option *ngFor="let branch of branches" [ngValue]="branch.id"
+                                    [disabled]="!isBranchSubscribed(branch.id)">
+
+                                    {{ branch.branchName }}{{ !isBranchSubscribed(branch.id) ? ' (Not Subscribed)' : ''
+                                    }}
+
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="items-container" #itemsContainer>
+                        <div *ngIf="filteredItems.length === 0 && !isLoadingItems" class="no-items-message">
+                            <i class="bi bi-inbox"></i>
+                            <p>No items found</p>
+                        </div>
+                        <div class="item-card" *ngFor="let item of filteredItems">
+                            <div class="icon">
+                                <img *ngIf="item.imageUrl" [src]="getImageUrl(item.imageUrl)" [alt]="item.itemName"
+                                    class="item-image" />
+                                <i *ngIf="!item.imageUrl" class="bi bi-box" style="font-size:2rem;"></i>
+                            </div>
+                            <h4>{{ getDisplayName(item) }}</h4>
+                            <ng-container *ngIf="isFeatureVariant(item); else noVariant">
+                                <p class="variant-label">Variants</p>
+                                <button class="pos-add-btn variant-btn" type="button"
+                                    (click)="openVariantSelector(item)">
+                                    <i class="bi bi-plus-lg"></i> Add
+                                </button>
+                            </ng-container>
+                            <ng-template #noVariant>
+                                <p class="price">₹{{ getDisplayPrice(item) | number:'1.2-2' }}</p>
+                                <p class="stock">Stock: {{ item.stock }}</p>
+                                <button class="pos-add-btn" type="button" (click)="addToCart(item)">Add</button>
+                            </ng-template>
+                        </div>
+                    </div>
+                    <!-- Pagination -->
+                    <div class="pos-pagination" *ngIf="itemTotalPages > 1">
+                        <button class="pos-page-btn" [disabled]="itemCurrentPage === 1"
+                            (click)="goToItemPage(itemCurrentPage - 1)">&laquo;</button>
+                        <button *ngFor="let p of getItemPageNumbers()" class="pos-page-btn"
+                            [class.active]="p === itemCurrentPage" (click)="goToItemPage(p)">{{p}}</button>
+                        <button class="pos-page-btn" [disabled]="itemCurrentPage === itemTotalPages"
+                            (click)="goToItemPage(itemCurrentPage + 1)">&raquo;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Order Cart -->
+            <div class="single-container">
+                    <div class="cart-section-header">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M6 2L3 6V20C3 20.5304 3.21071 21.0391 3.58579 21.4142C3.96086 21.7893 4.46957 22 5 22H19C19.5304 22 20.0391 21.7893 20.4142 21.4142C20.7893 21.0391 21 20.5304 21 20V6L18 2H6Z"
+                                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <path d="M3 6H21" stroke="currentColor" stroke-width="1.5" />
+                            <path
+                                d="M16 10C16 11.0609 15.5786 12.0783 14.8284 12.8284C14.0783 13.5786 13.0609 14 12 14C10.9391 14 9.92172 13.5786 9.17157 12.8284C8.42143 12.0783 8 11.0609 8 10"
+                                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                        <h3>Order Items</h3>
+                    </div>
+                    <!-- Vendor Select -->
+                    <div class="custom-header">
+                        <div class="vendor-select-row">
+                            <div class="pos-select">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none">
+                                    <path
+                                        d="M20 21V19C20 17.9391 19.5786 16.9217 18.8284 16.1716C18.0783 15.4214 17.0609 15 16 15H8C6.93913 15 5.92172 15.4214 5.17157 16.1716C4.42143 16.9217 4 17.9391 4 19V21"
+                                        stroke="#777" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path
+                                        d="M12 11C14.2091 11 16 9.20914 16 7C16 4.79086 14.2091 3 12 3C9.79086 3 8 4.79086 8 7C8 9.20914 9.79086 11 12 11Z"
+                                        stroke="#777" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                                <select [formControl]="vendorControl">
+                                    <option [ngValue]="null">Select Vendor</option>
+                                    <option *ngFor="let vendor of vendors" [ngValue]="vendor.id">{{ vendor.vendorName }}
+                                    </option>
+                                </select>
+                            </div>
+                            <button type="button" class="quick-add-vendor-btn" title="Quick Add Vendor" (click)="openQuickAddVendor()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/>
+                                    <path d="M19 8v6M16 11h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable cart + summary area -->
+                    <div class="cart-scroll-area">
+                        <!-- Empty Cart State -->
+                        <div *ngIf="rowData.length === 0" class="cart-empty">
+                            <i class="bi bi-cart3"></i>
+                            <p>Cart is empty</p>
+                        </div>
+                        <!-- Cart Items -->
+                        <div class="pos-item" *ngFor="let ci of rowData">
+                            <div class="pos-item-info">
+                                <h4>{{ ci.itemName }}<span class="variant-tag" *ngIf="ci.variantName"> — {{
+                                        ci.variantName }}</span></h4>
+                                <p>₹{{ ci.rate | number:'1.2-2' }} x {{ ci.quantity }}</p>
+                                <span class="pos-amount">₹{{ ci.amount | number:'1.2-2' }}</span>
+                            </div>
+                            <div class="pos-controls">
+                                <button class="qty" type="button" (click)="changeQuantity(ci, -1)">−</button>
+                                <span class="qty count">{{ ci.quantity }}</span>
+                                <button class="qty" type="button" (click)="changeQuantity(ci, 1)">+</button>
+                                <button class="edit-btn" type="button" (click)="openEditDialog(ci)">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="delete" type="button" (click)="removeRow(ci.rowId)">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"
+                                        fill="none">
+                                        <path d="M6.66663 10L6.66663 8" stroke="#EA5455" stroke-linecap="round" />
+                                        <path d="M9.33337 10L9.33337 8" stroke="#EA5455" stroke-linecap="round" />
+                                        <path
+                                            d="M2 4.66602H14C12.8954 4.66602 12 5.56145 12 6.66602V9.33268C12 11.2183 12 12.1611 11.4142 12.7469C10.8284 13.3327 9.88562 13.3327 8 13.3327C6.11438 13.3327 5.17157 13.3327 4.58579 12.7469C4 12.1611 4 11.2183 4 9.33268V6.66602C4 5.56145 3.10457 4.66602 2 4.66602Z"
+                                            stroke="#EA5455" stroke-linecap="round" />
+                                        <path
+                                            d="M6.71214 2.24706C6.78811 2.17618 6.9555 2.11355 7.18836 2.06888C7.42122 2.02421 7.70653 2 8.00004 2C8.29355 2 8.57886 2.02421 8.81172 2.06888C9.04458 2.11355 9.21198 2.17618 9.28794 2.24706"
+                                            stroke="#EA5455" stroke-linecap="round" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <!-- Summary -->
+                        <div class="pos-summary">
+                            <div class="line">
+                                <span>Subtotal</span>
+                                <p>₹{{ subTotal | number:'1.2-2' }}</p>
+                            </div>
+                            <div class="line">
+                                <span>Tax (GST)</span>
+                                <p>₹{{ totalTaxAmount | number:'1.2-2' }}</p>
+                            </div>
+                            <div class="line">
+                                <span>Discount</span>
+                                <p class="text-danger">₹{{ totalDiscountAmount | number:'1.2-2' }}</p>
+                            </div>
+                            <hr>
+                            <div class="line total">
+                                <span>Grand Total</span>
+                                <p>₹{{ grandTotal | number:'1.2-2' }}</p>
+                            </div>
+                        </div>
+
+                        <!-- Tax Type -->
+                        <div class="pos-tax-type">
+                            <span class="tax-type-label">Tax Type</span>
+                            <div class="tax-type-options">
+                                <label class="tax-type-radio">
+                                    <input type="radio" name="taxType" value="GST" [formControl]="taxTypeControl" />
+                                    <span>GST</span>
+                                </label>
+                                <label class="tax-type-radio">
+                                    <input type="radio" name="taxType" value="IGST" [formControl]="taxTypeControl" />
+                                    <span>IGST</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Payment Type -->
+                        <div class="pos-payment">
+                            <span class="payment-label">Payment Type</span>
+                            <div class="payment-options">
+                                <button type="button" [class.active]="orderForm.get('paymentType')?.value === 'Cash'"
+                                    (click)="setPaymentType('Cash')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                        fill="none">
+                                        <rect x="2" y="6" width="20" height="12" rx="2" stroke="currentColor"
+                                            stroke-width="1.5" />
+                                        <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5" />
+                                        <path d="M6 9V9.01M18 15V15.01" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" />
+                                    </svg>
+                                    Cash
+                                </button>
+                                <button type="button" [class.active]="orderForm.get('paymentType')?.value === 'Credit'"
+                                    (click)="setPaymentType('Credit')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                        fill="none">
+                                        <rect x="2" y="5" width="20" height="14" rx="2" stroke="currentColor"
+                                            stroke-width="1.5" />
+                                        <path d="M2 10H22" stroke="currentColor" stroke-width="1.5" />
+                                        <path d="M6 15H10" stroke="currentColor" stroke-width="1.5"
+                                            stroke-linecap="round" />
+                                    </svg>
+                                    Credit
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Remarks -->
+                        <div class="pos-remarks">
+                            <span class="remarks-label">Remarks</span>
+                            <input type="text" class="remarks-input" [formControl]="remarksControl"
+                                placeholder="Add notes..." />
+                        </div>
+
+                        <!-- Save Button (shown in add/edit mode) -->
+                        <button *ngIf="!isConvertMode" class="pos-complete" type="button"
+                            [disabled]="isSaving || orderForm.invalid || rowData.length === 0"
+                            (click)="savePurchaseOrder()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                fill="none">
+                                <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5" />
+                            </svg>
+                            {{ isSaving ? 'Saving...' : (isEditMode ? 'Update Purchase Order' : 'Save Purchase Order')
+                            }}
+                        </button>
+
+                        <!-- Convert to Purchase Button (shown in convert mode) -->
+                        <button *ngIf="isConvertMode" class="pos-complete convert-purchase-btn" type="button"
+                            [disabled]="isConverting || rowData.length === 0" (click)="convertToPurchase()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                fill="none">
+                                <path d="M17 1L21 5L17 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                                <path
+                                    d="M3 11V9C3 7.93913 3.42143 6.92172 4.17157 6.17157C4.92172 5.42143 5.93913 5 7 5H21"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                                <path d="M7 23L3 19L7 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                                <path
+                                    d="M21 13V15C21 16.0609 20.5786 17.0783 19.8284 17.8284C19.0783 18.5786 18.0609 19 17 19H3"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </svg>
+                            {{ isConverting ? 'Converting...' : 'Convert to Purchase' }}
+                        </button>
+                    </div>
+                </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Edit Order Item Dialog -->
+<ng-template #editOrderItemDialog>
+    <form [formGroup]="addItemForm" (ngSubmit)="saveEditItem()">
+        <div class="dialog-header">
+            <h3>Edit Order Item</h3>
+            <button type="button" class="close-btn" (click)="closeDialog()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div mat-dialog-content class="dialog-body">
+            <div class="paddindSpace">
+                <div class="filter-inputs">
+                    <div class="row rowAllSpaceMain">
+
+                        <div class="col-sm-4 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Quantity</label>
+                                <input type="number" min="0.01" step="0.01" class="form-control"
+                                    formControlName="quantity" />
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Rate</label>
+                                <input type="number" min="0.01" step="0.01" class="form-control"
+                                    formControlName="rate" />
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Sale Rate</label>
+                                <input type="number" min="0.01" step="0.01" class="form-control"
+                                    formControlName="saleRate" />
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">MRP</label>
+                                <input type="number" min="0" step="0.01" class="form-control" formControlName="mrp" />
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Disc %</label>
+                                <input type="number" min="0" max="100" step="0.01" class="form-control"
+                                    formControlName="discountPercent" />
+                            </div>
+                        </div>
+
+                        <!-- Calculated Values Section -->
+                        <div class="col-12 spaceDivBottom1 mainAllSpace">
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <div class="calculated-info">
+                                        <p><span class="label">Cost :</span> <span class="value">₹{{
+                                                formatCurrency(dialogCost) }}</span></p>
+                                        <p><span class="label">Cost Inc :</span> <span class="value">₹{{
+                                                formatCurrency(dialogCostInc) }}</span></p>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 text-end">
+                                    <div class="calculated-info">
+                                        <p><span class="label">GST :</span> <span class="value text-primary">{{
+                                                dialogTaxPercent }}%</span></p>
+                                        <p><span class="label">Tax Amount :</span> <span class="value text-primary">₹{{
+                                                formatCurrency(dialogTaxAmount) }}</span></p>
+                                        <p><span class="label">Discount :</span> <span class="value text-danger">₹{{
+                                                formatCurrency(dialogDiscountAmount) }}</span></p>
+                                        <p><span class="label">Total :</span> <span
+                                                class="value text-success fw-bold">₹{{ formatCurrency(dialogTotal)
+                                                }}</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dialog-actions">
+            <div class="buttonMaxMain">
+                <button type="button" class="bordered-button" (click)="closeDialog()">Cancel</button>
+                <button type="submit" class="main-button">Update Item</button>
+            </div>
+        </div>
+    </form>
+</ng-template>
+
+<!-- Variant Selector Dialog -->
+<ng-template #variantSelectorDialog>
+    <div class="variant-dialog">
+        <div class="variant-dialog-header">
+            <div class="variant-item-image">
+                <img *ngIf="variantDialogItem?.imageUrl" [src]="getImageUrl(variantDialogItem!.imageUrl)"
+                    [alt]="variantDialogItem!.itemName" />
+                <i *ngIf="!variantDialogItem?.imageUrl" class="bi bi-box" style="font-size:2rem; color:#999;"></i>
+            </div>
+            <div class="variant-item-info">
+                <h4>{{ variantDialogItem?.itemName }}</h4>
+                <p class="variant-subtitle">Select variant</p>
+            </div>
+            <button type="button" class="variant-close-btn" (click)="closeDialog()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="variant-dialog-body" *ngIf="variantDialogItem">
+            <div class="variant-list">
+                <div class="variant-option" *ngFor="let v of variantDialogItem.variants; let i = index"
+                    [class.variant-selected]="variantQuantities[v.id] > 0">
+                    <div class="variant-left">
+                        <span class="variant-chip">{{ v.name }}</span>
+                        <span class="variant-price">₹{{ getVariantDisplayPrice(v, variantDialogItem!) | number:'1.2-2' }}</span>
+                    </div>
+                    <div class="variant-qty-controls">
+                        <button class="variant-qty-btn" type="button" (click)="changeVariantQty(v.id, -1)">−</button>
+                        <span class="variant-qty-count">{{ variantQuantities[v.id] || 0 }}</span>
+                        <button class="variant-qty-btn variant-qty-plus" type="button"
+                            (click)="changeVariantQty(v.id, 1)">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="variant-dialog-footer">
+            <button class="variant-add-to-cart-btn" type="button" (click)="addSelectedVariantsToCart()"
+                [disabled]="!hasAnyVariantSelected()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path
+                        d="M6 2L3 6V20C3 20.5304 3.21071 21.0391 3.58579 21.4142C3.96086 21.7893 4.46957 22 5 22H19C19.5304 22 20.0391 21.7893 20.4142 21.4142C20.7893 21.0391 21 20.5304 21 20V6L18 2H6Z"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M3 6H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <path
+                        d="M16 10C16 11.0609 15.5786 12.0783 14.8284 12.8284C14.0783 13.5786 13.0609 14 12 14C10.9391 14 9.92172 13.5786 9.17157 12.8284C8.42143 12.0783 8 11.0609 8 10"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Add to Cart
+            </button>
+        </div>
+    </div>
+</ng-template>
+
+<!-- Quick Add Vendor Modal -->
+<div class="qav-overlay" *ngIf="showQuickAddVendor">
+    <div class="qav-backdrop" (click)="closeQuickAddVendor()"></div>
+    <div class="qav-modal">
+        <div class="qav-header">
+            <div class="qav-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M19 8v6M16 11h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <span>Quick Add Vendor</span>
+        </div>
+        <div class="qav-body">
+            <div class="qav-field">
+                <label class="qav-label">Vendor Name <span class="req">*</span></label>
+                <div class="qav-input-wrap">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="#999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <input type="text" [(ngModel)]="quickVendorName" placeholder="Enter vendor name" class="qav-input"/>
+                </div>
+            </div>
+            <div class="qav-field">
+                <label class="qav-label">Contact Person</label>
+                <div class="qav-input-wrap">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="#999" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="12" cy="7" r="4" stroke="#999" stroke-width="1.5"/>
+                    </svg>
+                    <input type="text" [(ngModel)]="quickVendorContact" placeholder="Enter contact person" class="qav-input"/>
+                </div>
+            </div>
+        </div>
+        <div class="qav-actions">
+            <button type="button" class="qav-cancel-btn" (click)="closeQuickAddVendor()" [disabled]="quickVendorSubmitting">Cancel</button>
+            <button type="button" class="qav-submit-btn"
+                [disabled]="!quickVendorName.trim() || quickVendorSubmitting"
+                (click)="submitQuickAddVendor()">
+                <span *ngIf="!quickVendorSubmitting">Add Vendor</span>
+                <span *ngIf="quickVendorSubmitting">Adding...</span>
+            </button>
+        </div>
+    </div>
+</div>

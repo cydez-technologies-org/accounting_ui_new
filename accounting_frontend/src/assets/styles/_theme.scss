@@ -1,0 +1,242 @@
+/* ========================================
+   THEME SYSTEM - Full Page Color Combos
+======================================== */
+
+:root {
+  --primary-font: "Poppins", sans-serif;
+}
+
+/* ══════════════════════════════════════
+   BLUE THEME (Default)
+══════════════════════════════════════ */
+body.theme-blue,
+body:not(.theme-purple):not(.theme-green) {
+  --primary-color: #3f4156;
+  --primary-light: #eaf1ff;
+  --primary-hover: #1741a6;
+  --primary-gradient: linear-gradient(135deg, #3b82f6, #2563eb);
+  --primary-rgb: 37, 104, 255;
+
+  --bg-body: #eef2ff;
+  --bg-surface: #f8faff;
+  --bg-surface-elevated: #ffffff;
+  --bg-input: #eef2ff;
+  --bg-navbar: linear-gradient(90deg, #1e3a8a, #2563eb);
+
+  --bg-sidebar: #000000;
+  --bg-sidebar-hover: #1a1a1a;
+  --bg-sidebar-submenu: rgba(255, 255, 255, 0.05);
+  --border-sidebar: #1a1a1a;
+
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --text-on-sidebar: #ffffff;
+  --text-sidebar-muted: #e2e8f0;
+  --text-sidebar-label: #cbd5e1;
+  --text-navbar: #ffffff;
+  --font-color: var(--text-primary);
+
+  --border-default: #c7d2fe;
+  --border-light: #dbeafe;
+
+  --card-header-bg: linear-gradient(135deg, #eef2ff, #dbeafe);
+  --card-accent-border: #3b82f6;
+
+  --stat-icon-bg-1: #dbeafe;
+  --stat-icon-color-1: #2563eb;
+  --stat-icon-bg-2: #dcfce7;
+  --stat-icon-color-2: #16a34a;
+  --stat-icon-bg-3: #ede9fe;
+  --stat-icon-color-3: #7c3aed;
+  --stat-icon-bg-4: #ccfbf1;
+  --stat-icon-color-4: #0d9488;
+
+  --shadow-sm: 0 1px 4px rgba(37, 99, 235, 0.1);
+  --shadow-md: 0 4px 16px rgba(37, 99, 235, 0.12);
+
+  --avatar-bg: #3b82f6;
+  --badge-bg: #dbeafe;
+  --badge-color: #2563eb;
+  --table-header-bg: #eef2ff;
+  --table-stripe-bg: #f8faff;
+  --hover-bg: rgba(37, 99, 235, 0.06);
+}
+
+/* ══════════════════════════════════════
+   PURPLE THEME
+══════════════════════════════════════ */
+body.theme-purple {
+  --primary-color: #e7585b;
+  --primary-light: #f3e8ff;
+  --primary-hover: #5b21b6;
+  --primary-gradient: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  --primary-rgb: 124, 58, 237;
+
+  --bg-body: rgba(241, 245, 249, 0.3882352941);
+  --bg-surface: #faf8ff;
+  --bg-surface-elevated: #ffffff;
+  --bg-input: #f0e7ff;
+  --bg-navbar: linear-gradient(90deg, #3b0764, #7c3aed);
+
+  --bg-sidebar: #fe7271;
+  --bg-sidebar-hover: #2d2348;
+  --bg-sidebar-submenu: rgba(0, 0, 0, 0.15);
+  --border-sidebar: #2d2348;
+
+  --text-primary: #1e1533;
+  --text-secondary: #4a3d65;
+  --text-muted: #9f8ec4;
+  --text-on-sidebar: #ffffff;
+  --text-sidebar-muted: #e9e0f7;
+  --text-sidebar-label: #d4c6f0;
+  --text-navbar: #ffffff;
+  --font-color: var(--text-primary);
+
+  --border-default: #d8b4fe;
+  --border-light: #e9d5ff;
+
+  --card-header-bg: linear-gradient(135deg, #f3e8ff, #e9d5ff);
+  --card-accent-border: #8b5cf6;
+
+  --stat-icon-bg-1: #ede9fe;
+  --stat-icon-color-1: #7c3aed;
+  --stat-icon-bg-2: #fce7f3;
+  --stat-icon-color-2: #db2777;
+  --stat-icon-bg-3: #dbeafe;
+  --stat-icon-color-3: #2563eb;
+  --stat-icon-bg-4: #ccfbf1;
+  --stat-icon-color-4: #0d9488;
+
+  --shadow-sm: 0 1px 4px rgba(124, 58, 237, 0.1);
+  --shadow-md: 0 4px 16px rgba(124, 58, 237, 0.12);
+
+  --avatar-bg: #7c3aed;
+  --badge-bg: #ede9fe;
+  --badge-color: #7c3aed;
+  --table-header-bg: #f3e8ff;
+  --table-stripe-bg: #faf8ff;
+  --hover-bg: rgba(124, 58, 237, 0.06);
+}
+
+/* ══════════════════════════════════════
+   GREEN THEME
+══════════════════════════════════════ */
+body.theme-green {
+  --primary-color: #44938e;
+  --primary-light: #ecfdf5;
+  --primary-hover: #047857;
+  --primary-gradient: linear-gradient(135deg, #10b981, #059669);
+  --primary-rgb: 5, 150, 105;
+
+  --bg-body: rgba(241, 245, 249, 0.3882352941);
+  --bg-surface: #f5fdf8;
+  --bg-surface-elevated: #ffffff;
+  --bg-input: #e6f9f0;
+  --bg-navbar: linear-gradient(90deg, #064e3b, #059669);
+
+  --bg-sidebar: #064942;
+  --bg-sidebar-hover: #1a3d2e;
+  --bg-sidebar-submenu: rgba(0, 0, 0, 0.15);
+  --border-sidebar: #1a3d2e;
+
+  --text-primary: #0f2a1f;
+  --text-secondary: #2d5a45;
+  --text-muted: #6ba58e;
+  --text-on-sidebar: #ffffff;
+  --text-sidebar-muted: #d1fae5;
+  --text-sidebar-label: #a7dfc8;
+  --text-navbar: #ffffff;
+  --font-color: var(--text-primary);
+
+  --border-default: #86efac;
+  --border-light: #bbf7d0;
+
+  --card-header-bg: linear-gradient(135deg, #ecfdf5, #d1fae5);
+  --card-accent-border: #10b981;
+
+  --stat-icon-bg-1: #dcfce7;
+  --stat-icon-color-1: #059669;
+  --stat-icon-bg-2: #fef3c7;
+  --stat-icon-color-2: #d97706;
+  --stat-icon-bg-3: #dbeafe;
+  --stat-icon-color-3: #2563eb;
+  --stat-icon-bg-4: #fce7f3;
+  --stat-icon-color-4: #db2777;
+
+  --shadow-sm: 0 1px 4px rgba(5, 150, 105, 0.1);
+  --shadow-md: 0 4px 16px rgba(5, 150, 105, 0.12);
+
+  --avatar-bg: #059669;
+  --badge-bg: #dcfce7;
+  --badge-color: #059669;
+  --table-header-bg: #ecfdf5;
+  --table-stripe-bg: #f5fdf8;
+  --hover-bg: rgba(5, 150, 105, 0.06);
+}
+
+/* ══════════════════════════════════════
+   DARK MODE OVERLAY (works with any theme)
+   Uses higher specificity to override theme colors
+══════════════════════════════════════ */
+body.dark-mode,
+body.theme-blue.dark-mode,
+body.theme-purple.dark-mode,
+body.theme-green.dark-mode {
+  --bg-body: #0f172a;
+  --bg-surface: #1e293b;
+  --bg-surface-elevated: #1e293b;
+  --bg-input: #334155;
+  --bg-navbar: linear-gradient(90deg, #0f172a, #1e293b);
+
+  --bg-sidebar: #0b1120;
+  --bg-sidebar-hover: #1e293b;
+  --bg-sidebar-submenu: rgba(0, 0, 0, 0.25);
+  --border-sidebar: #1e293b;
+
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-on-sidebar: #ffffff;
+  --text-sidebar-muted: #e2e8f0;
+  --text-sidebar-label: #cbd5e1;
+  --text-navbar: #e2e8f0;
+  --font-color: var(--text-primary);
+
+  --border-default: #334155;
+  --border-light: #334155;
+
+  --card-header-bg: #1e293b;
+  --card-accent-border: var(--primary-color);
+
+  --stat-icon-bg-1: rgba(59, 130, 246, 0.15);
+  --stat-icon-bg-2: rgba(16, 185, 129, 0.15);
+  --stat-icon-bg-3: rgba(124, 58, 237, 0.15);
+  --stat-icon-bg-4: rgba(13, 148, 136, 0.15);
+
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+
+  --badge-bg: rgba(255, 255, 255, 0.08);
+  --badge-color: var(--primary-color);
+  --table-header-bg: #1e293b;
+  --table-stripe-bg: #1a2536;
+  --hover-bg: rgba(255, 255, 255, 0.04);
+}
+
+/* ── Base Styles ── */
+* {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--primary-font) !important;
+  background-color:rgba(241, 245, 249, 0.3882352941);
+  color: var(--font-color);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1, h2, h3, p, button {
+  font-family: var(--primary-font);
+}

@@ -1,0 +1,122 @@
+<div class="version-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="custom-header">
+      <div class="content">
+        <h1>Version Control</h1>
+      </div>
+      <div class="action-button-container">
+        <span class="count-badge" *ngIf="!loading">{{ versions.length }} configs</span>
+        <button class="main-button" (click)="openAddForm()" [disabled]="showForm">
+          <i class="bi bi-plus-lg"></i> Add Version
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <span>Loading versions...</span>
+  </div>
+
+  <!-- Add / Edit Form Modal -->
+  <div class="form-overlay" *ngIf="showForm">
+    <div class="form-modal">
+      <div class="form-modal-header">
+        <h3>{{ editingVersion ? 'Edit Version Config' : 'Add Version Config' }}</h3>
+        <button class="modal-close" (click)="closeForm()"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="form-modal-body">
+        <form [formGroup]="versionForm" (ngSubmit)="submitForm()">
+          <div class="form-grid four-col">
+            <div class="form-group">
+              <label class="form-label required">Platform</label>
+              <select class="form-control" formControlName="platform">
+                <option *ngFor="let p of platformOptions" [value]="p">{{ p | titlecase }}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label required">Min Version</label>
+              <input type="text" class="form-control" placeholder="e.g. 1.0.0" formControlName="minVersion" />
+            </div>
+            <div class="form-group">
+              <label class="form-label required">Latest Version</label>
+              <input type="text" class="form-control" placeholder="e.g. 1.2.0" formControlName="latestVersion" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Force Update</label>
+              <div class="toggle-wrapper">
+                <label class="toggle-switch">
+                  <input type="checkbox" formControlName="forceUpdate" />
+                  <span class="toggle-slider"></span>
+                </label>
+                <span class="toggle-label">{{ versionForm.value.forceUpdate ? 'Yes' : 'No' }}</span>
+              </div>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label">Update Message</label>
+              <input type="text" class="form-control" formControlName="updateMessage"
+                placeholder="Message shown to users..." />
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="form-modal-footer">
+        <button type="button" class="bordered-button" (click)="closeForm()" [disabled]="isSaving">Cancel</button>
+        <button type="button" class="main-button" (click)="submitForm()" [disabled]="isSaving">
+          {{ isSaving ? 'Saving...' : (editingVersion ? 'Save Changes' : 'Add Version') }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty state -->
+  <div *ngIf="!loading && versions.length === 0 && !showForm" class="single-container empty-state">
+    <i class="bi bi-phone" style="font-size: 36px; color: #94a3b8;"></i>
+    <h3>No version configs found</h3>
+    <p>Click "Add Version" to create one.</p>
+  </div>
+
+  <!-- Version Cards -->
+  <div class="single-container" *ngIf="!loading && versions.length > 0 && !showForm">
+    <div class="version-grid">
+      <div class="version-card" *ngFor="let version of versions">
+        <div class="v-card-header">
+          <div class="platform-info">
+            <div class="platform-icon">
+              <i class="bi" [ngClass]="getPlatformIcon(version.platform)"></i>
+            </div>
+            <span class="platform-name">{{ version.platform | titlecase }}</span>
+          </div>
+          <button class="edit-btn" title="Edit" (click)="openEditForm(version)">
+            <i class="bi bi-pencil"></i>
+          </button>
+        </div>
+        <div class="v-card-body">
+          <div class="v-row">
+            <span class="v-label">Min Version</span>
+            <span class="v-value">{{ version.minVersion }}</span>
+          </div>
+          <div class="v-row">
+            <span class="v-label">Latest Version</span>
+            <span class="v-value primary">{{ version.latestVersion }}</span>
+          </div>
+          <div class="v-row">
+            <span class="v-label">Force Update</span>
+            <span class="v-value" [class.danger]="version.forceUpdate" [class.success]="!version.forceUpdate">
+              {{ version.forceUpdate ? 'Yes' : 'No' }}
+            </span>
+          </div>
+          <div class="v-row" *ngIf="version.updateMessage">
+            <span class="v-label">Message</span>
+            <span class="v-value muted">{{ version.updateMessage }}</span>
+          </div>
+        </div>
+        <div class="v-card-footer">
+          Updated {{ version.updatedAt | date:'medium' }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

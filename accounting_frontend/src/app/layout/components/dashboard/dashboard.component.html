@@ -1,0 +1,840 @@
+<div class="scrollDashBordMainAll">
+
+    <div class="page-header">
+        <div class="custom-header">
+            <div class="content">
+                <h1>Dashboard</h1>
+            </div>
+            <div class="branch-selector" *ngIf="branches.length > 1">
+                <select class="branch-dropdown" [ngModel]="selectedBranchId" (ngModelChange)="onBranchChange($event)">
+                    <option *ngFor="let branch of branches" [ngValue]="branch.id">{{ branch.branchName }}</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row rowAllSpaceMain">
+        <!-- KOT Module Tiles -->
+        <ng-container *ngIf="isKotModule">
+            <!-- Tile 1: Income -->
+            <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace">
+                <div class="custom-card">
+                    <div class="top-block">
+                        <div class="text-container">
+                            <p>Today's Income</p>
+                            <h4>₹{{ todayIncome.toLocaleString('en-IN', { maximumFractionDigits: 0 }) }}</h4>
+                            <h6 [style.color]="incomeUptrend ? '#28C76F' : '#EA5455'">
+                                {{ incomeUptrend ? '+' : '-' }}{{ incomePercent }}% from yesterday
+                            </h6>
+                        </div>
+                        <div class="image-container">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="#28C76F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Tile 2: Expense -->
+            <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace">
+                <div class="custom-card">
+                    <div class="top-block">
+                        <div class="text-container">
+                            <p>Today's Expense</p>
+                            <h4>₹{{ todayExpense.toLocaleString('en-IN', { maximumFractionDigits: 0 }) }}</h4>
+                            <h6 [style.color]="expenseUptrend ? '#EA5455' : '#28C76F'">
+                                {{ expenseUptrend ? '+' : '-' }}{{ expensePercent }}% from yesterday
+                            </h6>
+                        </div>
+                        <div class="image-container">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <path d="M21 15l-3-3m0 0l-3 3m3-3v6M3 7l3 3m0 0l3-3M6 10V4m5 8h.01M17 8h.01M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke="#EA5455" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Tile 3: Day End Report -->
+            <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace">
+                <div class="custom-card clickable-card" (click)="goToDayEndReport()">
+                    <div class="top-block">
+                        <div class="text-container">
+                            <p>Day End Report</p>
+                            <h4>{{ getTodayFormatted() }}</h4>
+                            <h6>View daily summary →</h6>
+                        </div>
+                        <div class="image-container">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <circle cx="12" cy="12" r="9" stroke="#2563EB" stroke-width="1.5"/>
+                                <path d="M12 6V12L16 14" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Tile 4: KOT Invoices -->
+            <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace">
+                <div class="custom-card clickable-card" (click)="goToKotInvoices()">
+                    <div class="top-block">
+                        <div class="text-container">
+                            <p>KOT Invoices</p>
+                            <h4>₹{{ kotInvoiceTotal.toLocaleString('en-IN', { maximumFractionDigits: 0 }) }}</h4>
+                            <h6>{{ kotInvoiceCount }} invoices today</h6>
+                        </div>
+                        <div class="image-container">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z"
+                                    stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                <path d="M14 2V8H20" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                <path d="M16 13H8" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                <path d="M16 17H8" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                <path d="M10 9H8" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+
+        <!-- Retail Module Tiles (existing) -->
+        <ng-container *ngIf="!isKotModule">
+        <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace">
+            <div class="custom-card">
+                <div class="top-block">
+
+                    <div class="text-container">
+                        <p>Today's Sales</p>
+                        <h4>₹{{ stats.todaysSales.toLocaleString('en-IN', { maximumFractionDigits: 0 }) }}</h4>
+                        <h6 >{{ getPercentageChange('sales') }} from yesterday</h6>
+                    </div>
+                    <div class="image-container bg-blue">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 48 48" fill="none">
+                            <rect x="6" y="8" width="26" height="34" rx="3" fill="#93C5FD"/>
+                            <rect x="10" y="12" width="18" height="26" rx="2" fill="#2563EB"/>
+                            <rect x="14" y="17" width="10" height="2" rx="1" fill="#fff"/>
+                            <rect x="14" y="22" width="7" height="2" rx="1" fill="#BFDBFE"/>
+                            <rect x="14" y="27" width="10" height="2" rx="1" fill="#fff"/>
+                            <rect x="14" y="32" width="5" height="2" rx="1" fill="#BFDBFE"/>
+                            <circle cx="36" cy="36" r="10" fill="#DBEAFE"/>
+                            <path d="M33 36l2 2 4-4" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace">
+            <div class="custom-card clickable-card" (click)="goToDayEndReport()">
+                <div class="top-block">
+
+                    <div class="text-container">
+                        <p>Day End Report</p>
+                        <h4>{{ getTodayFormatted() }}</h4>
+                        <h6>View daily summary →</h6>
+                    </div>
+                    <div class="image-container bg-green">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 48 48" fill="none">
+                            <rect x="4" y="10" width="40" height="32" rx="4" fill="#A7F3D0"/>
+                            <rect x="8" y="14" width="32" height="24" rx="2" fill="#10B981"/>
+                            <rect x="4" y="10" width="40" height="10" rx="4" fill="#059669"/>
+                            <circle cx="16" cy="15" r="2" fill="#fff"/>
+                            <circle cx="32" cy="15" r="2" fill="#fff"/>
+                            <rect x="13" y="26" width="6" height="4" rx="1" fill="#D1FAE5"/>
+                            <rect x="21" y="26" width="6" height="4" rx="1" fill="#fff"/>
+                            <rect x="29" y="26" width="6" height="4" rx="1" fill="#D1FAE5"/>
+                            <rect x="13" y="32" width="6" height="4" rx="1" fill="#fff"/>
+                            <rect x="21" y="32" width="6" height="4" rx="1" fill="#D1FAE5"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace">
+            <div class="custom-card clickable-card" (click)="goToInvoices()">
+                <div class="top-block">
+
+                    <div class="text-container">
+                        <p>Sale Invoices</p>
+                        <h4>{{ stats.totalInvoices }}</h4>
+                        <h6>View all invoices</h6>
+                    </div>
+                    <div class="image-container bg-purple">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 48 48" fill="none">
+                            <rect x="8" y="4" width="28" height="36" rx="3" fill="#C4B5FD"/>
+                            <rect x="12" y="8" width="24" height="28" rx="2" fill="#8B5CF6"/>
+                            <path d="M12 8h16l8 8v20a2 2 0 0 1-2 2H12" fill="#7C3AED"/>
+                            <path d="M28 8v8h8" fill="#C4B5FD"/>
+                            <rect x="16" y="20" width="12" height="2" rx="1" fill="#fff"/>
+                            <rect x="16" y="25" width="8" height="2" rx="1" fill="#DDD6FE"/>
+                            <rect x="16" y="30" width="12" height="2" rx="1" fill="#fff"/>
+                            <circle cx="38" cy="38" r="8" fill="#EDE9FE"/>
+                            <path d="M35 38h6M38 35v6" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace">
+            <div class="custom-card clickable-card" (click)="navigateToHeldCart()">
+                <div class="top-block">
+
+                    <div class="text-container">
+                        <p>Held Carts</p>
+                        <h4>{{ stats.heldCartCount }}</h4>
+                        <h6 class="stockSec">View held carts</h6>
+                    </div>
+                    <div class="image-container bg-orange">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 48 48" fill="none">
+                            <path d="M8 16h32l-3 24H11L8 16z" fill="#F59E0B"/>
+                            <path d="M8 16h32l-1.5 12H9.5L8 16z" fill="#FBBF24"/>
+                            <rect x="6" y="12" width="36" height="6" rx="2" fill="#F97316"/>
+                            <path d="M18 12V8a6 6 0 0 1 12 0v4" stroke="#D97706" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                            <circle cx="20" cy="28" r="2" fill="#FEF3C7"/>
+                            <circle cx="28" cy="28" r="2" fill="#FEF3C7"/>
+                            <rect x="22" y="32" width="4" height="3" rx="1.5" fill="#FEF3C7"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </ng-container>
+    </div>
+
+    <!--  -->
+    <div class="scrollDashBordMain">
+        <div class="row rowAllSpaceMain">
+
+            <!-- ── KOTs ── -->
+            <div class="col-lg-12 spaceDivBottom mainAllSpace" *ngIf="isKotModule">
+                <div class="single-container">
+                    <div class="custom-header">
+                        <div class="kot-header-left">
+                            <h1>KOTs</h1>
+                            <span class="bill-count-badge running-kot-badge" *ngIf="runningKots.length > 0">{{ runningKots.length }}</span>
+                        </div>
+                        <div class="kot-date-filter-wrap">
+                            <input type="date" class="kot-date-filter" [(ngModel)]="kotFromDate" [max]="today" (change)="onKotDateRangeChange()" title="From date">
+                            <span class="kot-date-sep">—</span>
+                            <input type="date" class="kot-date-filter" [(ngModel)]="kotToDate" [min]="kotFromDate" [max]="today" (change)="onKotDateRangeChange()" title="To date">
+                        </div>
+                    </div>
+
+                    <div class="generated-bills-list" *ngIf="!runningKotsLoading">
+                        <table class="bills-table" *ngIf="runningKots.length > 0">
+                            <thead>
+                                <tr>
+                                    <th>KOT No</th>
+                                    <th>Table</th>
+                                    <th>Customer</th>
+                                    <th>Order Type</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Time</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let kot of runningKots">
+                                    <td><span class="bill-kot-no">{{ kot.kotNo }}</span></td>
+                                    <td>{{ kot.tableName || kot.tableNo || '—' }}</td>
+                                    <td>{{ kot.customerName || 'Walk In' }}</td>
+                                    <td>{{ kot.orderTypeName || '—' }}</td>
+                                    <td>{{ kot.items?.length || 0 }}</td>
+                                    <td class="bill-total">₹{{ kot.total | number:'1.2-2' }}</td>
+                                    <td>
+                                        <span *ngIf="kot.status?.toLowerCase() !== 'billed'" class="running-kot-status" [ngClass]="'running-kot-' + kot.status?.toLowerCase()">
+                                            {{ kot.status }}
+                                        </span>
+                                        <span *ngIf="kot.status?.toLowerCase() === 'billed'" class="running-kot-status" [ngClass]="'running-kot-' + (kot.paymentStatus?.toLowerCase() || 'unpaid')">
+                                            {{ kot.paymentStatus || 'Unpaid' }}
+                                        </span>
+                                    </td>
+                                    <td class="bill-time">{{ kot.minutesElapsed }}m ago</td>
+                                    <td>
+                                        <button class="btn-generate-bill"
+                                            *ngIf="kot.status?.toLowerCase() === 'completed'"
+                                            (click)="generateBillForRunningKot(kot)"
+                                            [disabled]="generatingBillKotId === kot.kotId">
+                                            <span *ngIf="generatingBillKotId !== kot.kotId"><i class="bi bi-receipt"></i> Generate Bill</span>
+                                            <span *ngIf="generatingBillKotId === kot.kotId">...</span>
+                                        </button>
+                                        <span *ngIf="kot.status?.toLowerCase() === 'billed'" class="running-kot-status running-kot-billed"><i class="bi bi-check-circle"></i> Billed</span>
+                                        <span *ngIf="kot.status?.toLowerCase() !== 'completed' && kot.status?.toLowerCase() !== 'billed'" style="color:#94a3b8; font-size:12px;">—</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div *ngIf="runningKots.length === 0" style="padding: 30px; text-align: center; color: #999;">
+                            No KOTs for this date
+                        </div>
+                    </div>
+                    <div *ngIf="runningKotsLoading" style="padding: 20px; color: #64748b;">
+                        <span class="spinner-sm"></span> Loading KOTs...
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-12 spaceDivBottom mainAllSpace" *ngIf="isKotModule">
+                <div class="single-container">
+                    <div class="custom-header">
+                        <h1>Generated Bills</h1>
+                        <span class="bill-count-badge" *ngIf="generatedBills.length > 0">{{ generatedBills.length }}</span>
+                    </div>
+
+                    <div class="generated-bills-list" *ngIf="!billsLoading">
+                        <table class="bills-table" *ngIf="generatedBills.length > 0">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>KOT No</th>
+                                    <th>Invoice No</th>
+                                    <th>Table</th>
+                                    <th>Customer</th>
+                                    <th>Order Type</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <ng-container *ngFor="let bill of generatedBills; let bi = index">
+                                    <tr class="bill-row-clickable" (click)="openBill(bill)">
+                                        <td>
+                                            <i class="bi" [ngClass]="expandedBillId === bill.kotId ? 'bi-chevron-down' : 'bi-chevron-right'"
+                                                style="font-size: 12px; color: #94a3b8;"></i>
+                                        </td>
+                                        <td><span class="bill-kot-no">{{ bill.kotNo }}</span></td>
+                                        <td><span class="bill-invoice-no">{{ bill.invoiceNumber || '-' }}</span></td>
+                                        <td>{{ bill.tableName || bill.tableNo || '-' }}</td>
+                                        <td>{{ bill.customerName || 'Walk In' }}</td>
+                                        <td>{{ bill.orderTypeName || '-' }}</td>
+                                        <td>{{ bill.items?.length || 0 }}</td>
+                                        <td class="bill-total">₹{{ bill.total | number:'1.2-2' }}</td>
+                                        <td class="bill-time">{{ bill.minutesElapsed }}m ago</td>
+                                        <td>
+                                            <span class="bill-status-badge" [class]="'bill-status-' + bill.paymentStatus?.toLowerCase()">
+                                                {{ bill.paymentStatus || bill.status }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <!-- Expanded bill details -->
+                                    <tr *ngIf="expandedBillId === bill.kotId" class="bill-expanded-row" (click)="$event.stopPropagation()">
+                                        <td [attr.colspan]="10">
+                                            <div class="bill-expand-container">
+                                                <!-- Error message -->
+                                                <div class="bx-error" *ngIf="settleError">
+                                                    <i class="bi bi-exclamation-circle"></i> {{ settleError }}
+                                                </div>
+
+                                                <!-- Items Section -->
+                                                <div class="bx-section">
+                                                    <div class="bx-section-title"><i class="bi bi-list-ul"></i> Items</div>
+                                                    <div class="bx-items-header">
+                                                        <span class="bx-col-num">#</span>
+                                                        <span class="bx-col-name">Item</span>
+                                                        <span class="bx-col-qty">Qty</span>
+                                                        <span class="bx-col-rate">Rate</span>
+                                                        <span class="bx-col-tax">Tax</span>
+                                                        <span class="bx-col-amount">Total</span>
+                                                        <span class="bx-col-action"></span>
+                                                    </div>
+                                                    <div class="bx-item-row" *ngFor="let item of bill.items; let ii = index">
+                                                        <span class="bx-col-num">{{ ii + 1 }}</span>
+                                                        <span class="bx-col-name">
+                                                            {{ item.itemName }}
+                                                            <span class="bx-item-variant" *ngIf="item.variantName">({{ item.variantName }})</span>
+                                                        </span>
+                                                        <span class="bx-col-qty">
+                                                            <button type="button" class="bx-qty-btn minus"
+                                                                (click)="openCancelItemModal(bi, ii, 1)" title="Remove 1">
+                                                                <i class="bi bi-dash"></i>
+                                                            </button>
+                                                            <span class="bx-qty-val">{{ item.quantity }}</span>
+                                                            <button type="button" class="bx-qty-btn minus"
+                                                                *ngIf="item.quantity >= 2"
+                                                                (click)="openCancelItemModal(bi, ii, 2)" title="Remove 2">
+                                                                <i class="bi bi-dash-lg"></i>
+                                                            </button>
+                                                        </span>
+                                                        <span class="bx-col-rate">₹{{ item.rate | number:'1.2-2' }}</span>
+                                                        <span class="bx-col-tax" [class.zero-tax]="!item.tax || item.tax === 0">
+                                                            <ng-container *ngIf="item.tax > 0">₹{{ item.tax | number:'1.2-2' }}</ng-container>
+                                                            <ng-container *ngIf="!item.tax || item.tax === 0">&mdash;</ng-container>
+                                                        </span>
+                                                        <span class="bx-col-amount">₹{{ (item.rate * item.quantity) + (item.tax ?? 0) | number:'1.2-2' }}</span>
+                                                        <span class="bx-col-action">
+                                                            <button type="button" class="bx-delete-btn"
+                                                                (click)="openCancelItemModal(bi, ii)" title="Remove item">
+                                                                <i class="bi bi-trash3"></i>
+                                                            </button>
+                                                        </span>
+                                                    </div>
+                                                    <div *ngIf="bill.items?.length === 0" class="bx-items-empty">
+                                                        All items have been removed.
+                                                    </div>
+                                                </div>
+
+                                                <!-- Tax Type -->
+                                                <div class="bx-section bx-inline-section">
+                                                    <div class="bx-section-title"><i class="bi bi-receipt"></i> Tax</div>
+                                                    <div class="bx-toggle-group">
+                                                        <button type="button" class="bx-toggle-btn"
+                                                            [class.active]="bill._taxType === 'GST'" (click)="bill._taxType = 'GST'">GST</button>
+                                                        <button type="button" class="bx-toggle-btn"
+                                                            [class.active]="bill._taxType === 'IGST'" (click)="bill._taxType = 'IGST'">IGST</button>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Discount -->
+                                                <div class="bx-section bx-inline-section">
+                                                    <div class="bx-section-title"><i class="bi bi-tag"></i> Discount</div>
+                                                    <div class="bx-discount-row">
+                                                        <div class="bx-discount-input-wrap">
+                                                            <input type="number" [(ngModel)]="bill._discountPercent"
+                                                                placeholder="%" min="0" max="100" class="bx-discount-input"
+                                                                (click)="$event.stopPropagation()"/>
+                                                        </div>
+                                                        <button type="button" class="bx-preset-btn"
+                                                            [class.active]="bill._discountPercent === 5" (click)="setDiscount(bill, 5)">5%</button>
+                                                        <button type="button" class="bx-preset-btn"
+                                                            [class.active]="bill._discountPercent === 10" (click)="setDiscount(bill, 10)">10%</button>
+                                                        <button type="button" class="bx-preset-btn"
+                                                            [class.active]="bill._discountPercent === 15" (click)="setDiscount(bill, 15)">15%</button>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Payment Method -->
+                                                <div class="bx-section bx-inline-section">
+                                                    <div class="bx-section-title"><i class="bi bi-wallet2"></i> Payment</div>
+                                                    <div class="bx-payment-methods">
+                                                        <button *ngFor="let method of paymentMethods" type="button" class="bx-payment-btn"
+                                                            [class.active]="bill._paymentMethod === method || (method === 'Split' && bill._paymentMethod === 'Split Payment')" (click)="selectBillPaymentMethod(bill, method)">
+                                                            <i class="bi" [ngClass]="{
+                                                                'bi-cash-coin': method === 'Cash',
+                                                                'bi-credit-card': method === 'Credit',
+                                                                'bi-diagram-3': method === 'Split'
+                                                            }"></i>
+                                                            {{ method }}
+                                                        </button>
+                                                    </div>
+                                                    <!-- Cash Payment Fields -->
+                                                    <div class="bx-cash-fields" *ngIf="bill._paymentMethod === 'Cash' && showCashFields" (click)="$event.stopPropagation()">
+                                                        <div class="bx-cash-header">
+                                                            <span>Cash Payment</span>
+                                                            <span class="bx-cash-total">Total: ₹{{ getBillTotal(bill) | number:'1.2-2' }}</span>
+                                                        </div>
+                                                        <div class="bx-cash-inputs">
+                                                            <div class="bx-cash-field">
+                                                                <input type="number" [(ngModel)]="bill._cashGiven" placeholder="0.00" min="0" class="bx-cash-input" (input)="updateCashBalance(bill)"/>
+                                                            </div>
+                                                            <div class="bx-cash-field">
+                                                                <input type="text" [value]="'₹ ' + (getCashBalance(bill) | number:'1.2-2')" class="bx-cash-input bx-balance-input" readonly/>
+                                                            </div>
+                                                        </div>
+                                                        <div class="bx-cash-presets">
+                                                            <button type="button" class="bx-cash-preset" (click)="setCashExact(bill)">Exact</button>
+                                                            <button type="button" class="bx-cash-preset" (click)="bill._cashGiven = 40; updateCashBalance(bill)">₹40</button>
+                                                            <button type="button" class="bx-cash-preset" (click)="bill._cashGiven = 50; updateCashBalance(bill)">₹50</button>
+                                                            <button type="button" class="bx-cash-preset" (click)="bill._cashGiven = 100; updateCashBalance(bill)">₹100</button>
+                                                            <button type="button" class="bx-cash-preset" (click)="bill._cashGiven = 500; updateCashBalance(bill)">₹500</button>
+                                                            <button type="button" class="bx-cash-preset" (click)="bill._cashGiven = 1000; updateCashBalance(bill)">₹1k</button>
+                                                        </div>
+                                                    </div>
+                                                    <!-- Split breakdown -->
+                                                    <div class="bx-split-summary" *ngIf="bill._paymentMethod === 'Split Payment' && bill._splitEntries?.length">
+                                                        <span *ngFor="let se of bill._splitEntries">
+                                                            <ng-container *ngIf="se.amount && se.amount > 0">{{ se.method }}: ₹{{ se.amount | number:'1.2-2' }}</ng-container>
+                                                        </span>
+                                                        <button type="button" class="bx-split-edit" (click)="openBillSplitModal(bill)"><i class="bi bi-pencil-square"></i> Edit</button>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Footer: Totals + Settle -->
+                                                <div class="bx-footer">
+                                                    <div class="bx-totals">
+                                                        <span>Sub: ₹{{ bill.subtotal | number:'1.2-2' }}</span>
+                                                        <span>Tax: ₹{{ bill.tax | number:'1.2-2' }}</span>
+                                                        <span *ngIf="getDiscountAmount(bill) > 0">Disc: -₹{{ getDiscountAmount(bill) | number:'1.2-2' }}</span>
+                                                        <span class="bx-grand-total">₹{{ getBillTotal(bill) | number:'1.2-2' }}</span>
+                                                    </div>
+                                                    <button type="button" class="bx-settle-btn"
+                                                        [disabled]="settlingBillId === bill.kotId || !bill.items?.length"
+                                                        (click)="settleBill(bill)">
+                                                        <i class="bi bi-check-circle" *ngIf="settlingBillId !== bill.kotId"></i>
+                                                        <div class="spinner-sm" *ngIf="settlingBillId === bill.kotId"></div>
+                                                        {{ settlingBillId === bill.kotId ? 'Settling...' : 'Settle Bill' }}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </ng-container>
+                            </tbody>
+                        </table>
+
+                        <div *ngIf="generatedBills.length === 0" style="padding: 30px; text-align: center; color: #999;">
+                            No generated bills found
+                        </div>
+                    </div>
+
+                    <div *ngIf="billsLoading" style="padding: 30px; text-align: center; color: #999;">
+                        <div class="spinner-sm"></div>
+                        Loading generated bills...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Takeaway Bills (KOT only) -->
+            <div class="col-lg-12 spaceDivBottom mainAllSpace" *ngIf="isKotModule">
+                <div class="single-container">
+                    <div class="custom-header">
+                        <h1>Takeaway Bills</h1>
+                        <span class="bill-count-badge takeaway-badge" *ngIf="takeawayBills.length > 0">{{ takeawayBills.length }}</span>
+                    </div>
+
+                    <div class="takeaway-bills-grid" *ngIf="!takeawayLoading">
+                        <div class="takeaway-card" *ngFor="let tb of takeawayBills">
+                            <div class="ta-card-header">
+                                <div class="ta-kot-info">
+                                    <span class="ta-kot-no">{{ tb.kotNo }}</span>
+                                    <span class="ta-invoice" *ngIf="tb.invoiceNumber">{{ tb.invoiceNumber }}</span>
+                                </div>
+                                <span class="ta-status-badge pending">Pending</span>
+                            </div>
+                            <div class="ta-card-meta">
+                                <span *ngIf="tb.customerName"><i class="bi bi-person"></i> {{ tb.customerName }}</span>
+                                <span><i class="bi bi-clock"></i> {{ tb.createdAt | date:'shortTime' }}</span>
+                                <span *ngIf="tb.orderTypeName"><i class="bi bi-bag"></i> {{ tb.orderTypeName }}</span>
+                            </div>
+                            <div class="ta-card-items">
+                                <div class="ta-item" *ngFor="let item of tb.items">
+                                    <span class="ta-item-name">{{ item.itemName }}<span class="ta-variant" *ngIf="item.variantName"> ({{ item.variantName }})</span></span>
+                                    <span class="ta-item-qty">x{{ item.quantity }}</span>
+                                </div>
+                                <div *ngIf="!tb.items?.length" class="ta-no-items">No items</div>
+                            </div>
+                            <div class="ta-card-footer">
+                                <span class="ta-total">₹{{ tb.total | number:'1.2-2' }}</span>
+                                <button type="button" class="ta-deliver-btn"
+                                    [disabled]="deliveringKotId === tb.id"
+                                    (click)="markDelivered(tb)">
+                                    <i class="bi bi-check-circle" *ngIf="deliveringKotId !== tb.id"></i>
+                                    <div class="spinner-sm" *ngIf="deliveringKotId === tb.id"></div>
+                                    {{ deliveringKotId === tb.id ? 'Updating...' : 'Delivered' }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div *ngIf="takeawayBills.length === 0" style="padding: 30px; text-align: center; color: #999;">
+                            No pending takeaway bills
+                        </div>
+                    </div>
+
+                    <div *ngIf="takeawayLoading" style="padding: 30px; text-align: center; color: #999;">
+                        <div class="spinner-sm"></div>
+                        Loading takeaway bills...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delivery Bills (KOT only) -->
+            <div class="col-lg-12 spaceDivBottom mainAllSpace" *ngIf="isKotModule">
+                <div class="single-container">
+                    <div class="custom-header">
+                        <h1>Delivery</h1>
+                        <span class="bill-count-badge takeaway-badge" *ngIf="deliveryBills.length > 0">{{ deliveryBills.length }}</span>
+                    </div>
+
+                    <div class="takeaway-bills-grid" *ngIf="!deliveryLoading">
+                        <div class="takeaway-card" *ngFor="let db of deliveryBills">
+                            <div class="ta-card-header">
+                                <div class="ta-kot-info">
+                                    <span class="ta-kot-no">{{ db.kotNo }}</span>
+                                    <span class="ta-invoice" *ngIf="db.invoiceNumber">{{ db.invoiceNumber }}</span>
+                                </div>
+                                <span class="ta-status-badge pending">{{ db.paymentStatus === 'Unpaid' ? 'COD' : 'Pending' }}</span>
+                            </div>
+                            <div class="ta-card-meta">
+                                <span *ngIf="db.customerName"><i class="bi bi-person"></i> {{ db.customerName }}</span>
+                                <span><i class="bi bi-clock"></i> {{ db.createdAt | date:'shortTime' }}</span>
+                                <span><i class="bi bi-truck"></i> Delivery</span>
+                            </div>
+                            <div class="ta-card-items">
+                                <div class="ta-item" *ngFor="let item of db.items">
+                                    <span class="ta-item-name">{{ item.itemName }}<span class="ta-variant" *ngIf="item.variantName"> ({{ item.variantName }})</span></span>
+                                    <span class="ta-item-qty">x{{ item.quantity }}</span>
+                                </div>
+                                <div *ngIf="!db.items?.length" class="ta-no-items">No items</div>
+                            </div>
+                            <div class="ta-card-footer">
+                                <span class="ta-total">₹{{ db.total | number:'1.2-2' }}</span>
+                                <button type="button" class="ta-deliver-btn"
+                                    style="background:#16a34a"
+                                    [disabled]="updatingDeliveryId === db.id"
+                                    (click)="markDeliveryPaidAndCompleted(db)">
+                                    <i class="bi bi-check-circle" *ngIf="updatingDeliveryId !== db.id"></i>
+                                    <div class="spinner-sm" *ngIf="updatingDeliveryId === db.id"></div>
+                                    {{ updatingDeliveryId === db.id ? 'Updating...' : 'Paid & Delivered' }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div *ngIf="deliveryBills.length === 0" style="padding: 30px; text-align: center; color: #999;">
+                            No pending delivery orders
+                        </div>
+                    </div>
+
+                    <div *ngIf="deliveryLoading" style="padding: 30px; text-align: center; color: #999;">
+                        <div class="spinner-sm"></div>
+                        Loading delivery orders...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions (Retail only) -->
+            <div class="col-lg-6 spaceDivBottom mainAllSpace" *ngIf="!isKotModule">
+                <div class="single-container">
+                    <div class="custom-header">
+                        <h1>Recent Transactions</h1>
+                        <a (click)="goToInvoices()" style="cursor:pointer;">View All</a>
+                    </div>
+
+                    <div class="transaction-list">
+                        <div class="transaction-item" *ngFor="let transaction of stats.recentTransactions">
+                            <div class="icon" [class.success]="transaction.isPositive" [class.danger]="!transaction.isPositive">
+                                <span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path
+                                        [attr.d]="transaction.isPositive ? 'M14.4194 5.9973L15.4194 5.9973L15.4194 4.9973L14.4194 4.9973L14.4194 5.9973ZM4.87348 14.129C4.48296 14.5196 4.48296 15.1527 4.87348 15.5432C5.264 15.9338 5.89717 15.9338 6.28769 15.5432L5.58059 14.8361L4.87348 14.129ZM14.4194 13.0684L15.4194 13.0684L15.4194 5.9973L14.4194 5.9973L13.4194 5.9973L13.4194 13.0684L14.4194 13.0684ZM14.4194 5.9973L14.4194 4.9973L7.34835 4.9973L7.34835 5.9973L7.34835 6.9973L14.4194 6.9973L14.4194 5.9973ZM14.4194 5.9973L13.7123 5.2902L4.87348 14.129L5.58059 14.8361L6.28769 15.5432L15.1265 6.70441L14.4194 5.9973Z' : 'M5.58058 14.0027L4.58058 14.0027L4.58058 15.0027L5.58058 15.0027L5.58058 14.0027ZM15.1265 5.87097C15.517 5.48045 15.517 4.84728 15.1265 4.45676C14.736 4.06623 14.1028 4.06623 13.7123 4.45676L14.4194 5.16386L15.1265 5.87097ZM5.58058 6.93163L4.58058 6.93163L4.58058 14.0027L5.58058 14.0027L6.58058 14.0027L6.58058 6.93163L5.58058 6.93163ZM5.58058 14.0027L5.58058 15.0027L12.6516 15.0027L12.6516 14.0027L12.6516 13.0027L5.58058 13.0027L5.58058 14.0027ZM5.58058 14.0027L6.28768 14.7098L15.1265 5.87097L14.4194 5.16386L13.7123 4.45676L4.87347 13.2956L5.58058 14.0027Z'"
+                                        [attr.fill]="transaction.isPositive ? '#28C76F' : '#EA5455'" />
+                                </svg></span>
+                            </div>
+                            <div class="details">
+                                <h4>{{ transaction.name }}</h4>
+                                <p>{{ transaction.type }}</p>
+                            </div>
+                            <div class="successSec">
+                                <div class="amount" [class.success]="transaction.isPositive" [class.danger]="!transaction.isPositive">
+                                    {{ transaction.isPositive ? '+' : '-' }}₹{{ Math.abs(transaction.amount).toLocaleString('en-IN', { maximumFractionDigits: 0 }) }}
+                                </div>
+                                <div class="time">{{ transaction.timeAgo }}</div>
+                            </div>
+                        </div>
+
+                        <div *ngIf="stats.recentTransactions.length === 0" style="padding: 20px; text-align: center; color: #999;">
+                            No recent transactions
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!--  -->
+            <div class="col-lg-6 spaceDivBottom mainAllSpace" *ngIf="!isKotModule">
+                <div class="single-container top-selling-container">
+
+                    <!-- HEADER -->
+                    <div class="custom-header">
+                        <h1>Top-Selling Items <span>({{ topSellingPeriod === 'today' ? 'Today' : topSellingPeriod === 'yesterday' ? 'Yesterday' : 'Last 7 Days' }})</span></h1>
+
+                        <div class="image-container refresh-icon" style="cursor:pointer;" (click)="loadTopSellingItems(topSellingPeriod)">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 19 19"
+                                fill="none">
+                                <path
+                                    d="M9.50001 0.75C14.3326 0.75 18.25 4.66737 18.25 9.5C18.25 14.3326 14.3326 18.25 9.50001 18.25C4.66738 18.25 0.750007 14.3326 0.750007 9.5C0.748585 8.33605 0.980102 7.18358 1.43092 6.11048C1.88174 5.03738 2.54275 4.06534 3.37501 3.25162"
+                                    stroke="#7B7B7B" stroke-width="1.5" stroke-linecap="round" />
+                                <path
+                                    d="M3.375 9.5C3.375 10.7114 3.73423 11.8956 4.40725 12.9029C5.08027 13.9101 6.03687 14.6952 7.15606 15.1588C8.27526 15.6224 9.50679 15.7436 10.6949 15.5073C11.8831 15.271 12.9744 14.6876 13.831 13.831C14.6876 12.9744 15.271 11.8831 15.5073 10.6949C15.7436 9.50679 15.6224 8.27526 15.1588 7.15606C14.6952 6.03687 13.9101 5.08027 12.9029 4.40725C11.8956 3.73423 10.7114 3.375 9.5 3.375"
+                                    stroke="#7B7B7B" stroke-width="1.5" stroke-linecap="round" />
+                                <path
+                                    d="M9.5 13C10.4283 13 11.3185 12.6313 11.9749 11.9749C12.6313 11.3185 13 10.4283 13 9.5C13 8.57174 12.6313 7.6815 11.9749 7.02513C11.3185 6.36875 10.4283 6 9.5 6"
+                                    stroke="#7B7B7B" stroke-width="1.5" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- FILTER TABS -->
+                    <div class="ts-filter-tabs">
+                        <button [class.active]="topSellingPeriod === 'today'" (click)="setTopSellingPeriod('today')">Today</button>
+                        <button [class.active]="topSellingPeriod === 'yesterday'" (click)="setTopSellingPeriod('yesterday')">Yesterday</button>
+                        <button [class.active]="topSellingPeriod === 'lastweek'" (click)="setTopSellingPeriod('lastweek')">Last Week</button>
+                    </div>
+
+                    <!-- LIST ITEMS -->
+                    <div class="item-list">
+                        <div *ngIf="topSellingLoading" style="padding: 20px; text-align: center; color: #999;">
+                            Loading...
+                        </div>
+                        <ng-container *ngIf="!topSellingLoading">
+                            <div class="item" *ngFor="let item of topSellingItems">
+                                <div>
+                                    <h4>{{ item.name }}</h4>
+                                    <p>{{ item.quantity }} units</p>
+                                </div>
+                                <span class="price">₹{{ item.amount.toLocaleString('en-IN', { maximumFractionDigits: 0 }) }}</span>
+                            </div>
+                            <div *ngIf="topSellingItems.length === 0" style="padding: 20px; text-align: center; color: #999;">
+                                No sales data available
+                            </div>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+            <!--  -->
+            <div class="col-lg-12" *ngIf="!isKotModule">
+
+                    <div class="page-header" style="margin-bottom: 15px;">
+                        <div class="custom-header">
+                            <h1>Quick Actions</h1>
+                        </div>
+                    </div>
+
+                    <div class="quickActions">
+
+                        <div class="actionCard" (click)="goToBillingEntry()" style="cursor:pointer;">
+                            <div class="iconBox bg-blue">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M14 2V8H20" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M16 13H8" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M16 17H8" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M10 9H8" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <p>Billing Entry</p>
+                        </div>
+
+                        <div class="actionCard" (click)="goToQuickAdd()" style="cursor:pointer;">
+                            <div class="iconBox bg-green">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <path d="M12 5V19" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M5 12H19" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <rect x="3" y="3" width="18" height="18" rx="3" stroke="#2563EB" stroke-width="1.5"/>
+                                </svg>
+                            </div>
+                            <p>Purchase Entry</p>
+                        </div>
+
+                        <div class="actionCard" (click)="goToPaymentVoucher()" style="cursor:pointer;">
+                            <div class="iconBox bg-purple">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <path d="M3 12.2C3 8.8061 3 7.1087 4.0548 6.0548C5.1096 5.0009 6.8061 5 10.2 5H13.8C17.1939 5 18.8913 5 19.9452 6.0548C20.9991 7.1096 21 8.8061 21 12.2C21 15.5939 21 17.2913 19.9452 18.3452C18.8904 19.3991 17.1939 19.4 13.8 19.4H10.2C6.8061 19.4 5.1087 19.4 4.0548 18.3452C3.0009 17.2904 3 15.5939 3 12.2Z" stroke="#2563EB" stroke-width="1.5"/>
+                                    <path d="M10.2 15.7999H6.6M13.8 15.7999H12.45M3 10.3999H21" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <p>Payment Voucher</p>
+                        </div>
+
+                        <div class="actionCard" (click)="goToReceiptVoucher()" style="cursor:pointer;">
+                            <div class="iconBox bg-orange">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <path d="M17 12.9999H21V18.9999C21 20.1045 20.1046 20.9999 19 20.9999M17 12.9999V18.9999C17 20.1045 17.8954 20.9999 19 20.9999M17 12.9999V5.75695C17 4.85156 17 4.39886 16.8098 4.13634C16.6439 3.90734 16.3888 3.75929 16.1076 3.72885C15.7853 3.69396 15.3923 3.91856 14.6062 4.36776L14.2938 4.54625C14.0045 4.71158 13.8598 4.79426 13.7062 4.82663C13.5702 4.85527 13.4298 4.85527 13.2938 4.82663C13.1402 4.79426 12.9955 4.71158 12.7062 4.54625L10.7938 3.45347C10.5045 3.28814 10.3598 3.20547 10.2062 3.1731C10.0702 3.14445 9.92978 3.14445 9.79383 3.1731C9.64019 3.20547 9.49552 3.28814 9.20618 3.45348L7.29382 4.54625C7.00448 4.71159 6.85981 4.79426 6.70617 4.82663C6.57022 4.85527 6.42978 4.85527 6.29383 4.82663C6.14019 4.79426 5.99552 4.71159 5.70618 4.54625L5.39382 4.36776C4.60772 3.91856 4.21467 3.69396 3.89237 3.72885C3.61123 3.75929 3.35611 3.90734 3.1902 4.13634C3 4.39886 3 4.85156 3 5.75695V16.1999C3 17.88 3 18.7201 3.32698 19.3619C3.6146 19.9263 4.07354 20.3853 4.63803 20.6729C5.27976 20.9999 6.11984 20.9999 7.8 20.9999H19M12 10.4999C11.5 10.3759 10.6851 10.3713 10 10.3759C9.77091 10.3774 9.90941 10.3677 9.6 10.3759C8.79258 10.4011 8.00165 10.7367 8 11.6874C7.99825 12.7002 9 12.9999 10 12.9999C11 12.9999 12 13.2311 12 14.3124C12 15.125 11.1925 15.4811 10.1861 15.599C9.3861 15.599 9 15.6249 8 15.4999M10 15.9999V16.9999M10 8.99986V9.99986" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <p>Receipt Voucher</p>
+                        </div>
+
+                    </div>
+              
+            </div>
+
+
+
+        </div>
+    </div>
+
+</div>
+
+<!-- Cancel Item Modal -->
+<div class="cim-overlay" *ngIf="cancelItemModal">
+    <div class="cim-backdrop" (click)="closeCancelItemModal()"></div>
+    <div class="cim-modal">
+        <div class="cim-header">
+            <div class="cim-icon"><i class="bi bi-exclamation-circle-fill"></i></div>
+            <h3>{{ cancelItemModal.cancelQuantity >= cancelItemModal.quantity ? 'Remove Item' : 'Reduce Quantity' }}</h3>
+            <button type="button" class="cim-close" (click)="closeCancelItemModal()"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="cim-body">
+            <p class="cim-item-name">{{ cancelItemModal.itemName }} <span class="cim-qty">× {{ cancelItemModal.quantity }}</span></p>
+            <p class="cim-subtitle" *ngIf="cancelItemModal.cancelQuantity >= cancelItemModal.quantity">Select a reason for removing this item:</p>
+            <p class="cim-subtitle" *ngIf="cancelItemModal.cancelQuantity < cancelItemModal.quantity">Reducing by <strong>{{ cancelItemModal.cancelQuantity }}</strong>. Select a reason:</p>
+            <div class="cim-reasons">
+                <button *ngFor="let reason of cancelReasons" type="button" class="cim-reason-chip"
+                    [class.active]="cancelItemModal.reason === reason" (click)="selectCancelReason(reason)">
+                    {{ reason }}
+                </button>
+            </div>
+        </div>
+        <div class="cim-actions">
+            <button type="button" class="cim-cancel-btn" (click)="closeCancelItemModal()">Cancel</button>
+            <button type="button" class="cim-confirm-btn" [disabled]="!cancelItemModal.reason || cancelItemSubmitting"
+                (click)="confirmCancelItem()">
+                {{ cancelItemSubmitting ? 'Removing...' : (cancelItemModal.cancelQuantity >= cancelItemModal.quantity ? 'Remove Item' : 'Reduce Qty') }}
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Action Modal -->
+<div class="cim-overlay" *ngIf="confirmModal">
+    <div class="cim-backdrop" (click)="cancelConfirm()"></div>
+    <div class="cim-modal confirm-modal">
+        <div class="cim-header">
+            <div class="cim-icon" style="color: var(--primary-color);"><i class="bi bi-question-circle-fill"></i></div>
+            <h3>{{ confirmModal.title }}</h3>
+            <button type="button" class="cim-close" (click)="cancelConfirm()"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="cim-body">
+            <p class="confirm-message">{{ confirmModal.message }}</p>
+        </div>
+        <div class="cim-actions">
+            <button type="button" class="cim-cancel-btn" (click)="cancelConfirm()">No</button>
+            <button type="button" class="confirm-yes-btn" (click)="confirmAction()">Yes</button>
+        </div>
+    </div>
+</div>
+
+<!-- Split Payment Modal -->
+<div class="split-overlay" *ngIf="showSplitModal">
+    <div class="split-backdrop" (click)="closeSplitModal()"></div>
+    <div class="split-modal">
+        <div class="split-modal-header">
+            <h3><i class="bi bi-arrow-left-right"></i> Split Payment</h3>
+            <button type="button" class="split-close-btn" (click)="closeSplitModal()"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="split-modal-total">
+            Bill Total: <strong>₹{{ splitBill ? getBillTotal(splitBill) : 0 | number:'1.2-2' }}</strong>
+        </div>
+        <div class="split-modal-body">
+            <div class="split-row" *ngFor="let entry of splitEntries">
+                <div class="split-row-label">
+                    <i class="bi" [ngClass]="{
+                        'bi-cash-stack': entry.method === 'Cash',
+                        'bi-credit-card-2-front': entry.method === 'Card',
+                        'bi-phone': entry.method === 'UPI',
+                        'bi-person-lines-fill': entry.method === 'Credit'
+                    }"></i>
+                    {{ entry.method }}
+                </div>
+                <div class="split-row-input">
+                    <span class="rupee-prefix">₹</span>
+                    <input type="number" [(ngModel)]="entry.amount" placeholder="0.00" min="0" autocomplete="off" />
+                </div>
+            </div>
+        </div>
+        <div class="split-modal-remaining" [class.exact]="splitRemaining === 0" [class.over]="splitRemaining < 0">
+            <span *ngIf="splitRemaining > 0.01">Remaining: ₹{{ splitRemaining | number:'1.2-2' }}</span>
+            <span *ngIf="splitRemaining <= 0.01 && splitRemaining >= -0.01"><i class="bi bi-check-circle-fill"></i> Fully allocated</span>
+            <span *ngIf="splitRemaining < -0.01">Over by: ₹{{ (splitRemaining * -1) | number:'1.2-2' }}</span>
+        </div>
+        <div class="split-modal-error" *ngIf="splitError">{{ splitError }}</div>
+        <div class="split-modal-actions">
+            <button type="button" class="split-cancel-btn" (click)="closeSplitModal()">Cancel</button>
+            <button type="button" class="split-confirm-btn" (click)="confirmSplit()" [disabled]="splitRemaining !== 0">
+                <i class="bi bi-check2"></i> Confirm Split
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,115 @@
+<div class="main-section">
+  <div class="page-header">
+    <div class="custom-header">
+      <div class="content">
+        <h1>Stock Transfer</h1>
+      </div>
+      <div class="action-button-container">
+        <button class="main-button" (click)="submitTransfer()" [disabled]="isSaving || addedItems.length === 0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M22 2L11 13" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          {{ isSaving ? 'Transferring...' : ('Transfer' + (addedItems.length > 0 ? ' (' + addedItems.length + ')' : '')) }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="single-container">
+    <!-- Branch selectors -->
+    <form [formGroup]="transferForm">
+      <div class="branch-bar">
+        <div class="branch-field">
+          <label class="form-label">From Store <span class="text-danger">*</span></label>
+          <select class="form-select formMainSelectdiv" formControlName="fromBranchId" (change)="onFromBranchChange()">
+            <option [ngValue]="null">Select Store</option>
+            <option *ngFor="let b of branches" [ngValue]="b.id">{{ b.branchName }}</option>
+          </select>
+        </div>
+
+        <div class="arrow-divider">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div class="branch-field">
+          <label class="form-label">To Store <span class="text-danger">*</span></label>
+          <select class="form-select formMainSelectdiv" formControlName="toBranchId">
+            <option [ngValue]="null">Select Store</option>
+            <option *ngFor="let b of toBranchOptions()" [ngValue]="b.id">{{ b.branchName }}</option>
+          </select>
+        </div>
+
+
+      </div>
+    </form>
+
+    <!-- Search box -->
+    <div class="search-bar-wrap">
+      <div class="search-input-wrap">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <circle cx="11" cy="11" r="8" stroke="#9ca3af" stroke-width="2"/>
+          <path d="M21 21L16.65 16.65" stroke="#9ca3af" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <input class="search-input" type="text" placeholder="Search items..." [(ngModel)]="searchTerm" [disabled]="!transferForm.value.fromBranchId" />
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-wrap" *ngIf="isLoading">
+      <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+      <span>Loading items...</span>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="!isLoading && !transferForm.value.fromBranchId">
+      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none">
+        <path d="M20.3873 7.15811L11.9999 12.0006L3.60913 7.15039" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M12 12V21" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M11 2.57655C11.6188 2.21928 12.3812 2.21928 13 2.57655L19.6603 6.42185C20.2791 6.77912 20.6603 7.43937 20.6603 8.1539V15.8445C20.6603 16.559 20.2791 17.2193 19.6603 17.5766L13 21.4218C12.3812 21.7791 11.6188 21.7791 11 21.4218L4.33972 17.5766C3.72091 17.2193 3.33972 16.559 3.33972 15.8445V8.1539C3.33972 7.43937 3.72091 6.77912 4.33972 6.42185L11 2.57655Z" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p>Select a source store to load items</p>
+    </div>
+
+    <!-- Item list -->
+    <div class="item-list" *ngIf="!isLoading && transferForm.value.fromBranchId">
+      <div class="item-card" *ngFor="let item of filteredItems">
+        <div class="item-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M20.3873 7.15811L11.9999 12.0006L3.60913 7.15039" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 12V21" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M11 2.57655C11.6188 2.21928 12.3812 2.21928 13 2.57655L19.6603 6.42185C20.2791 6.77912 20.6603 7.43937 20.6603 8.1539V15.8445C20.6603 16.559 20.2791 17.2193 19.6603 17.5766L13 21.4218C12.3812 21.7791 11.6188 21.7791 11 21.4218L4.33972 17.5766C3.72091 17.2193 3.33972 16.559 3.33972 15.8445V8.1539C3.33972 7.43937 3.72091 6.77912 4.33972 6.42185L11 2.57655Z" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="item-info">
+          <div class="item-name">{{ item.itemName }}</div>
+          <div class="item-meta">{{ item.category }} &bull; Stock: {{ item.availableStock }}</div>
+        </div>
+        <div class="item-action">
+          <!-- Qty stepper when added -->
+          <div class="qty-stepper" *ngIf="item.added">
+            <button class="stepper-btn" (click)="decrement(item)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M5 12H19" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <span class="qty-value">{{ item.qty }}</span>
+            <button class="stepper-btn" (click)="increment(item)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M12 5V19M5 12H19" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <!-- Add button -->
+          <button class="add-btn" *ngIf="!item.added" (click)="addItem(item)">Add</button>
+        </div>
+      </div>
+
+      <div class="empty-search" *ngIf="filteredItems.length === 0">
+        <p>No items match "{{ searchTerm }}"</p>
+      </div>
+    </div>
+  </div>
+</div>

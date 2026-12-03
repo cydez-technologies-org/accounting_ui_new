@@ -1,0 +1,11 @@
+<div class="layout-wrapper" [class.sidebar-collapsed]="isSidebarCollapsed">
+  <!-- Sidebar -->
+  <app-sidebar [isOpen]="isSidebarOpen" [isCollapsed]="isSidebarCollapsed" (closeSidebar)="toggleSidebar()" (toggleCollapse)="toggleSidebarCollapse()"></app-sidebar>
+
+  <!-- Main Content -->
+  <app-navbar [isSidebarCollapsed]="isSidebarCollapsed" (menuToggle)="toggleSidebar()" (expandSidebar)="toggleSidebarCollapse()"></app-navbar>
+
+  <div class="content-area">
+    <router-outlet></router-outlet>
+  </div>
+</div>

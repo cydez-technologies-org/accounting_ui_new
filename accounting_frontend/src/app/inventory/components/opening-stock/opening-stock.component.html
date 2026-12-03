@@ -1,0 +1,169 @@
+<div class="main-section">
+    <div class="page-header">
+
+    <div class="custom-header">
+
+        <div class="content">
+            <h1>Opening Stock</h1>
+        </div>
+        <div class="action-button-container">
+            <label class="bordered-button" style="margin-bottom:0;cursor:pointer;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path
+                        d="M13.7004 7.41602C16.7004 7.67435 17.9254 9.21602 17.9254 12.591V12.6993C17.9254 16.4243 16.4337 17.916 12.7087 17.916H7.28368C3.55868 17.916 2.06702 16.4243 2.06702 12.6993V12.591C2.06702 9.24102 3.27535 7.69935 6.22535 7.42435"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M10 2.08309V11.5664" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <path d="M12.792 9.70833L10.0003 12.5L7.20862 9.70833" stroke="currentColor" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Import From Excel
+                <input type="file" accept=".xlsx,.xls" style="display:none" (change)="importExcel($event)" [disabled]="isLocked" />
+            </label>
+            <button class="main-button" (click)="saveOpeningStock()" [disabled]="isLocked">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path
+                        d="M13.3334 17.5V16.25C13.3334 14.6063 13.3334 13.7844 12.8794 13.2312C12.7963 13.1299 12.7034 13.0371 12.6022 12.954C12.049 12.5 11.2271 12.5 9.58337 12.5C7.93963 12.5 7.11776 12.5 6.56459 12.954C6.46332 13.0371 6.37046 13.1299 6.28735 13.2312C5.83337 13.7844 5.83337 14.6063 5.83337 16.25V17.5"
+                        stroke="white" stroke-width="1.5" />
+                    <path d="M5.83337 6.66602H10" stroke="white" stroke-width="1.5" stroke-linecap="round" />
+                    <path
+                        d="M2.5 8.5C2.5 5.67157 2.5 4.25736 3.37868 3.37868C4.25736 2.5 5.67157 2.5 8.5 2.5H13.3382C13.747 2.5 13.9514 2.5 14.1351 2.57612C14.3189 2.65224 14.4634 2.79676 14.7525 3.08579L16.9142 5.24755C17.2032 5.53658 17.3478 5.68109 17.4239 5.86486C17.5 6.04863 17.5 6.25301 17.5 6.66176V11.5C17.5 14.3284 17.5 15.7426 16.6213 16.6213C15.7426 17.5 14.3284 17.5 11.5 17.5H8.5C5.67157 17.5 4.25736 17.5 3.37868 16.6213C2.5 15.7426 2.5 14.3284 2.5 11.5V8.5Z"
+                        stroke="white" stroke-width="1.5" />
+                </svg>Save Opening Stock
+            </button>
+        </div>
+    </div>
+    </div>
+    <!--  -->
+      <div class="quote-note">
+        <i class="bi bi-info-circle"></i>
+        Note: Delivery Note reduces inventory. Create Sales Invoice later if billing is required.
+    </div>
+    <!--  -->
+    <div class="row rowAllSpaceMain">
+        <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace">
+            <div class="custom-card">
+                <div class="top-block">
+
+                    <div class="text-container">
+                        <p>Total Items</p>
+                        <h4>{{ totalItems }}</h4>
+                    </div>
+                    <div class="image-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M20.3873 7.15811L11.9999 12.0006L3.60913 7.15039" stroke="#2563EB"
+                                stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M12 12V21" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <path
+                                d="M11 2.57655C11.6188 2.21928 12.3812 2.21928 13 2.57655L19.6603 6.42185C20.2791 6.77912 20.6603 7.43937 20.6603 8.1539V15.8445C20.6603 16.559 20.2791 17.2193 19.6603 17.5766L13 21.4218C12.3812 21.7791 11.6188 21.7791 11 21.4218L4.33972 17.5766C3.72091 17.2193 3.33972 16.559 3.33972 15.8445V8.1539C3.33972 7.43937 3.72091 6.77912 4.33972 6.42185L11 2.57655Z"
+                                stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M8.5 4.5L16 9" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace">
+            <div class="custom-card">
+                <div class="top-block">
+
+                    <div class="text-container">
+                        <p>Total Units</p>
+                        <h4>{{ totalUnits }} Units</h4>
+                    </div>
+                    <div class="image-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <g clip-path="url(#clip0_439_1719)">
+                                <path
+                                    d="M14.676 10.434V11.514H16.206V13.386H14.568C14.376 14.454 13.908 15.27 13.164 15.834C12.42 16.386 11.334 16.662 9.906 16.662V17.382C9.906 17.85 9.996 18.216 10.176 18.48C10.356 18.732 10.668 18.858 11.112 18.858C11.532 18.858 11.832 18.732 12.012 18.48C12.192 18.228 12.282 17.85 12.282 17.346H15.126C15.078 18.558 14.718 19.5 14.046 20.172C13.386 20.844 12.432 21.18 11.184 21.18C9.84 21.18 8.808 20.832 8.088 20.136C7.38 19.428 7.026 18.372 7.026 16.968V14.646C8.274 14.646 9.192 14.622 9.78 14.574C10.38 14.514 10.824 14.4 11.112 14.232C11.412 14.052 11.61 13.77 11.706 13.386H6.684V11.514H11.796V10.434H6.684V8.364H16.206V10.434H14.676Z"
+                                    fill="#2563EB" />
+                            </g>
+                            <defs>
+                                <clipPath id="clip0_439_1719">
+                                    <rect width="24" height="24" fill="white" />
+                                </clipPath>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace">
+            <div class="custom-card">
+                <div class="top-block">
+
+                    <div class="text-container">
+                        <p>Total Stock Value</p>
+                        <h4>₹{{ totalValue | number }}</h4>
+                    </div>
+                    <div class="image-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M17 13.0006H21V19.0006C21 20.1052 20.1046 21.0006 19 21.0006M17 13.0006V19.0006C17 20.1052 17.8954 21.0006 19 21.0006M17 13.0006V5.75768C17 4.85229 17 4.39959 16.8098 4.13707C16.6439 3.90807 16.3888 3.76002 16.1076 3.72958C15.7853 3.69469 15.3923 3.91929 14.6062 4.36849L14.2938 4.54698C14.0045 4.71231 13.8598 4.79499 13.7062 4.82736C13.5702 4.856 13.4298 4.856 13.2938 4.82736C13.1402 4.79499 12.9955 4.71231 12.7062 4.54698L10.7938 3.4542C10.5045 3.28887 10.3598 3.2062 10.2062 3.17383C10.0702 3.14518 9.92978 3.14518 9.79383 3.17383C9.64019 3.2062 9.49552 3.28887 9.20618 3.45421L7.29382 4.54698C7.00448 4.71232 6.85981 4.79499 6.70617 4.82736C6.57022 4.856 6.42978 4.856 6.29383 4.82736C6.14019 4.79499 5.99552 4.71232 5.70618 4.54698L5.39382 4.36849C4.60772 3.91929 4.21467 3.69469 3.89237 3.72958C3.61123 3.76002 3.35611 3.90807 3.1902 4.13707C3 4.39959 3 4.85229 3 5.75768V16.2006C3 17.8807 3 18.7208 3.32698 19.3626C3.6146 19.927 4.07354 20.386 4.63803 20.6736C5.27976 21.0006 6.11984 21.0006 7.8 21.0006H19M12 10.5006C11.5 10.3766 10.6851 10.372 10 10.3766C9.77091 10.3781 9.90941 10.3684 9.6 10.3766C8.79258 10.4018 8.00165 10.7374 8 11.6881C7.99825 12.7009 9 13.0006 10 13.0006C11 13.0006 12 13.2318 12 14.3131C12 15.1257 11.1925 15.4818 10.1861 15.5997C9.3861 15.5997 9 15.6256 8 15.5006M10 16.0006V17.0006M10 9.00059V10.0006"
+                                stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace">
+            <div class="custom-card">
+                <div class="top-block">
+
+                    <div class="text-container">
+                        <p>Avg Cost Per Unit</p>
+                        <h4>₹{{ avgCost }}</h4>
+                    </div>
+                    <div class="image-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M4.336 9.36C4.336 8.42133 4.60267 7.70667 5.136 7.216C5.66933 6.71467 6.368 6.464 7.232 6.464C8.08533 6.464 8.77333 6.71467 9.296 7.216C9.82933 7.70667 10.096 8.42133 10.096 9.36C10.096 10.2987 9.82933 11.0133 9.296 11.504C8.77333 11.9947 8.08533 12.24 7.232 12.24C6.368 12.24 5.66933 11.9947 5.136 11.504C4.60267 11.0133 4.336 10.2987 4.336 9.36ZM16.192 6.624L10.224 18H6.832L12.8 6.624H16.192ZM7.2 8.528C6.83733 8.528 6.656 8.80533 6.656 9.36C6.656 9.904 6.83733 10.176 7.2 10.176C7.392 10.176 7.536 10.1067 7.632 9.968C7.73867 9.82933 7.792 9.62667 7.792 9.36C7.792 9.08267 7.73867 8.87467 7.632 8.736C7.536 8.59733 7.392 8.528 7.2 8.528ZM12.928 15.264C12.928 14.3253 13.1947 13.6107 13.728 13.12C14.2613 12.6187 14.9547 12.368 15.808 12.368C16.672 12.368 17.3653 12.6187 17.888 13.12C18.4107 13.6107 18.672 14.3253 18.672 15.264C18.672 16.2027 18.4107 16.9227 17.888 17.424C17.3653 17.9147 16.672 18.16 15.808 18.16C14.9547 18.16 14.2613 17.9147 13.728 17.424C13.1947 16.9227 12.928 16.2027 12.928 15.264ZM15.792 14.432C15.4187 14.432 15.232 14.7093 15.232 15.264C15.232 15.8187 15.4187 16.096 15.792 16.096C15.9733 16.096 16.112 16.0267 16.208 15.888C16.3147 15.7493 16.368 15.5413 16.368 15.264C16.368 14.9973 16.3147 14.7947 16.208 14.656C16.112 14.5067 15.9733 14.432 15.792 14.432Z"
+                                fill="#2563EB" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--  -->
+
+    <div class="single-container">
+        <div class="custom-header searchBtn">
+            <div class="search-box d-flex align-items-center">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search items, sales..." />
+            </div>
+            <button class="bordered-button"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                    viewBox="0 0 20 20" fill="none">
+                    <g clip-path="url(#clip0_438_3328)">
+                        <path
+                            d="M10 18.75C14.8325 18.75 18.75 14.8325 18.75 10C18.75 5.16751 14.8325 1.25 10 1.25C5.16751 1.25 1.25 5.16751 1.25 10C1.25 14.8325 5.16751 18.75 10 18.75Z"
+                            stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M6.25 10H13.75" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M10 6.25V13.75" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </g>
+                    <defs>
+                        <clipPath id="clip0_438_3328">
+                            <rect width="20" height="20" fill="white" />
+                        </clipPath>
+                    </defs>
+                </svg>Add Item</button>
+        </div>
+        <!--  -->
+        <div class="receipt-value-grid-container">
+            <ag-grid-angular class="ag-theme-quartz receipt-value-grid" [rowData]="rowData" [columnDefs]="columnDefs"
+                [defaultColDef]="defaultColDef" [rowHeight]="56"  style="width: 100%; height: 100%;">
+            </ag-grid-angular>
+        </div>
+
+    </div>
+
+</div>

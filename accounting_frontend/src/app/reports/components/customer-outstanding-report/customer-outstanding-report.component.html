@@ -1,0 +1,142 @@
+<div class="main-section">
+  <div class="page-header">
+    <div class="custom-header">
+      <div class="content">
+        <h1>Customer Outstanding Report</h1>
+      </div>
+      <div class="action-button-container">
+        <button class="bordered-button" (click)="exportToExcel()">Export
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M13.7004 7.41797C16.7004 7.6763 17.9254 9.21797 17.9254 12.593V12.7013C17.9254 16.4263 16.4337 17.918 12.7087 17.918H7.28368C3.55868 17.918 2.06702 16.4263 2.06702 12.7013V12.593C2.06702 9.24297 3.27535 7.7013 6.22535 7.4263" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M10 12.4989V3.01562" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12.792 4.8737L10.0003 2.08203L7.20862 4.8737" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="single-container">
+    <div class="filter-inputs">
+      <div class="row rowAllSpaceMain">
+
+        <!-- Branch -->
+        <div class="col-sm-2 spaceDivBottom mainAllSpace">
+          <div class="form-group">
+            <label class="form-label">Branch</label>
+            <select name="branchId" class="form-select fomMainSelectdiv" [(ngModel)]="selectedBranchId">
+              <option [ngValue]="null">All Branches</option>
+              <option *ngFor="let branch of branches" [ngValue]="branch.id">{{branch.branchName}}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Customer -->
+        <div class="col-sm-3 spaceDivBottom mainAllSpace">
+          <div class="form-group">
+            <label class="form-label">Customer</label>
+            <select name="customerId" class="form-select fomMainSelectdiv" [(ngModel)]="selectedCustomerId">
+              <option [ngValue]="null">All Customers</option>
+              <option *ngFor="let c of customers" [ngValue]="c.id">{{c.name}}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- From Date -->
+        <div class="col-sm-2 spaceDivBottom mainAllSpace">
+          <div class="form-group">
+            <label class="form-label">From Date</label>
+            <input type="date" class="form-control" [(ngModel)]="fromDate" />
+          </div>
+        </div>
+
+        <!-- To Date -->
+        <div class="col-sm-2 spaceDivBottom mainAllSpace">
+          <div class="form-group">
+            <label class="form-label">To Date</label>
+            <input type="date" class="form-control" [(ngModel)]="toDate" />
+          </div>
+        </div>
+
+        <div class="col-auto spaceDivBottom mainAllSpace d-flex align-items-end">
+          <button class="bordered-button" (click)="applyFilter()">Apply</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row rowAllSpaceMain">
+      <div class="col-xl-4 col-lg-4 col-sm-6 mainAllSpace">
+        <div class="custom-card">
+          <div class="top-block">
+            <div class="text-container">
+              <p>Total Records</p>
+              <h4>{{totalRecords}}</h4>
+            </div>
+            <div class="image-container">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="9" cy="7" r="4" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-4 col-lg-4 col-sm-6 mainAllSpace">
+        <div class="custom-card">
+          <div class="top-block secondCardSec">
+            <div class="text-container">
+              <p>Total Outstanding</p>
+              <h4>₹{{totalOutstanding | number:'1.2-2'}}</h4>
+            </div>
+            <div class="image-container secondCardImage">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="14" viewBox="0 0 24 14" fill="none">
+                <path d="M22.75 12.75L12.75 2.74987L7.75 7.75023L0.75 0.75" stroke="#FFB547" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid -->
+    <div class="custom-header" style="margin-top: 16px;">
+      <h1>Customer Outstanding Report</h1>
+      <p *ngIf="totalRecords > 0">{{totalRecords}} results</p>
+    </div>
+    <div class="inventory-grid-container">
+      <ag-grid-angular class="ag-theme-quartz interface-table"
+        [rowData]="rowData"
+        [columnDefs]="columnDefs"
+        [defaultColDef]="defaultColDef"
+        [rowHeight]="54"
+        (gridReady)="onGridReady($event)"
+        style="width: 100%; height: 100%;">
+      </ag-grid-angular>
+    </div>
+
+    <!-- Pagination -->
+    <div class="table-footer">
+      <p>Showing {{ startItem }} - {{ endItem }} of {{ totalFilteredCount }} items</p>
+      <div class="pagination-controls">
+        <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none"><path d="M3.75 6.75L0.75 3.75L3.75 0.75" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+        <button *ngFor="let page of getPageNumbers()" [class.active]="page === currentPage" (click)="goToPage(page)">{{ page }}</button>
+        <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none"><path d="M0.75 6.75L3.75 3.75L0.75 0.75" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+      </div>
+      <div class="rows-per-page">
+        <span>Rows per page</span>
+        <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
+          <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+        </select>
+      </div>
+    </div>
+
+  </div>
+</div>

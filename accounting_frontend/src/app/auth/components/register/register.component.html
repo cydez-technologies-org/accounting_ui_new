@@ -1,0 +1,161 @@
+<div class="register-container">
+
+    <!-- LEFT PANEL -->
+    <div class="left-box">
+        <div class="brand">{{ brandingService.companyName }} <span class="line"></span><i class="bi bi-three-dots"></i></div>
+
+        <div class="left-content">
+            <h1>Create Your<br> Account</h1>
+            <p>Where Orders Flow, Stock Stays In Check, And<br>Business Keeps Cooking.</p>
+            <div class="decor-star"><i class="bi bi-three-dots-vertical"></i><svg xmlns="http://www.w3.org/2000/svg"
+                    width="39" height="39" viewBox="0 0 39 39" fill="none">
+                    <path fill-rule="evenodd" clip-rule="evenodd"
+                        d="M0 19.0142C14.4929 20.4688 18.1857 31.9873 19.0142 38.0284C20.4688 23.5355 31.9873 19.8427 38.0284 19.0142C31.9873 18.1857 20.4688 14.4929 19.0142 0C18.1857 6.04108 14.4929 17.5596 0 19.0142Z"
+                        fill="white" />
+                </svg><i class="bi bi-three-dots-vertical"></i></div>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+
+        <div class="fixed-top-section">
+            <div class="top-links">
+                <a [routerLink]="['/auth/login']">Sign in</a>
+                <a class="active">Register</a>
+            </div>
+            <h2>Create Your Account <span>!</span></h2>
+        </div>
+
+        <div class="form-wrapper">
+
+            <form [formGroup]="registerForm" (ngSubmit)="submit()">
+                <div *ngIf="apiError" class="status-banner error">{{ apiError }}</div>
+                <div *ngIf="apiSuccess" class="status-banner success">{{ apiSuccess }}</div>
+                <div *ngIf="otpMessage" class="status-banner success">{{ otpMessage }}</div>
+
+                <div class="two-col-grid">
+                    <!-- Full Name -->
+                    <div class="field-col">
+                        <div class="input-group"
+                            [ngClass]="{ invalid: registerForm.controls.fullName.touched && registerForm.controls.fullName.invalid }">
+                            <input type="text" placeholder="Full Name" formControlName="fullName" autocomplete="name">
+                        </div>
+                        <div class="error-text"
+                            *ngIf="registerForm.controls.fullName.touched && registerForm.controls.fullName.invalid">Your name is required.</div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="field-col">
+                        <div class="input-group"
+                            [ngClass]="{ invalid: registerForm.controls.email.touched && registerForm.controls.email.invalid }">
+                            <input type="email" placeholder="Email" formControlName="email" autocomplete="email">
+                        </div>
+                        <div class="error-text"
+                            *ngIf="registerForm.controls.email.touched && registerForm.controls.email.invalid">Provide a valid email.</div>
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="field-col">
+                        <div class="input-group with-button"
+                            [ngClass]="{ invalid: registerForm.controls.phone.touched && registerForm.controls.phone.invalid }">
+                            <input type="tel" placeholder="Phone Number" formControlName="phone" autocomplete="tel"
+                                maxlength="10" (keypress)="$event.charCode >= 48 && $event.charCode <= 57" (paste)="$event.preventDefault()">
+                            <button type="button" class="otp-btn" (click)="sendOtp()" [disabled]="isSendingOtp || otpCountdown > 0">
+                                {{ isSendingOtp ? 'Sending...' : otpCountdown > 0 ? 'Resend (' + otpCountdown + 's)' : 'Send OTP' }}
+                            </button>
+                        </div>
+                        <div class="error-text"
+                            *ngIf="registerForm.controls.phone.touched && registerForm.controls.phone.invalid">
+                            <ng-container *ngIf="registerForm.controls.phone.errors?.['required']">Phone number is required.</ng-container>
+                            <ng-container *ngIf="registerForm.controls.phone.errors?.['pattern']">Please enter a valid 10-digit phone number.</ng-container>
+                        </div>
+                    </div>
+
+                    <!-- OTP -->
+                    <div class="field-col">
+                        <div class="input-group"
+                            [ngClass]="{ invalid: registerForm.controls.otp.touched && registerForm.controls.otp.invalid }">
+                            <input type="text" placeholder="Enter OTP" formControlName="otp" autocomplete="one-time-code" maxlength="6">
+                        </div>
+                        <div class="error-text"
+                            *ngIf="registerForm.controls.otp.touched && registerForm.controls.otp.invalid">Enter the 6-digit OTP.</div>
+                    </div>
+
+                    <!-- State -->
+                    <div class="field-col">
+                        <div class="input-group"
+                            [ngClass]="{ invalid: registerForm.controls.state.touched && registerForm.controls.state.invalid }">
+                            <input type="text" placeholder="State" formControlName="state" autocomplete="address-level1">
+                        </div>
+                        <div class="error-text"
+                            *ngIf="registerForm.controls.state.touched && registerForm.controls.state.invalid">State is required.</div>
+                    </div>
+
+                    <!-- Store Name -->
+                    <div class="field-col">
+                        <div class="input-group">
+                            <input type="text" placeholder="Store Name" formControlName="storeName" autocomplete="organization">
+                        </div>
+                    </div>
+
+                    <!-- Store Location -->
+                    <div class="field-col">
+                        <div class="input-group"
+                            [ngClass]="{ invalid: registerForm.controls.storeLocation.touched && registerForm.controls.storeLocation.invalid }">
+                            <input type="text" placeholder="Store Location" formControlName="storeLocation" autocomplete="address-level2">
+                        </div>
+                        <div class="error-text"
+                            *ngIf="registerForm.controls.storeLocation.touched && registerForm.controls.storeLocation.invalid">Store location is required.</div>
+                    </div>
+
+                    <!-- Referral Code -->
+                    <div class="field-col">
+                        <div class="input-group">
+                            <input type="text" placeholder="Referral Code (Optional)" formControlName="referralCode" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="field-col">
+                        <div class="input-group"
+                            [ngClass]="{ invalid: registerForm.controls.password.touched && registerForm.controls.password.invalid }">
+                            <input [type]="showPassword ? 'text' : 'password'" placeholder="Password" formControlName="password" autocomplete="new-password">
+                            <span class="icon" (click)="showPassword = !showPassword" style="cursor: pointer;">
+                                <i class="bi" [ngClass]="showPassword ? 'bi-eye' : 'bi-eye-slash'"></i>
+                            </span>
+                        </div>
+                        <div class="error-text"
+                            *ngIf="registerForm.controls.password.touched && registerForm.controls.password.invalid">Use at least 6 characters.</div>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="field-col">
+                        <div class="input-group"
+                            [ngClass]="{ invalid: registerForm.controls.confirmPassword.touched && registerForm.controls.confirmPassword.invalid }">
+                            <input [type]="showConfirmPassword ? 'text' : 'password'" placeholder="Confirm Password" formControlName="confirmPassword" autocomplete="new-password">
+                            <span class="icon" (click)="showConfirmPassword = !showConfirmPassword" style="cursor: pointer;">
+                                <i class="bi" [ngClass]="showConfirmPassword ? 'bi-eye' : 'bi-eye-slash'"></i>
+                            </span>
+                        </div>
+                        <div class="error-text"
+                            *ngIf="registerForm.controls.confirmPassword.touched && registerForm.controls.confirmPassword.hasError('required')">Confirm your password.</div>
+                        <div class="error-text"
+                            *ngIf="registerForm.controls.confirmPassword.touched && registerForm.controls.confirmPassword.hasError('mismatch')">Passwords must match.</div>
+                    </div>
+                </div>
+            </form>
+
+        </div>
+
+        <div class="fixed-bottom-section">
+            <button class="submit-btn" type="button" (click)="submit()" [disabled]="isSubmitting || !otpSent">
+                {{ isSubmitting ? 'Creating account…' : 'Sign Up' }}
+            </button>
+            <div class="bottom-link">
+                Already have an account? <a [routerLink]="['/auth/login']">Sign In</a>
+            </div>
+        </div>
+    </div>
+
+</div>

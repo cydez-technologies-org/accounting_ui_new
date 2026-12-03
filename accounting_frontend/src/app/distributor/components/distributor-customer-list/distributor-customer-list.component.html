@@ -1,0 +1,164 @@
+<div class="page-header">
+  <div class="custom-header">
+    <div class="content">
+      <h1>Customers</h1>
+      <span class="count-badge" *ngIf="!loading">{{ filteredCustomers.length }} <span class="count-label">of {{ customers.length }}</span></span>
+    </div>
+    <div class="action-button-container">
+      <button type="button" class="bordered-button" (click)="exportCustomers()">
+        <i class="fas fa-download"></i>
+        <span>Export</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="loading" class="loading-state">
+  <div class="loading-spinner"></div>
+  <p>Loading customers...</p>
+</div>
+
+<div *ngIf="errorMessage && !loading" class="error-state">
+  <div class="error-icon">
+    <i class="fas fa-exclamation-triangle"></i>
+  </div>
+  <p>{{ errorMessage }}</p>
+  <button class="main-button" (click)="loadCustomers()">Retry</button>
+</div>
+
+<div class="single-container " *ngIf="!loading && !errorMessage">
+  <div class="filter-toolbar">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input
+        type="text"
+        placeholder="Search by name, email, store, dealer..."
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()" />
+    </div>
+    <div class="filter-right">
+      <select class="filter-select" [(ngModel)]="filterStatus" (ngModelChange)="applyFilters()">
+        <option value="">All Status</option>
+        <option value="Active">Active</option>
+        <option value="Trial">Trial</option>
+        <option value="Expired">Expired</option>
+        <option value="Unassigned">Unassigned (Referral Only)</option>
+      </select>
+      <div class="date-range">
+        <input type="date" class="date-input" [(ngModel)]="dateFrom" (change)="applyFilters()" title="From date" />
+        <span class="date-sep">—</span>
+        <input type="date" class="date-input" [(ngModel)]="dateTo" (change)="applyFilters()" title="To date" />
+        <button *ngIf="dateFrom || dateTo" class="clear-dates-btn" (click)="clearDates()" title="Clear dates">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="customer-table-wrapper">
+  <table class="customer-table">
+    <thead>
+      <tr>
+        <th class="col-customer">Customer</th>
+        <th class="col-store">Store</th>
+        <th class="col-contact">Contact</th>
+        <th class="col-source">Source</th>
+        <th class="col-dealer">Dealer / Referral</th>
+        <th class="col-status">Status</th>
+        <th class="col-refcode">Referral Code</th>
+        <th class="col-expires">Expires</th>
+        <th class="col-created">Created</th>
+        <th class="col-actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let customer of filteredCustomers; let i = index">
+        <td>
+          <div class="cell-person">
+            <div class="avatar">
+              {{ (customer.fullName || '?').charAt(0).toUpperCase() }}
+            </div>
+            <div class="person-info">
+              <div class="name">{{ customer.fullName || '—' }}</div>
+              <div class="sub" *ngIf="customer.customerCode">{{ customer.customerCode }}</div>
+            </div>
+          </div>
+        </td>
+        <td><span class="cell-text">{{ customer.storeName || '—' }}</span></td>
+        <td>
+          <div class="person-info">
+            <div class="name">{{ customer.email || '—' }}</div>
+            <div class="sub" *ngIf="customer.phoneNumber">{{ customer.phoneNumber }}</div>
+          </div>
+        </td>
+        <td>
+          <span class="source-badge" [ngClass]="{
+            'source-assignment': customer.source === 'Dealer Assignment',
+            'source-dealer-ref': customer.source === 'Dealer Referral',
+            'source-customer-ref': customer.source === 'Customer Referral'
+          }">
+            <i [class]="customer.source === 'Dealer Assignment' ? 'fas fa-handshake' : (customer.source === 'Dealer Referral' ? 'fas fa-building' : 'fas fa-users')"></i>
+            {{ customer.source || 'Dealer Assignment' }}
+          </span>
+        </td>
+        <td>
+          <div class="dealer-cell">
+            <div *ngIf="customer.referredByName" class="referral-group">
+              <span class="ref-type-tag" [ngClass]="customer.referralType === 'Dealer' ? 'tag-dealer' : 'tag-customer'">
+                <i [class]="customer.referralType === 'Dealer' ? 'fas fa-building' : 'fas fa-user'"></i>
+                {{ customer.referralType }} Referral
+              </span>
+              <span class="ref-name">{{ customer.referredByName }}</span>
+            </div>
+            <div *ngIf="!customer.referredByName" class="referral-group">
+              <span class="ref-type-tag tag-direct">
+                <i class="fas fa-store"></i> Direct
+              </span>
+              <span class="ref-name">{{ customer.dealerName || '—' }}</span>
+              <span class="executive-name" *ngIf="customer.executiveName">via {{ customer.executiveName }}</span>
+            </div>
+          </div>
+        </td>
+        <td>
+          <span class="status-badge" [ngClass]="getStatusClass(customer.subscriptionStatus || '')">
+            <span class="status-dot"></span>
+            {{ customer.subscriptionStatus || 'Unassigned' }}
+          </span>
+        </td>
+        <td>
+          <code *ngIf="customer.referredByInviteCode" class="invite-code">{{ customer.referredByInviteCode }}</code>
+          <span *ngIf="!customer.referredByInviteCode" class="text-muted-placeholder">—</span>
+        </td>
+        <td>
+          <span class="expires-cell" [ngClass]="getExpiresClass(customer.subscriptionEndDate || customer.trialEndDate)">
+            {{ getDaysRemaining(customer.subscriptionEndDate || customer.trialEndDate) }}
+          </span>
+        </td>
+        <td><span class="date-cell">{{ customer.createdAt | date:'MMM d, yyyy' }}</span></td>
+        <td class="col-actions">
+          <button
+            class="btn-toggle-status"
+            [class.is-active]="customer.isActive !== false"
+            [class.is-inactive]="customer.isActive === false"
+            (click)="toggleCustomerStatus(customer)"
+            [title]="customer.isActive !== false ? 'Deactivate customer' : 'Activate customer'">
+            <i [class]="customer.isActive !== false ? 'fas fa-toggle-on' : 'fas fa-toggle-off'"></i>
+            {{ customer.isActive !== false ? 'Active' : 'Inactive' }}
+          </button>
+        </td>
+      </tr>
+      <tr *ngIf="filteredCustomers.length === 0">
+        <td colspan="10" class="empty-cell">
+          <div class="empty-state">
+            <div class="empty-icon">
+              <i class="fas fa-user-friends"></i>
+            </div>
+            <div class="empty-title">No customers found</div>
+            <div class="empty-subtitle">Customers will appear here when users are onboarded through your dealers</div>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</div>

@@ -1,0 +1,174 @@
+<div class="distributor-container">
+  <!-- Header -->
+  <div class="dist-page-header">
+    <div class="custom-header">
+      <div class="content">
+        <h1>Distributors</h1>
+      </div>
+      <div class="action-button-container">
+        <button class="main-button" (click)="openAddForm()">
+          <i class="bi bi-plus-lg"></i> Add Distributor
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    <i class="fas fa-check-circle"></i> {{ successMessage }}
+  </div>
+  <div *ngIf="errorMessage" class="alert alert-error">
+    <i class="fas fa-exclamation-circle"></i> {{ errorMessage }}
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <span>Loading distributors...</span>
+  </div>
+
+  <div class="single-container" *ngIf="!loading && !showForm">
+    <!-- Search / Filters -->
+    <div class="filters-row" *ngIf="distributors.length > 0">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input
+          type="text"
+          placeholder="Search by company, email, contact, location..."
+          [(ngModel)]="searchText"
+          (input)="filterDistributors()">
+      </div>
+      <div class="search-info" *ngIf="searchText">
+        Found {{ filteredDistributors.length }} of {{ distributors.length }} distributors
+      </div>
+    </div>
+
+    <!-- Empty states -->
+    <div *ngIf="distributors.length === 0 && !searchText" class="empty-state">
+      <div class="empty-icon-box"><i class="bi bi-building"></i></div>
+      <h3>No distributors found</h3>
+      <p>Click "Add Distributor" to create one.</p>
+    </div>
+
+    <div *ngIf="distributors.length > 0 && filteredDistributors.length === 0 && searchText" class="empty-state">
+      <div class="empty-icon-box"><i class="bi bi-search"></i></div>
+      <h3>No distributors match "{{ searchText }}"</h3>
+      <p><a class="clear-link" (click)="clearSearch()">Clear search</a></p>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap" *ngIf="distributors.length > 0 && filteredDistributors.length > 0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Distributor</th>
+            <th>Contact</th>
+            <th>Phone</th>
+            <th>Contact Phone</th>
+            <th>Location</th>
+            <th>Business Type</th>
+            <th>Dealers</th>
+            <th>Customers</th>
+            <th>Domain</th>
+            <th>Registered</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let distributor of paginatedDistributors; let i = index">
+            <td>
+              <div class="distributor-cell">
+                <div class="avatar" [style.background]="getAvatarColor(i)">
+                  {{ (distributor.companyName || '?').charAt(0).toUpperCase() }}
+                </div>
+                <div class="distributor-info">
+                  <div class="distributor-name">{{ distributor.companyName }}</div>
+                  <div class="distributor-email">{{ distributor.email || '—' }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="cell-text">{{ distributor.contactPersonName || '—' }}</span>
+            </td>
+            <td>
+              <span class="cell-text">{{ distributor.phoneNumber || '—' }}</span>
+            </td>
+            <td>
+              <span class="cell-text">{{ distributor.contactPersonPhone || '—' }}</span>
+            </td>
+            <td>
+              <span class="cell-text">{{ distributor.location || '—' }}</span>
+            </td>
+            <td>
+              <span class="type-pill" *ngIf="distributor.businessType">{{ distributor.businessType }}</span>
+              <span class="text-muted" *ngIf="!distributor.businessType">—</span>
+            </td>
+            <td>
+              <span class="count-badge dealer">{{ distributor.dealerCount || 0 }}</span>
+            </td>
+            <td>
+              <span class="count-badge customer">{{ distributor.customerCount || 0 }}</span>
+            </td>
+            <td>
+              <span class="domain-text" *ngIf="distributor.domain">{{ distributor.domain }}</span>
+              <span class="text-muted" *ngIf="!distributor.domain">—</span>
+            </td>
+            <td>
+              <span class="date-text">{{ distributor.createdDate | date: 'mediumDate' }}</span>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button class="btn-action btn-edit" (click)="openEditForm(distributor)" title="Edit">
+                  <i class="fas fa-pen"></i>
+                </button>
+                <button class="btn-action btn-delete" (click)="deleteDistributor(distributor.id, distributor.companyName)" title="Delete">
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div class="pagination-bar" *ngIf="totalPages > 1">
+        <div class="pagination-info">
+          Showing {{ ((currentPage - 1) * pageSize) + 1 }}–{{ Math.min(currentPage * pageSize, filteredDistributors.length) }} of {{ filteredDistributors.length }}
+        </div>
+        <div class="pagination-controls">
+          <button class="pg-btn" [disabled]="currentPage === 1" (click)="changePage(1)" title="First">
+            <i class="fas fa-angle-double-left"></i>
+          </button>
+          <button class="pg-btn" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)" title="Previous">
+            <i class="fas fa-angle-left"></i>
+          </button>
+          <button *ngFor="let page of getPageNumbers()"
+                  class="pg-btn"
+                  [class.active]="page === currentPage"
+                  (click)="changePage(page)">
+            {{ page }}
+          </button>
+          <button class="pg-btn" [disabled]="currentPage === totalPages" (click)="changePage(currentPage + 1)" title="Next">
+            <i class="fas fa-angle-right"></i>
+          </button>
+          <button class="pg-btn" [disabled]="currentPage === totalPages" (click)="changePage(totalPages)" title="Last">
+            <i class="fas fa-angle-double-right"></i>
+          </button>
+        </div>
+        <div class="page-size-selector">
+          <label>Rows:</label>
+          <select [(ngModel)]="pageSize" (change)="changePageSize(pageSize)">
+            <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-distributor-form
+    *ngIf="showForm"
+    [distributor]="editingDistributor"
+    (onClose)="closeForm()"
+    (onSuccess)="onFormSuccess($event)">
+  </app-distributor-form>
+</div>

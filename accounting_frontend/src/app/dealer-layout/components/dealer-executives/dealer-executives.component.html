@@ -1,0 +1,122 @@
+<div class="page-header">
+  <div class="custom-header">
+    <div class="content">
+      <h1>Executives</h1>
+      <p>{{ filteredRowData.length }} total executives</p>
+    </div>
+    <div class="action-button-container">
+      <button type="button" class="bordered-button" (click)="exportExecutives()">
+        <i class="bi bi-download"></i>
+        <span>Export</span>
+      </button>
+      <button type="button" class="main-button" (click)="openAddExecutiveModal()">
+        <i class="bi bi-plus-lg"></i>
+        <span>Add Executive</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="single-container exec-table-wrapper" (click)="closeMenu()">
+  <div class="filter-toolbar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="text" placeholder="Search name, ID, phone, email..." [(ngModel)]="searchText" (ngModelChange)="applyFilters()" />
+    </div>
+    <div class="dropdown-box">
+      <select [(ngModel)]="statusFilter" (ngModelChange)="applyFilters()">
+        <option value="">All Status</option>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+    </div>
+  </div>
+
+  <table class="exec-table">
+    <thead>
+      <tr>
+        <th class="col-executive">EXECUTIVE</th>
+        <th class="col-id">ID</th>
+        <th class="col-status">STATUS</th>
+        <th class="col-customers">CUSTOMERS</th>
+        <th class="col-active">ACTIVE</th>
+        <th class="col-trial">TRIAL</th>
+        <th class="col-sales">SALES MTD</th>
+        <th class="col-last-month">LAST MONTH</th>
+        <th class="col-conversions">TRIAL &rarr; PAID</th>
+        <th class="col-last-active">LAST ACTIVE</th>
+        <th class="col-actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let exec of filteredRowData; let i = index">
+        <td class="col-executive">
+          <div class="cell-person">
+            <div class="avatar" [style.background]="getAvatarBg(exec.initials)" [style.color]="getAvatarColor(exec.initials)">
+              {{ exec.initials }}
+            </div>
+            <div class="person-info">
+              <div class="name">{{ exec.name }}</div>
+              <div class="sub">{{ exec.city }}</div>
+            </div>
+          </div>
+        </td>
+        <td class="col-id">{{ exec.id }}</td>
+        <td class="col-status">
+          <span class="status-badge" [ngClass]="exec.status?.toLowerCase() === 'inactive' ? 'status-inactive' : 'status-active'">
+            {{ exec.status }}
+          </span>
+        </td>
+        <td class="col-customers">{{ exec.customers }}</td>
+        <td class="col-active">{{ exec.active }}</td>
+        <td class="col-trial">{{ exec.trial }}</td>
+        <td class="col-sales bold-value">{{ formatCurrency(exec.salesMtd) }}</td>
+        <td class="col-last-month bold-value">{{ formatCurrency(exec.lastMonth) }}</td>
+        <td class="col-conversions">
+          <span class="conversion-pill">{{ exec.conversions }}</span>
+        </td>
+        <td class="col-last-active">{{ exec.lastActive }}</td>
+        <td class="col-actions">
+          <button class="actions-btn" type="button" (click)="toggleMenu(i, $event)">
+            <i class="bi bi-three-dots"></i>
+          </button>
+
+          <div class="action-menu" *ngIf="openMenuRowIndex === i" [class.open-upward]="menuOpenUpward"
+            (click)="$event.stopPropagation()">
+            <button type="button" class="menu-item" (click)="onView(exec)">
+              <i class="bi bi-eye"></i>
+              <span>View</span>
+            </button>
+            <button type="button" class="menu-item" (click)="onEdit(exec)">
+              <i class="bi bi-pencil"></i>
+              <span>Edit</span>
+            </button>
+            <button type="button" class="menu-item" (click)="onAssignCustomers(exec)">
+              <i class="bi bi-person-plus"></i>
+              <span>Assign Customers</span>
+            </button>
+            <button type="button" class="menu-item danger" (click)="onDeactivate(exec)">
+              <i class="bi bi-x-circle"></i>
+              <span>Deactivate</span>
+            </button>
+          </div>
+        </td>
+      </tr>
+      <tr *ngIf="filteredRowData.length === 0">
+        <td colspan="11" class="empty-cell">
+          <div class="empty-state">
+            <div class="empty-icon">
+              <i class="bi bi-people"></i>
+            </div>
+            <div class="empty-title">No executives found</div>
+            <div class="empty-subtitle">Try adjusting your search or filters, or add a new executive to get started.</div>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<app-executive-form *ngIf="showModal" [executiveId]="selectedExecutiveId" (onClose)="closeModal()"
+  (onSave)="onFormSave()">
+</app-executive-form>

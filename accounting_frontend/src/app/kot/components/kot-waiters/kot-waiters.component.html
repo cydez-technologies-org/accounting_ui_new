@@ -1,0 +1,130 @@
+<div class="waiters-page">
+
+  <!-- Header -->
+  <div class="waiters-header">
+    <div class="header-title">
+      <i class="bi bi-person-badge"></i>
+      <h1>Waiters</h1>
+    </div>
+    <button class="add-btn" type="button" (click)="toggleForm()">
+      <i [class]="showForm ? 'bi bi-x-lg' : 'bi bi-plus-lg'"></i>
+      {{ showForm ? 'Cancel' : 'Add New Waiter' }}
+    </button>
+  </div>
+
+  <!-- Add waiter form -->
+  <div class="form-card" *ngIf="showForm">
+    <div class="form-card-title">New User</div>
+    <form [formGroup]="form" (ngSubmit)="submitForm()" novalidate>
+      <div class="form-row">
+        <div class="form-group" [class.has-error]="f['fullName'].invalid && f['fullName'].touched">
+          <label>Full Name <span class="req">*</span></label>
+          <input type="text" formControlName="fullName" placeholder="e.g. Rahul Kumar" class="form-input"
+            [class.invalid]="f['fullName'].invalid && f['fullName'].touched" />
+          <span class="error-text"
+            [style.visibility]="(f['fullName'].invalid && f['fullName'].touched) ? 'visible' : 'hidden'">
+            <ng-container *ngIf="f['fullName'].errors?.['required']">Full name is required.</ng-container>
+            <ng-container *ngIf="f['fullName'].errors?.['minlength']">Minimum 2 characters required.</ng-container>
+          </span>
+        </div>
+        <div class="form-group" [class.has-error]="f['email'].invalid && f['email'].touched">
+          <label>Email <span class="req">*</span></label>
+          <input type="email" formControlName="email" placeholder="waiter@example.com" class="form-input"
+            [class.invalid]="f['email'].invalid && f['email'].touched" />
+          <span class="error-text"
+            [style.visibility]="(f['email'].invalid && f['email'].touched) ? 'visible' : 'hidden'">
+            <ng-container *ngIf="f['email'].errors?.['required']">Email is required.</ng-container>
+            <ng-container *ngIf="f['email'].errors?.['email']">Please enter a valid email.</ng-container>
+          </span>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" [class.has-error]="f['password'].invalid && f['password'].touched">
+          <label>Password <span class="req">*</span></label>
+          <div class="password-wrapper">
+            <input [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Min 6 characters" class="form-input"
+              [class.invalid]="f['password'].invalid && f['password'].touched" />
+            <button type="button" class="eye-btn" (click)="showPassword = !showPassword" tabindex="-1">
+              <i [class]="showPassword ? 'bi bi-eye' : 'bi bi-eye-slash'"></i>
+            </button>
+          </div>
+          <span class="error-text"
+            [style.visibility]="(f['password'].invalid && f['password'].touched) ? 'visible' : 'hidden'">
+            <ng-container *ngIf="f['password'].errors?.['required']">Password is required.</ng-container>
+            <ng-container *ngIf="f['password'].errors?.['minlength']">Minimum 6 characters required.</ng-container>
+          </span>
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" formControlName="phone" placeholder="Optional" class="form-input" />
+        </div>
+      </div>
+
+      <div class="feedback success" *ngIf="formSuccess">
+        <i class="bi bi-check-circle-fill"></i> {{ formSuccess }}
+      </div>
+      <div class="feedback error" *ngIf="formError">
+        <i class="bi bi-exclamation-circle-fill"></i> {{ formError }}
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="cancel-btn" (click)="toggleForm()">Cancel</button>
+        <button type="submit" class="submit-btn" [disabled]="isSubmitting">
+          <span *ngIf="isSubmitting" class="spinner-sm"></span>
+          {{ isSubmitting ? 'Creating…' : 'Create User' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="state-box">
+    <div class="spinner"></div>
+    <p>Loading waiters…</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="!isLoading && loadError" class="state-box error">
+    <i class="bi bi-exclamation-circle"></i>
+    <p>{{ loadError }}</p>
+    <button class="retry-btn" type="button" (click)="loadWaiters()">Retry</button>
+  </div>
+
+  <!-- Empty -->
+  <div *ngIf="!isLoading && !loadError && waiters.length === 0" class="state-box">
+    <i class="bi bi-person-badge" style="font-size:40px; color:#cbd5e1;"></i>
+    <p>No waiters added yet.<br>Click <strong>Add New Waiter</strong> to get started.</p>
+  </div>
+
+  <!-- Waiter list -->
+  <div class="waiter-list" *ngIf="!isLoading && !loadError && waiters.length > 0">
+    <div class="waiter-card" *ngFor="let w of waiters" [class.inactive]="!w.isActive">
+      <div class="waiter-avatar">
+        <i class="bi bi-person-fill"></i>
+      </div>
+      <div class="waiter-info">
+        <p class="waiter-name">{{ w.fullName }}</p>
+        <p class="waiter-email">{{ w.email }}</p>
+        <p class="waiter-phone" *ngIf="w.phone">{{ w.phone }}</p>
+      </div>
+      <div class="waiter-status">
+        <span class="status-badge" [class.active]="w.isActive" [class.inactive-badge]="!w.isActive">
+          {{ w.isActive ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+      <div class="waiter-actions">
+        <button
+          type="button"
+          class="toggle-btn"
+          [class.deactivate]="w.isActive"
+          [class.activate]="!w.isActive"
+          (click)="toggleStatus(w)"
+          [title]="w.isActive ? 'Deactivate waiter' : 'Activate waiter'">
+          <i [class]="w.isActive ? 'bi bi-toggle-on' : 'bi bi-toggle-off'"></i>
+          {{ w.isActive ? 'Deactivate' : 'Activate' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,176 @@
+<div class="main-section">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="custom-header">
+            <div class="content">
+                <h1>Payment Voucher</h1>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voucher Form -->
+     <div class="scrollDivMain">
+   <div class="row rowAllSpaceMain">
+        <!-- Left Column: Payment Details -->
+        <div class="col-md-12 spaceDivBottom mainAllSpace">
+            <div class="single-container" [formGroup]="voucherForm">
+                <div class="custom-header">
+                    <h1>Payment Details</h1>
+                </div>
+                <div class="filter-inputs">
+                    <div class="row rowAllSpaceMain">
+
+                        <!-- Branch -->
+                        <div class="col-sm-4  mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Branch <span class="required">*</span></label>
+                                <select formControlName="branchId" class="form-select fomMainSelectdiv"
+                                    (change)="onBranchChange()">
+                                    <option [ngValue]="null" disabled>Select Branch</option>
+                                    <option *ngFor="let branch of branches" [ngValue]="branch.id">
+                                        {{ branch.branchName }}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Voucher Date -->
+                        <div class="col-sm-4 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Voucher Date <span class="required">*</span></label>
+                                <input type="date" formControlName="voucherDate" class="form-control" />
+                            </div>
+                        </div>
+
+                        <!-- Remarks -->
+                        <div class="col-sm-4 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Remarks</label>
+                                <input type="text" formControlName="remarks" class="form-control"
+                                    placeholder="Enter remarks (optional)" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Mode -->
+                <div class="payment-container">
+                    <p class="title">Payment Mode</p>
+                    <div class="payment-options">
+                        <button class="payment-card" [class.active]="paymentMethod === 'Cash'"
+                            (click)="selectPaymentMethod('Cash')">
+                            Cash
+                        </button>
+                        <button class="payment-card" [class.active]="paymentMethod === 'Bank'"
+                            (click)="selectPaymentMethod('Bank')">
+                            Bank
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Payment Entries -->
+        <div class="col-md-12 spaceDivBottom mainAllSpace">
+            <div class="single-container">
+                <div class="custom-header">
+                    <h1>Payment Entries</h1>
+                </div>
+
+                <!-- Ledger Filter -->
+                <div class="filter-inputs">
+                    <div class="row rowAllSpaceMain">
+                        <div class="col-sm-3  mainAllSpace">
+                            <div class="form-group">
+                                <select [(ngModel)]="ledgerFilterType" class="form-select fomMainSelectdiv"
+                                    (change)="onLedgerFilterChange()">
+                                    <option value="all">All</option>
+                                    <option value="vendor">Vendor</option>
+                                    <option value="customer">Customer</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Entry Cards -->
+                <div class="entries-section">
+                    <div class="entry-card" *ngFor="let entry of entries; let i = index">
+                        <div class="entry-header">
+                            <span class="entry-title">Entry {{ i + 1 }}</span>
+                            <button class="remove-entry-btn" *ngIf="entries.length > 1"
+                                (click)="removeEntry(entry.id)">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="#EA5455" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="filter-inputs">
+                            <div class="row rowAllSpaceMain">
+                                <!-- Ledger -->
+                                <div class="col-sm-4 spaceDivBottom1 mainAllSpace">
+                                    <div class="form-group">
+                                        <label class="form-label">Ledger <span class="required">*</span></label>
+                                        <select [(ngModel)]="entry.ledgerId"
+                                            class="form-select fomMainSelectdiv">
+                                            <option [ngValue]="null" disabled>Select Ledger</option>
+                                            <option *ngFor="let ledger of ledgers" [ngValue]="ledger.id">
+                                                {{ ledger.title }}
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Narration -->
+                                <div class="col-sm-4 spaceDivBottom1 mainAllSpace">
+                                    <div class="form-group">
+                                        <label class="form-label">Narration</label>
+                                        <input type="text" [(ngModel)]="entry.narration" class="form-control"
+                                            placeholder="Enter narration (optional)" />
+                                    </div>
+                                </div>
+
+                                <!-- Amount -->
+                                <div class="col-sm-4 spaceDivBottom1 mainAllSpace">
+                                    <div class="form-group">
+                                        <label class="form-label">Amount <span class="required">*</span></label>
+                                        <input type="number" [(ngModel)]="entry.amount" class="form-control"
+                                            placeholder="₹ 0.00" min="0" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add Entry Button -->
+                    <div class="add-entry-container">
+                        <button class="add-entry-btn" (click)="addEntry()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            Add Entry
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <div class="save-section">
+                    <button class="main-button" (click)="savePayment()" [disabled]="voucherForm.invalid || isSaving">
+                        <i class="bi bi-check2"></i>
+                        Save Payment ₹{{ totalAmount | number:'1.2-2' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+     </div>
+ 
+</div>

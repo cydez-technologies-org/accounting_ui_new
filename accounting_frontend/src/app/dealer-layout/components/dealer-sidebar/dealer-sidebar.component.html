@@ -1,0 +1,75 @@
+<aside class="dealer-sidebar sidebar-container" [class.mobile-open]="isOpen">
+  <div class="sidebar-header">
+    <div class="brand-avatar" *ngIf="!brandingService.fullLogoUrl">{{ brandingService.companyName.charAt(0) }}</div>
+    <img *ngIf="brandingService.fullLogoUrl" [src]="brandingService.fullLogoUrl" alt="Logo" class="brand-logo">
+    <div class="brand-meta">
+      <p class="brand-title">{{ brandingService.companyName }}</p>
+      <p class="dealer-company-name" *ngIf="dealerCompanyName">{{ dealerCompanyName }}</p>
+      <span class="brand-subtitle">Dealer Workspace</span>
+    </div>
+    <button class="close-btn d-md-none" type="button" (click)="closeSidebar.emit()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a class="nav-item" routerLinkActive="active" [routerLink]="['/dealer/dashboard']" (click)="closeSidebar.emit()">
+      <i class="bi bi-grid-1x2-fill"></i>
+      <span>Dashboard</span>
+    </a>
+
+    <a class="nav-item" routerLinkActive="active" [routerLink]="['/dealer/customers']" (click)="closeSidebar.emit()">
+      <i class="bi bi-people"></i>
+      <span>Customers</span>
+    </a>
+
+    <a class="nav-item" routerLinkActive="active" [routerLink]="['/dealer/executives']" (click)="closeSidebar.emit()">
+      <i class="bi bi-person-badge"></i>
+      <span>Executives</span>
+    </a>
+
+    <div class="nav-group collapsible" [class.open]="keyManagementOpen">
+      <button class="nav-item toggler" type="button" (click)="toggleKeyManagement()">
+        <div class="toggler-label">
+          <i class="bi bi-key"></i>
+          <span>Key Management</span>
+        </div>
+        <i class="bi" [ngClass]="keyManagementOpen ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+      </button>
+
+      <ul class="sub-menu" [class.open]="keyManagementOpen">
+        <li>
+          <a class="sub-nav-item" routerLinkActive="active" [routerLink]="['/dealer/key-management/overview']" (click)="closeSidebar.emit()">
+            <i class="bi bi-grid-3x3-gap"></i>
+            <span>Overview</span>
+          </a>
+        </li>
+        <li>
+          <a class="sub-nav-item" routerLinkActive="active" [routerLink]="['/dealer/key-management/ledger']" (click)="closeSidebar.emit()">
+            <i class="bi bi-journal-text"></i>
+            <span>Key Ledger</span>
+          </a>
+        </li>
+        <li>
+          <a class="sub-nav-item" routerLinkActive="active" [routerLink]="['/dealer/key-management/insights']" (click)="closeSidebar.emit()">
+            <i class="bi bi-graph-up-arrow"></i>
+            <span>Key Insights</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <a class="nav-item" routerLinkActive="active" [routerLink]="['/dealer/sales-report']" (click)="closeSidebar.emit()">
+      <i class="bi bi-currency-rupee"></i>
+      <span>Sales Report</span>
+    </a>
+
+    <!-- Reports hidden for now -->
+    <!--
+    <a class="nav-item" routerLinkActive="active" [routerLink]="['/dealer/reports']" (click)="closeSidebar.emit()">
+      <i class="bi bi-bar-chart"></i>
+      <span>Reports</span>
+    </a>
+    -->
+  </nav>
+</aside>

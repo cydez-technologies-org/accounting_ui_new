@@ -1,0 +1,280 @@
+<div class="main-section">
+
+    <div class="page-header">
+        <div class="custom-header">
+            <div class="content">
+                <h1>Day End Report</h1>
+            </div>
+            <div class="action-button-container">
+                <button class="bordered-button" (click)="loadReport()">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+                <button class="main-button" *ngIf="reportData && !reportData.isClosed" [disabled]="!reportData.canCloseDayEnd || isClosing" (click)="openCloseDayForm()">
+                    <i class="bi bi-calendar-check"></i>
+                    {{ isClosing ? 'Closing...' : 'Close Day' }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- All content in single container -->
+    <div class="single-container">
+        <div class="filter-inputs">
+            <div class="row rowAllSpaceMain">
+                <div class="col-sm-3  mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-control" [(ngModel)]="selectedDate" (ngModelChange)="onDateChange()" />
+                    </div>
+                </div>
+                <div class="col-sm-3  mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">Branch</label>
+                        <select class="form-select fomMainSelectdiv" [(ngModel)]="selectedBranchId" (ngModelChange)="onBranchChange()">
+                            <option *ngFor="let branch of branches" [ngValue]="branch.id">{{ branch.branchName }}</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <!-- Loading State -->
+    <div class="single-container" *ngIf="isLoading">
+        <div class="loading-state">
+            <p>Loading report...</p>
+        </div>
+    </div>
+
+    <!-- Error State -->
+    <div class="single-container" *ngIf="error && !isLoading">
+        <div class="error-state">
+            <p>{{ error }}</p>
+        </div>
+    </div>
+
+    <!-- Report Content -->
+    <ng-container *ngIf="reportData && !isLoading && !error">
+        <!-- Report Date Status -->
+            <div class="report-date-status">
+                <div class="date-info">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <circle cx="10" cy="10" r="8" stroke="#2563EB" stroke-width="1.5"/>
+                        <path d="M10 5V10L13 13" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                    <span>{{ formatDate(reportData.reportDate) }}</span>
+                </div>
+                <span class="status-badge" [class.open]="!reportData.isClosed" [class.closed]="reportData.isClosed">
+                    {{ reportData.isClosed ? 'Closed' : 'Open' }}
+                </span>
+            </div>
+
+        <!-- Sales Summary -->
+            <div class="section-header">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M10 2C7.23858 2 5 4.23858 5 7C5 9.76142 7.23858 12 10 12C12.7614 12 15 9.76142 15 7C15 4.23858 12.7614 2 10 2Z" stroke="#333" stroke-width="1.5"/>
+                    <path d="M3 18C3 14.6863 6.13401 12 10 12C13.866 12 17 14.6863 17 18" stroke="#333" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <h3>Sales Summary</h3>
+            </div>
+            <div class="summary-table">
+                <div class="summary-row">
+                    <span class="label">Total Sales</span>
+                    <span class="value">{{ formatCurrency(reportData.salesSummary.totalSales) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Total Return</span>
+                    <span class="value negative">{{ formatCurrency(reportData.salesSummary.totalReturn) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Total Charges</span>
+                    <span class="value">{{ formatCurrency(reportData.salesSummary.totalCharges) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Total Discount</span>
+                    <span class="value negative">{{ formatCurrency(reportData.salesSummary.totalDiscount) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Total Tax</span>
+                    <span class="value">{{ formatCurrency(reportData.salesSummary.totalTaxAmount) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Round Off</span>
+                    <span class="value">{{ formatCurrency(reportData.salesSummary.totalRoundOff) }}</span>
+                </div>
+                <div class="summary-row total">
+                    <span class="label">Net Sales</span>
+                    <span class="value highlight">{{ formatCurrency(reportData.salesSummary.netSales) }}</span>
+                </div>
+            </div>
+
+        <!-- Cash Flow Summary -->
+            <div class="section-header">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <rect x="2" y="4" width="16" height="12" rx="2" stroke="#333" stroke-width="1.5"/>
+                    <path d="M2 8H18" stroke="#333" stroke-width="1.5"/>
+                    <circle cx="10" cy="12" r="2" stroke="#333" stroke-width="1.5"/>
+                </svg>
+                <h3>Cash Flow Summary</h3>
+            </div>
+            <div class="summary-table">
+                <div class="summary-row highlight-row">
+                    <span class="label">Opening Cash</span>
+                    <span class="value">{{ formatCurrency(reportData.cashFlowSummary.openingCash) }}</span>
+                </div>
+                
+                <div class="section-divider">Sales</div>
+                <div class="summary-row">
+                    <span class="label">Cash Sales</span>
+                    <span class="value">{{ formatCurrency(reportData.cashFlowSummary.salesInCash) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Credit Sales</span>
+                    <span class="value">{{ formatCurrency(reportData.cashFlowSummary.salesInCredit) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Card Sales</span>
+                    <span class="value">{{ formatCurrency(reportData.cashFlowSummary.salesInCard) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">UPI Sales</span>
+                    <span class="value">{{ formatCurrency(reportData.cashFlowSummary.salesInUpi) }}</span>
+                </div>
+
+                <div class="section-divider">Sales Returns</div>
+                <div class="summary-row">
+                    <span class="label">Return (Cash)</span>
+                    <span class="value negative">{{ formatCurrency(reportData.cashFlowSummary.salesReturnCash) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Return (Card)</span>
+                    <span class="value negative">{{ formatCurrency(reportData.cashFlowSummary.salesReturnCard) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Return (Credit Note)</span>
+                    <span class="value negative">{{ formatCurrency(reportData.cashFlowSummary.salesReturnCreditNote) }}</span>
+                </div>
+
+                <div class="section-divider">Sales Order Advance</div>
+                <div class="summary-row">
+                    <span class="label">Advance (Cash)</span>
+                    <span class="value">{{ formatCurrency(reportData.cashFlowSummary.salesOrderAdvanceCash) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Advance (Card)</span>
+                    <span class="value">{{ formatCurrency(reportData.cashFlowSummary.salesOrderAdvanceCard) }}</span>
+                </div>
+
+                <div class="section-divider">Purchase</div>
+                <div class="summary-row">
+                    <span class="label">Purchase (Cash)</span>
+                    <span class="value negative">{{ formatCurrency(reportData.cashFlowSummary.purchaseCash) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Purchase (Credit)</span>
+                    <span class="value">{{ formatCurrency(reportData.cashFlowSummary.purchaseCredit) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Return (Cash)</span>
+                    <span class="value">{{ formatCurrency(reportData.cashFlowSummary.purchaseReturnCash) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Return (Credit)</span>
+                    <span class="value">{{ formatCurrency(reportData.cashFlowSummary.purchaseReturnCredit) }}</span>
+                </div>
+
+                <div class="section-divider">Vouchers</div>
+                <div class="summary-row">
+                    <span class="label">Receipt (Cash)</span>
+                    <span class="value">{{ formatCurrency(reportData.cashFlowSummary.receiptInCash) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="label">Payment (Cash)</span>
+                    <span class="value negative">{{ formatCurrency(reportData.cashFlowSummary.paymentInCash) }}</span>
+                </div>
+
+                <div class="summary-row total">
+                    <span class="label">Net Cash on Hand</span>
+                    <span class="value highlight">{{ formatCurrency(reportData.cashFlowSummary.netCashOnHand) }}</span>
+                </div>
+            </div>
+
+        <!-- Shop Opening Time Info -->
+        <div class="info-banner" *ngIf="reportData.shopOpeningTime">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <circle cx="10" cy="10" r="8" stroke="#2563EB" stroke-width="1.5"/>
+                <path d="M10 6V10" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="10" cy="13" r="1" fill="#2563EB"/>
+            </svg>
+            <span>Shop opening time: {{ formatTime(reportData.shopOpeningTime) }}. Business day ends at next day opening. To change, go to General Settings.</span>
+        </div>
+
+    </ng-container>
+    </div>
+</div>
+
+<!-- Close Day End Modal -->
+<div class="modal-overlay" *ngIf="showCloseDayForm" (click)="cancelCloseDayForm()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <div class="modal-title-row">
+                <i class="bi bi-lock-fill modal-icon"></i>
+                <h2>Close Day End</h2>
+            </div>
+            <p class="modal-subtitle">Closing for {{ formatDate(selectedDate) }}</p>
+        </div>
+
+        <div class="modal-body">
+            <!-- Transfer Ledger -->
+            <div class="form-group" [class.has-error]="formSubmitted && !selectedLedger">
+                <label class="form-label required">Transfer Ledger</label>
+                <div class="ledger-search-wrapper">
+                    <i class="bi bi-search search-icon"></i>
+                    <input type="text" class="form-control ledger-search-input" placeholder="Search ledger..."
+                        [(ngModel)]="ledgerSearchTerm" (input)="onLedgerSearch()"
+                        (focus)="onLedgerInputFocus()" (blur)="onLedgerInputBlur()" />
+                    <div class="ledger-dropdown" *ngIf="showLedgerDropdown && filteredLedgers.length > 0">
+                        <div class="ledger-option" *ngFor="let ledger of filteredLedgers" (mousedown)="selectLedger(ledger)">
+                            <span class="ledger-title">{{ ledger.title }}</span>
+                            <span class="ledger-group" *ngIf="ledger.accountGroupName">{{ ledger.accountGroupName }}</span>
+                        </div>
+                    </div>
+                    <div class="ledger-dropdown" *ngIf="showLedgerDropdown && filteredLedgers.length === 0">
+                        <div class="ledger-option no-result">No ledgers found</div>
+                    </div>
+                </div>
+                <span class="error-text" [style.visibility]="(formSubmitted && !selectedLedger) ? 'visible' : 'hidden'">Please select a transfer ledger</span>
+            </div>
+
+            <!-- Next Day Opening Balance -->
+            <div class="form-group" [class.has-error]="formSubmitted && (nextDayOpeningBalance === null || nextDayOpeningBalance < 0)">
+                <label class="form-label required">Next Day Opening Balance</label>
+                <input type="number" class="form-control" placeholder="Enter amount"
+                    [(ngModel)]="nextDayOpeningBalance" (ngModelChange)="onOpeningBalanceChange()" min="0" />
+                <span class="error-text" [style.visibility]="(formSubmitted && (nextDayOpeningBalance === null || nextDayOpeningBalance < 0)) ? 'visible' : 'hidden'">Please enter next day opening balance</span>
+            </div>
+
+            <!-- Transfer to Ledger Amount (read-only) -->
+            <div class="form-group">
+                <label class="form-label">Transfer to Ledger Amount</label>
+                <div class="transfer-amount-display">
+                    <span class="transfer-amount-value">{{ formatCurrency(transferAmount) }}</span>
+                    <i class="bi bi-bank transfer-amount-icon"></i>
+                </div>
+            </div>
+
+            <!-- Notes -->
+            <div class="form-group">
+                <label class="form-label">Notes</label>
+                <textarea class="form-control" rows="3" placeholder="Add notes (optional)"
+                    [(ngModel)]="closeDayNotes"></textarea>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="bordered-button" (click)="cancelCloseDayForm()" [disabled]="isClosing">Cancel</button>
+            <button class="confirm-close-button" (click)="closeDayEnd()" [disabled]="isClosing">
+                {{ isClosing ? 'Closing...' : 'Confirm Close' }}
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,9 @@
+.inventory-grid-container {
+    height: calc(100dvh - 500px);
+    overflow: auto;
+    border-radius: 8px 8px 0px 0px;
+    border: 1px solid #EDEDED;
+    background: #fff;
+    border-bottom: none;
+    border-top: none;
+}

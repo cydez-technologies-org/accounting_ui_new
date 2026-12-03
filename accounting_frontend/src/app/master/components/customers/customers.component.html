@@ -1,0 +1,538 @@
+<div class="main-section">
+    <div class="page-header">
+        <div class="custom-header">
+            <div class="content">
+                <h1>Customers</h1>
+            </div>
+            <div class="action-button-container">
+                <button class="main-button" [class.no-permission]="!canManageCustomer" (click)="openAddDialog()"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <g clip-path="url(#clip0_234_575)">
+                            <path
+                                d="M10 18.75C14.8325 18.75 18.75 14.8325 18.75 10C18.75 5.16751 14.8325 1.25 10 1.25C5.16751 1.25 1.25 5.16751 1.25 10C1.25 14.8325 5.16751 18.75 10 18.75Z"
+                                stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M6.25 10H13.75" stroke="white" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <path d="M10 6.25V13.75" stroke="white" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </g>
+                        <defs>
+                            <clipPath id="clip0_234_575">
+                                <rect width="20" height="20" fill="white" />
+                            </clipPath>
+                        </defs>
+                    </svg>Add Customer</button>
+            </div>
+        </div>
+    </div>
+    <!--  -->
+
+    <div class="row rowAllSpaceMain">
+        <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace">
+            <div class="custom-card">
+                <div class="top-block">
+
+                    <div class="text-container">
+                        <p>Total Customers</p>
+                        <h4>{{ totalCustomers }}</h4>
+
+                    </div>
+                    <div class="image-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M15.6311 7.15517C15.9018 7.05482 16.1945 7 16.5001 7C17.8808 7 19.0001 8.11929 19.0001 9.5C19.0001 10.8807 17.8808 12 16.5001 12C16.1945 12 15.9018 11.9452 15.6311 11.8448"
+                                stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" />
+                            <path d="M3 19C3.69137 16.6928 5.46998 16 9.5 16C13.53 16 15.3086 16.6928 16 19"
+                                stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" />
+                            <path d="M17 15C19.403 15.095 20.5292 15.6383 21 17" stroke="#2563EB" stroke-width="1.5"
+                                stroke-linecap="round" />
+                            <path
+                                d="M13 9.5C13 11.433 11.433 13 9.5 13C7.567 13 6 11.433 6 9.5C6 7.567 7.567 6 9.5 6C11.433 6 13 7.567 13 9.5Z"
+                                stroke="#2563EB" stroke-width="1.5" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace">
+            <div class="custom-card">
+                <div class="top-block">
+
+                    <div class="text-container">
+                        <p>Total Outstanding</p>
+                        <h4>{{ totalOutstanding | currency:'INR':'symbol':'1.0-0' }}</h4>
+                    </div>
+                    <div class="image-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <g clip-path="url(#clip0_234_1305)">
+                                <path
+                                    d="M14.676 10.434V11.514H16.206V13.386H14.568C14.376 14.454 13.908 15.27 13.164 15.834C12.42 16.386 11.334 16.662 9.906 16.662V17.382C9.906 17.85 9.996 18.216 10.176 18.48C10.356 18.732 10.668 18.858 11.112 18.858C11.532 18.858 11.832 18.732 12.012 18.48C12.192 18.228 12.282 17.85 12.282 17.346H15.126C15.078 18.558 14.718 19.5 14.046 20.172C13.386 20.844 12.432 21.18 11.184 21.18C9.84 21.18 8.808 20.832 8.088 20.136C7.38 19.428 7.026 18.372 7.026 16.968V14.646C8.274 14.646 9.192 14.622 9.78 14.574C10.38 14.514 10.824 14.4 11.112 14.232C11.412 14.052 11.61 13.77 11.706 13.386H6.684V11.514H11.796V10.434H6.684V8.364H16.206V10.434H14.676Z"
+                                    fill="#2563EB" />
+                            </g>
+                            <defs>
+                                <clipPath id="clip0_234_1305">
+                                    <rect width="24" height="24" fill="white" />
+                                </clipPath>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace">
+            <div class="custom-card">
+                <div class="top-block">
+
+                    <div class="text-container">
+                        <p>Total Sales</p>
+                        <h4>{{ totalSales | currency:'INR':'symbol':'1.0-0' }}</h4>
+                    </div>
+                    <div class="image-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M17 13.0001H21V19.0001C21 20.1047 20.1046 21.0001 19 21.0001M17 13.0001V19.0001C17 20.1047 17.8954 21.0001 19 21.0001M17 13.0001V5.75719C17 4.8518 17 4.3991 16.8098 4.13658C16.6439 3.90758 16.3888 3.75953 16.1076 3.72909C15.7853 3.6942 15.3923 3.9188 14.6062 4.368L14.2938 4.54649C14.0045 4.71182 13.8598 4.7945 13.7062 4.82687C13.5702 4.85551 13.4298 4.85551 13.2938 4.82687C13.1402 4.7945 12.9955 4.71182 12.7062 4.54649L10.7938 3.45371C10.5045 3.28838 10.3598 3.20571 10.2062 3.17334C10.0702 3.14469 9.92978 3.14469 9.79383 3.17334C9.64019 3.20571 9.49552 3.28838 9.20618 3.45372L7.29382 4.54649C7.00448 4.71183 6.85981 4.7945 6.70617 4.82687C6.57022 4.85551 6.42978 4.85551 6.29383 4.82687C6.14019 4.7945 5.99552 4.71183 5.70618 4.54649L5.39382 4.368C4.60772 3.9188 4.21467 3.6942 3.89237 3.72909C3.61123 3.75953 3.35611 3.90758 3.1902 4.13658C3 4.3991 3 4.8518 3 5.75719V16.2001C3 17.8802 3 18.7203 3.32698 19.3621C3.6146 19.9265 4.07354 20.3855 4.63803 20.6731C5.27976 21.0001 6.11984 21.0001 7.8 21.0001H19M12 10.5001C11.5 10.3761 10.6851 10.3715 10 10.3761C9.77091 10.3776 9.90941 10.3679 9.6 10.3761C8.79258 10.4013 8.00165 10.7369 8 11.6876C7.99825 12.7004 9 13.0001 10 13.0001C11 13.0001 12 13.2313 12 14.3126C12 15.1252 11.1925 15.4813 10.1861 15.5992C9.3861 15.5992 9 15.6251 8 15.5001M10 16.0001V17.0001M10 9.0001V10.0001"
+                                stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace">
+            <div class="custom-card">
+                <div class="top-block">
+
+                    <div class="text-container">
+                        <p>Active GST Customers</p>
+                        <h4>{{ activeGstCustomers }}</h4>
+                    </div>
+                    <div class="image-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M4.336 9.36C4.336 8.42133 4.60267 7.70667 5.136 7.216C5.66933 6.71467 6.368 6.464 7.232 6.464C8.08533 6.464 8.77333 6.71467 9.296 7.216C9.82933 7.70667 10.096 8.42133 10.096 9.36C10.096 10.2987 9.82933 11.0133 9.296 11.504C8.77333 11.9947 8.08533 12.24 7.232 12.24C6.368 12.24 5.66933 11.9947 5.136 11.504C4.60267 11.0133 4.336 10.2987 4.336 9.36ZM16.192 6.624L10.224 18H6.832L12.8 6.624H16.192ZM7.2 8.528C6.83733 8.528 6.656 8.80533 6.656 9.36C6.656 9.904 6.83733 10.176 7.2 10.176C7.392 10.176 7.536 10.1067 7.632 9.968C7.73867 9.82933 7.792 9.62667 7.792 9.36C7.792 9.08267 7.73867 8.87467 7.632 8.736C7.536 8.59733 7.392 8.528 7.2 8.528ZM12.928 15.264C12.928 14.3253 13.1947 13.6107 13.728 13.12C14.2613 12.6187 14.9547 12.368 15.808 12.368C16.672 12.368 17.3653 12.6187 17.888 13.12C18.4107 13.6107 18.672 14.3253 18.672 15.264C18.672 16.2027 18.4107 16.9227 17.888 17.424C17.3653 17.9147 16.672 18.16 15.808 18.16C14.9547 18.16 14.2613 17.9147 13.728 17.424C13.1947 16.9227 12.928 16.2027 12.928 15.264ZM15.792 14.432C15.4187 14.432 15.232 14.7093 15.232 15.264C15.232 15.8187 15.4187 16.096 15.792 16.096C15.9733 16.096 16.112 16.0267 16.208 15.888C16.3147 15.7493 16.368 15.5413 16.368 15.264C16.368 14.9973 16.3147 14.7947 16.208 14.656C16.112 14.5067 15.9733 14.432 15.792 14.432Z"
+                                fill="#2563EB" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="single-container">
+        <div class="custom-header searchBtn">
+            <div class="search-box d-flex align-items-center">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search customers..." [(ngModel)]="searchTerm"
+                    (ngModelChange)="onSearchChange()" />
+                <i class="bi bi-x-circle-fill search-clear" *ngIf="searchTerm" (click)="searchTerm = ''; onSearchChange()"></i>
+            </div>
+
+            <div class="filter-btn-group">
+                <button class="bordered-button" (click)="openFilterDialog()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <path d="M3 4.6C3 4.03995 3 3.75992 3.10899 3.54601C3.20487 3.35785 3.35785 3.20487 3.54601 3.10899C3.75992 3 4.03995 3 4.6 3H19.4C19.9601 3 20.2401 3 20.454 3.10899C20.6422 3.20487 20.7951 3.35785 20.891 3.54601C21 3.75992 21 4.03995 21 4.6V6.33726C21 6.58185 21 6.70414 20.9724 6.81923C20.9479 6.92127 20.9075 7.01881 20.8526 7.10828C20.7908 7.2092 20.7043 7.29568 20.5314 7.46863L14.4686 13.5314C14.2957 13.7043 14.2092 13.7908 14.1474 13.8917C14.0925 13.9812 14.0521 14.0787 14.0276 14.1808C14 14.2959 14 14.4182 14 14.6627V17L10 21V14.6627C10 14.4182 10 14.2959 9.97237 14.1808C9.94787 14.0787 9.90747 13.9812 9.85264 13.8917C9.7908 13.7908 9.70432 13.7043 9.53137 13.5314L3.46863 7.46863C3.29568 7.29568 3.2092 7.2092 3.14736 7.10828C3.09253 7.01881 3.05213 6.92127 3.02763 6.81923C3 6.70414 3 6.58185 3 6.33726V4.6Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Filter
+                </button>
+                <button class="clear-filter-button" *ngIf="filterBranchId" (click)="resetFilter()" title="Clear all filters">
+                    <i class="bi bi-x-circle"></i> Clear Filters
+                </button>
+
+            <!-- View Toggle -->
+            <div class="view-toggle">
+                <button type="button" class="toggle-btn" [class.active]="viewMode === 'cards'"
+                    (click)="setViewMode('cards')" title="Card View">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5" />
+                        <rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5" />
+                        <rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5" />
+                        <rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.5" />
+                    </svg>
+                </button>
+                <button type="button" class="toggle-btn" [class.active]="viewMode === 'table'"
+                    (click)="setViewMode('table')" title="Table View">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <path d="M3 6H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M3 12H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M3 18H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+            </div>
+        </div>
+        <!--  -->
+
+        <ng-container *ngIf="!isLoading && !listError; else customerState">
+            <!-- Card View -->
+            <div class="customer-grid" *ngIf="viewMode === 'cards' && filteredCustomers.length > 0">
+                <div class="customer-card" *ngFor="let customer of filteredCustomers; trackBy: trackByCustomerId">
+                    <div class="card-header">
+                        <div class="left">
+                            <div class="user-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none">
+                                    <path
+                                        d="M15.6311 7.15517C15.9018 7.05482 16.1945 7 16.5001 7C17.8808 7 19.0001 8.11929 19.0001 9.5C19.0001 10.8807 17.8808 12 16.5001 12C16.1945 12 15.9018 11.9452 15.6311 11.8448"
+                                        stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" />
+                                    <path d="M3 19C3.69137 16.6928 5.46998 16 9.5 16C13.53 16 15.3086 16.6928 16 19"
+                                        stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" />
+                                    <path d="M17 15C19.403 15.095 20.5292 15.6383 21 17" stroke="#2563EB"
+                                        stroke-width="1.5" stroke-linecap="round" />
+                                    <path
+                                        d="M13 9.5C13 11.433 11.433 13 9.5 13C7.567 13 6 11.433 6 9.5C6 7.567 7.567 6 9.5 6C11.433 6 13 7.567 13 9.5Z"
+                                        stroke="#2563EB" stroke-width="1.5" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h3>{{ customer.name }}</h3>
+                                <span class="cust-id">ID: {{ customer.customersId || 'N/A' }}</span>
+                            </div>
+                        </div>
+                        <div class="dots" [matMenuTriggerFor]="customerMenu">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+                                <g fill="currentColor">
+                                    <circle cx="5" cy="10" r="2"></circle>
+                                    <circle cx="10" cy="10" r="2"></circle>
+                                    <circle cx="15" cy="10" r="2"></circle>
+                                </g>
+                            </svg>
+                        </div>
+                        <mat-menu #customerMenu="matMenu">
+                            <button mat-menu-item [class.no-permission]="!canManageCustomer"
+                                (click)="openEditDialog(customer)">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                            <button mat-menu-item class="delete-item" [class.no-permission]="!canManageCustomer"
+                                (click)="deleteCustomer(customer)">
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+                        </mat-menu>
+                    </div>
+
+                    <div class="info-row icon-blue">
+                        <span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"
+                                fill="none">
+                                <path
+                                    d="M15.0983 12.2515L11.6667 12.9165C9.34835 11.7532 7.91668 10.4165 7.08335 8.33317L7.72501 4.8915L6.51251 1.6665H3.38668C2.44668 1.6665 1.70668 2.44317 1.84751 3.37234C2.19751 5.6915 3.23085 9.89734 6.25001 12.9165C9.42085 16.0873 13.9883 17.4632 16.5017 18.0107C17.4725 18.2215 18.3333 17.4648 18.3333 16.4707V13.484L15.0983 12.2515Z"
+                                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </svg>
+                        </span>
+                        {{ customer.mobileNumber || 'Not Provided' }}
+                    </div>
+                    <div class="info-row icon-green">
+                        <span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"
+                                fill="none">
+                                <path
+                                    d="M2.5 5.83317C2.5 5.39114 2.67559 4.96722 2.98816 4.65466C3.30072 4.3421 3.72464 4.1665 4.16667 4.1665H15.8333C16.2754 4.1665 16.6993 4.3421 17.0118 4.65466C17.3244 4.96722 17.5 5.39114 17.5 5.83317V14.1665C17.5 14.6085 17.3244 15.0325 17.0118 15.345C16.6993 15.6576 16.2754 15.8332 15.8333 15.8332H4.16667C3.72464 15.8332 3.30072 15.6576 2.98816 15.345C2.67559 15.0325 2.5 14.6085 2.5 14.1665V5.83317Z"
+                                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                                <path d="M2.5 5.83301L10 10.833L17.5 5.83301" stroke="currentColor" stroke-width="1.5"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </span>
+                        {{ customer.email || 'Not Provided' }}
+                    </div>
+                    <div class="info-row icon-orange">
+                        <span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="15" viewBox="0 0 14 15"
+                                fill="none">
+                                <path
+                                    d="M6.58301 0.75V0V0.75ZM12.416 6.58398L13.166 6.58402V6.58398H12.416ZM6.98242 13.8848L7.33225 14.5482L7.33231 14.5481L6.98242 13.8848ZM6.18359 13.8848L5.8337 14.5481L5.83376 14.5482L6.18359 13.8848ZM0.75 6.58398H0V6.58402L0.75 6.58398ZM4.08301 6.58398H3.33301V6.58408L4.08301 6.58398ZM9.08301 6.58398L9.83301 6.58408V6.58398H9.08301ZM6.58301 0.75V1.5C9.39029 1.5 11.666 3.77637 11.666 6.58398H12.416H13.166C13.166 2.94827 10.219 0 6.58301 0V0.75V0C2.94697 1.78814e-07 0 2.94827 0 6.58398H0.75ZM12.416 6.58398L11.666 6.58394C11.6659 8.37034 10.7726 9.84437 9.65563 10.9906C8.5387 12.1368 7.25656 12.8922 6.63253 13.2214L6.98242 13.8848L7.33231 14.5481C8.02463 14.183 9.45918 13.3414 10.7299 12.0375C12.0006 10.7335 13.1659 8.90434 13.166 6.58402L12.416 6.58398ZM6.98242 13.8848L6.63259 13.2214C6.59961 13.2387 6.5664 13.2387 6.53342 13.2214L6.18359 13.8848L5.83376 14.5482C6.30461 14.7965 6.8614 14.7965 7.33225 14.5482L6.98242 13.8848ZM6.18359 13.8848L6.53349 13.2214C5.90946 12.8922 4.62732 12.1368 3.51038 10.9906C2.3934 9.84437 1.50009 8.37034 1.5 6.58394L0.75 6.58398L0 6.58402C0.000123143 8.90434 1.16545 10.7335 2.43611 12.0375C3.70683 13.3414 5.14138 14.183 5.8337 14.5481L6.18359 13.8848ZM0.75 6.58398H1.5C1.5 3.77637 3.77572 1.5 6.58301 1.5V0.75V0C2.94697 1.78814e-07 0 2.94827 0 6.58398H0.75ZM6.58301 4.08398V3.33398C4.78808 3.33398 3.33301 4.78906 3.33301 6.58398H4.08301H4.83301C4.83301 5.61749 5.61651 4.83398 6.58301 4.83398V4.08398ZM4.08301 6.58398L3.33301 6.58408C3.33324 8.37869 4.7881 9.83398 6.58301 9.83398V9.08398V8.33398C5.61671 8.33398 4.83313 7.55041 4.83301 6.58389L4.08301 6.58398ZM6.58301 9.08398V9.83398C8.37792 9.83398 9.83278 8.37869 9.83301 6.58408L9.08301 6.58398L8.33301 6.58389C8.33288 7.55041 7.5493 8.33398 6.58301 8.33398V9.08398ZM9.08301 6.58398H9.83301C9.83301 4.78906 8.37793 3.33398 6.58301 3.33398V4.08398V4.83398C7.54951 4.83398 8.33301 5.61749 8.33301 6.58398H9.08301Z"
+                                    fill="#363636" />
+                            </svg>
+                        </span>
+                        {{ customer.location || 'Not Provided' }}
+                    </div>
+                    <div class="info-row icon-purple">
+                        <span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"
+                                fill="none">
+                                <path
+                                    d="M6.66667 2.5H4.16667C3.72464 2.5 3.30072 2.67559 2.98816 2.98816C2.67559 3.30072 2.5 3.72464 2.5 4.16667V6.66667M17.5 6.66667V4.16667C17.5 3.72464 17.3244 3.30072 17.0118 2.98816C16.6993 2.67559 16.2754 2.5 15.8333 2.5H13.3333M13.3333 17.5H15.8333C16.2754 17.5 16.6993 17.3244 17.0118 17.0118C17.3244 16.6993 17.5 16.2754 17.5 15.8333V13.3333M2.5 13.3333V15.8333C2.5 16.2754 2.67559 16.6993 2.98816 17.0118C3.30072 17.3244 3.72464 17.5 4.16667 17.5H6.66667"
+                                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                                <path d="M5.83301 10H14.1663" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </svg>
+                        </span>
+                        GSTIN: {{ customer.gstin || 'NA' }}
+                    </div>
+
+                    <hr>
+
+                    <div class="footer">
+                        <div>
+                            <p class="label">Credit Limit</p>
+                            <p class="balance orange">
+                                {{ customer.creditLimit | currency:'INR':'symbol':'1.0-0' }}
+                            </p>
+                        </div>
+                        <div class="right">
+                            <p class="label">Total Purchases</p>
+                            <p class="purchase">
+                                {{ customer.totalPurchases | currency:'INR':'symbol':'1.0-0' }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table View -->
+            <div class="customer-table-container" *ngIf="viewMode === 'table' && !isLoading && !listError && filteredCustomers.length">
+                <ag-grid-angular 
+                    class="ag-theme-quartz interface-table" 
+                    [rowData]="rowData" 
+                    [columnDefs]="columnDefs"
+                    [defaultColDef]="defaultColDef" 
+                    [rowHeight]="54"
+                    [tooltipShowDelay]="500"
+                    [enableBrowserTooltips]="true"
+                    [overlayNoRowsTemplate]="isLoading ? 'Loading...' : 'No customers found.'"
+                    (gridReady)="onGridReady($event)"
+                    style="width: 100%; height: 100%;">
+                </ag-grid-angular>
+            </div>
+
+            <!-- Footer Section -->
+            <div class="table-footer" *ngIf="viewMode === 'table' && !isLoading && !listError && filteredCustomers.length">
+                <p>Showing {{ paginationStart }} - {{ paginationEnd }} of {{ filteredCustomers.length }} customers</p>
+
+                <div class="pagination-controls">
+                    <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                            <path d="M3.75 6.75L0.75 3.75L3.75 0.75" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </button>
+                    <button *ngFor="let page of pageNumbers" [class.active]="page === currentPage" (click)="goToPage(page)">{{ page }}</button>
+                    <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                            <path d="M0.75 6.75L3.75 3.75L0.75 0.75" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="rows-per-page">
+                    <span>Rows per page</span>
+                    <select [ngModel]="pageSize" (ngModelChange)="setPageSize($event)">
+                        <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" *ngIf="viewMode === 'table' && !isLoading && !listError && !filteredCustomers.length">
+                <span>No customers found. Add your first customer to get started.</span>
+            </div>
+        </ng-container>
+
+        <ng-template #customerState>
+            <div class="customer-grid">
+                <div class="customer-card">
+                    <div class="info-row" *ngIf="isLoading">Loading customers…</div>
+                </div>
+            </div>
+        </ng-template>
+
+
+    </div>
+    <!--  -->
+
+
+
+
+
+</div>
+
+
+<ng-template #addCustomerDialog>
+    <form [formGroup]="customerForm" (ngSubmit)="submitCustomer()">
+        <div class="dialog-header">
+            <h3>{{ dialogTitle }}</h3>
+            <button type="button" class="close-btn" (click)="closeDialog()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div mat-dialog-content class="dialog-body">
+            <div class="paddindSpace">
+                <div class="filter-inputs">
+                    <div class="row rowAllSpaceMain">
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group"
+                                [class.has-error]="customerForm.controls.name.invalid && customerForm.controls.name.touched">
+                                <label class="form-label required">Name</label>
+                                <input type="text" class="form-control" placeholder="Enter Name"
+                                    formControlName="name" />
+                            </div>
+                            <span class="error-text"
+                                [style.visibility]="(customerForm.controls.name.invalid && customerForm.controls.name.touched) ? 'visible' : 'hidden'">
+                                Name is required.
+                            </span>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace" *ngIf="!editingCustomerId">
+                            <div class="form-group"
+                                [class.has-error]="customerForm.controls.branchId.invalid && customerForm.controls.branchId.touched">
+                                <label class="form-label required">Branch</label>
+                                <select class="form-select formMainSelectdiv" formControlName="branchId">
+                                    <option [ngValue]="null">Select Branch</option>
+                                    <option *ngFor="let branch of branches" [ngValue]="branch.id">
+                                        {{ branch.branchName }}
+                                    </option>
+                                </select>
+                            </div>
+                            <span class="error-text"
+                                [style.visibility]="(customerForm.controls.branchId.invalid && customerForm.controls.branchId.touched) ? 'visible' : 'hidden'">
+                                Branch is required.
+                            </span>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group"
+                                [class.has-error]="customerForm.controls.mobileNumber.invalid && customerForm.controls.mobileNumber.touched">
+                                <label class="form-label required">Mobile Number</label>
+                                <input type="tel" class="form-control" placeholder="Enter Mobile Number"
+                                    formControlName="mobileNumber" maxlength="10"
+                                    (keypress)="$event.charCode >= 48 && $event.charCode <= 57"
+                                    (paste)="$event.preventDefault()" />
+                            </div>
+                            <span class="error-text"
+                                [style.visibility]="(customerForm.controls.mobileNumber.invalid && customerForm.controls.mobileNumber.touched) ? 'visible' : 'hidden'">
+                                <ng-container *ngIf="customerForm.controls.mobileNumber.errors?.['required']">Mobile
+                                    number is required.</ng-container>
+                                <ng-container *ngIf="customerForm.controls.mobileNumber.errors?.['pattern']">Please
+                                    enter a valid 10-digit mobile number.</ng-container>
+                            </span>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" placeholder="Enter Email"
+                            formControlName="email" />
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Area</label>
+                                <select class="form-select formMainSelectdiv" formControlName="location">
+                                    <option value="">Select Area</option>
+                                    <option *ngFor="let area of areas" [value]="area.areaName">{{ area.areaName }}</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Opening Balance</label>
+                                <input type="number" class="form-control" placeholder="Enter Opening Balance"
+                                    formControlName="openingBalance" min="0" />
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group">
+                                <label class="form-label">Credit Limit</label>
+                                <input type="number" class="form-control" placeholder="Enter Credit Limit"
+                                    formControlName="creditLimit" min="0" />
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group"
+                                [class.has-error]="customerForm.controls.gstin.invalid && customerForm.controls.gstin.touched">
+                                <label class="form-label">GSTIN</label>
+                                <input type="text" class="form-control" placeholder="Enter GSTIN"
+                                                                    formControlName="gstin" />
+                            </div>
+                            <span class="error-text"
+                                [style.visibility]="(customerForm.controls.gstin.touched && customerForm.controls.gstin.hasError('pattern')) ? 'visible' : 'hidden'">
+                                Enter a valid GSTIN (e.g., 22AAAAA0000A1Z5)
+                            </span>
+                            <span class="error-text"
+                                [style.visibility]="(customerForm.controls.gstin.hasError('duplicateGstin') && customerForm.controls.gstin.touched) ? 'visible' : 'hidden'">
+                                GSTIN already exists for this branch.
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </form>
+
+    <div class="dialog-actions">
+        <div class="buttonMaxMain">
+            <button class="bordered-button" type="button" (click)="closeDialog()" [disabled]="isSaving">
+                Cancel
+            </button>
+            <button class="main-button" type="button" (click)="submitCustomer()"
+                [disabled]="isSaving || (submitAttempted && customerForm.invalid)">
+                {{ isSaving ? 'Saving…' : (editingCustomerId ? 'Save Changes' : 'Add Customer') }}
+            </button>
+        </div>
+    </div>
+</ng-template>
+
+<!-- Filter Dialog -->
+<ng-template #filterDialog>
+    <div class="dialog-header">
+        <h3>Filter Customers</h3>
+        <button class="close-btn" (click)="closeFilterDialog()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <div mat-dialog-content class="dialog-body" [formGroup]="filterForm">
+        <div class="paddindSpace">
+            <div class="filter-inputs">
+                <div class="row rowAllSpaceMain justify-content-center">
+                    <div class="col-sm-12 spaceDivBottom1 mainAllSpace">
+                        <div class="form-group text-center">
+                            <label class="form-label">Branch</label>
+                            <select class="form-select formMainSelectdiv" formControlName="branchId">
+                                <option [ngValue]="null">All Branches</option>
+                                <option *ngFor="let branch of branches" [ngValue]="branch.id">
+                                    {{ branch.branchName }}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="dialog-actions">
+        <div class="buttonMaxMain">
+            <button class="bordered-button" type="button" (click)="resetFilter()">Reset</button>
+            <button class="main-button" (click)="applyFilter()">Apply Filter</button>
+        </div>
+    </div>
+</ng-template>
+
+<!-- Permission Denied Dialog -->
+<ng-template #permissionDeniedDialog>
+    <div class="dialog-header">
+        <h3>Permission Denied</h3>
+        <button class="close-btn" (click)="closePermissionDialog()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <div mat-dialog-content class="dialog-body">
+        <div class="paddindSpace">
+            <p class="permission-denied-msg">
+                You don't have permission to <strong>{{ deniedAction }}</strong>. Please enable it in permissions.
+            </p>
+        </div>
+    </div>
+    <div class="dialog-actions">
+        <div class="buttonMaxMain single-btn">
+            <button class="main-button" (click)="closePermissionDialog()">OK</button>
+        </div>
+    </div>
+</ng-template>

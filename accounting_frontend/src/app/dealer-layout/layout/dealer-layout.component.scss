@@ -1,0 +1,61 @@
+.dealer-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.dealer-content {
+  margin-left: 240px;
+  margin-top: 43px;
+  padding: 20px;
+  min-height: calc(100vh - 64px);
+background-color: rgba(241, 245, 249, 0.3882352941);
+  transition: margin-left 0.35s cubic-bezier(0.4,0,0.2,1), width 0.35s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+  z-index: 1;
+ 
+}
+
+.dealer-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(16, 24, 40, 0.35);
+  z-index: 100;
+  transition: opacity 0.3s ease;
+  opacity: 0;
+}
+
+.dealer-overlay.show {
+  display: block;
+  opacity: 1;
+}
+
+@media (max-width: 992px) {
+  .dealer-content {
+    margin-left: 236px;
+    width: calc(100% - 236px);
+    padding: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .dealer-content {
+    margin-left: 0;
+    width: 100%;
+    padding: 15px;
+    margin-top: 60px;
+  }
+}
+
+@media (max-width: 576px) {
+  .dealer-content {
+    margin-left: 0;
+    width: 100%;
+    margin-top: 56px;
+    padding: 10px;
+  }
+}

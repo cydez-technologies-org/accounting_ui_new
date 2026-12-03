@@ -1,0 +1,105 @@
+<div class="distributor-layout">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon" *ngIf="!brandingService.fullLogoUrl">
+          <i class="fas fa-cube"></i>
+        </div>
+        <img *ngIf="brandingService.fullLogoUrl" [src]="brandingService.fullLogoUrl" alt="Logo" class="brand-logo">
+        <span class="brand-text">{{ brandingService.companyName }}</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section" *ngFor="let section of menuItems">
+        <div class="nav-section-header" *ngIf="section.title">
+          {{ section.title }}
+        </div>
+
+        <div class="nav-items">
+          <ng-container *ngFor="let item of section.children">
+            <a
+              *ngIf="!item.expandable"
+              [routerLink]="item.route"
+              routerLinkActive="active"
+              class="nav-item"
+              (click)="navigateTo(item.route || '')"
+            >
+              <i [class]="item.icon"></i>
+              <span>{{ item.title }}</span>
+              <span class="beta-badge" *ngIf="item.beta">Beta</span>
+            </a>
+
+            <div *ngIf="item.expandable" class="nav-expandable">
+              <div
+                class="nav-item nav-item--parent"
+                [class.active]="isSubItemActive(item)"
+                (click)="toggleExpand(item)"
+                (keydown.enter)="toggleExpand(item)"
+                tabindex="0"
+                role="button"
+              >
+                <i [class]="item.icon"></i>
+                <span>{{ item.title }}</span>
+                <i class="fas fa-chevron-down expand-arrow" [class.rotated]="item.expanded"></i>
+              </div>
+              <div class="nav-sub-items" [class.expanded]="item.expanded">
+                <a
+                  *ngFor="let sub of item.subItems"
+                  [routerLink]="sub.route"
+                  routerLinkActive="active"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                  class="nav-item nav-item--child"
+                >
+                  <i [class]="sub.icon"></i>
+                  <span>{{ sub.title }}</span>
+                </a>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">
+          <i class="fas fa-user"></i>
+        </div>
+        <div class="user-details">
+          <div class="user-name">{{ currentUser?.email || 'Distributor' }}</div>
+          <div class="user-role">Distributor</div>
+        </div>
+      </div>
+      <button class="logout-btn" (click)="logout()" title="Logout">
+        <i class="fas fa-sign-out-alt"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="dist-navbar">
+      <div class="navbar-search">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search..." />
+      </div>
+      <select class="navbar-select">
+        <option>All Tenants</option>
+        <option>East Region</option>
+        <option>West Region</option>
+      </select>
+      <div class="navbar-bell">
+        <i class="fas fa-bell"></i>
+      </div>
+      <div class="navbar-user">
+        <div class="navbar-avatar">
+          <i class="fas fa-user"></i>
+        </div>
+        <span class="navbar-user-name">{{ currentUser || 'Admin' }}</span>
+      </div>
+    </div>
+    <div class="main-content-body">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>

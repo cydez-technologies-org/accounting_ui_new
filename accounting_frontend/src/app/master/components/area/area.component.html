@@ -1,0 +1,109 @@
+<div class="main-section">
+    <div class="page-header">
+        <div class="custom-header">
+            <div class="content">
+                <h1>Area</h1>
+            </div>
+            <div class="action-button-container">
+                <button class="main-button" (click)="openDialog()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <g clip-path="url(#clip0_234_575)">
+                            <path d="M10 18.75C14.8325 18.75 18.75 14.8325 18.75 10C18.75 5.16751 14.8325 1.25 10 1.25C5.16751 1.25 1.25 5.16751 1.25 10C1.25 14.8325 5.16751 18.75 10 18.75Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M6.25 10H13.75" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M10 6.25V13.75" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </g>
+                        <defs>
+                            <clipPath id="clip0_234_575">
+                                <rect width="20" height="20" fill="white" />
+                            </clipPath>
+                        </defs>
+                    </svg>Add Area
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="single-container">
+        <div class="custom-header searchBtn">
+            <div class="search-box d-flex align-items-center">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search areas..." [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" />
+                <i class="bi bi-x-circle-fill search-clear" *ngIf="searchTerm" (click)="searchTerm = ''; onSearchChange()"></i>
+            </div>
+        </div>
+
+        <div class="inventory-grid-container">
+            <ag-grid-angular class="ag-theme-quartz interface-table" [rowData]="rowData" [columnDefs]="columnDefs"
+                [defaultColDef]="defaultColDef" [rowHeight]="54"
+                [overlayNoRowsTemplate]="isLoading ? 'Loading...' : 'No areas found.'"
+                (gridReady)="onGridReady($event)" style="width: 100%; height: 100%;">
+            </ag-grid-angular>
+        </div>
+
+        <div class="table-footer">
+            <p>Showing {{ startItem }} - {{ endItem }} of {{ filteredCount }} items</p>
+            <div class="pagination-controls">
+                <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                        <path d="M3.75 6.75L0.75 3.75L3.75 0.75" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </button>
+                <button *ngFor="let page of getPageNumbers()" [class.active]="page === currentPage" (click)="goToPage(page)">{{ page }}</button>
+                <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                        <path d="M0.75 6.75L3.75 3.75L0.75 0.75" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </button>
+            </div>
+            <div class="rows-per-page">
+                <span>Rows per page</span>
+                <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
+                    <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #addAreaDialog>
+    <form [formGroup]="areaForm" (ngSubmit)="submitArea()">
+        <div class="dialog-header">
+            <h3>{{ dialogTitle }}</h3>
+            <button class="close-btn" type="button" (click)="closeDialog()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div mat-dialog-content class="dialog-body">
+            <div class="paddindSpace">
+                <div class="filter-inputs">
+                    <div class="row rowAllSpaceMain">
+                        <div class="col-sm-12 spaceDivBottom1 mainAllSpace">
+                            <div class="form-group" [class.has-error]="areaForm.controls.areaName.invalid && areaForm.controls.areaName.touched">
+                                <label class="form-label required">Area Name</label>
+                                <input type="text" class="form-control" placeholder="Enter area name"
+                                    formControlName="areaName" (input)="formError = ''" />
+                            </div>
+                            <span class="error-text"
+                                [style.visibility]="(areaForm.controls.areaName.invalid && areaForm.controls.areaName.touched) ? 'visible' : 'hidden'">
+                                Area name is required.
+                            </span>
+                            <span class="error-text" *ngIf="formError" style="color: #ef4444; visibility: visible;">
+                                {{ formError }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="dialog-actions">
+            <div class="buttonMaxMain">
+                <button class="bordered-button" type="button" (click)="closeDialog()" [disabled]="isSaving">
+                    Cancel
+                </button>
+                <button class="main-button" type="submit" [disabled]="isSaving">
+                    {{ isSaving ? 'Saving...' : (editingAreaId ? 'Save Changes' : 'Add Area') }}
+                </button>
+            </div>
+        </div>
+    </form>
+</ng-template>

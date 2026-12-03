@@ -1,0 +1,209 @@
+<div class="sa-dashboard">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="custom-header">
+      <div class="content">
+        <h1>Dashboard</h1>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <span>Loading dashboard...</span>
+  </div>
+
+  <div class="dashboard-scroll" *ngIf="!loading">
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="bi bi-diagram-3-fill"></i></div>
+        <div class="stat-body">
+          <span class="stat-value">{{ stats.totalDistributors }}</span>
+          <span class="stat-label">Distributors</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="bi bi-people-fill"></i></div>
+        <div class="stat-body">
+          <span class="stat-value">{{ stats.totalDealers }}</span>
+          <span class="stat-label">Dealers</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple"><i class="bi bi-person-fill"></i></div>
+        <div class="stat-body">
+          <span class="stat-value">{{ stats.totalCustomers }}</span>
+          <span class="stat-label">Customers</span>
+        </div>
+      </div>
+      <div class="stat-card mini trial">
+        <div class="stat-icon trial"><i class="bi bi-hourglass-split"></i></div>
+        <div class="stat-body">
+          <span class="stat-value">{{ stats.trialSubscriptions }}</span>
+          <span class="stat-label">Trial</span>
+        </div>
+      </div>
+      <div class="stat-card mini active-sub">
+        <div class="stat-icon active-sub"><i class="bi bi-lightning-charge-fill"></i></div>
+        <div class="stat-body">
+          <span class="stat-value">{{ stats.activeSubscriptions }}</span>
+          <span class="stat-label">Active</span>
+        </div>
+      </div>
+      <div class="stat-card mini expired">
+        <div class="stat-icon expired"><i class="bi bi-x-circle-fill"></i></div>
+        <div class="stat-body">
+          <span class="stat-value">{{ stats.expiredSubscriptions }}</span>
+          <span class="stat-label">Expired</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts + Table -->
+    <div class="content-grid">
+      <!-- Left: Growth Chart -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Growth Trend</h3>
+          <span class="card-badge">Last 6 months</span>
+        </div>
+        <highcharts-chart
+          [options]="growthChartOptions"
+          [update]="updateGrowthChart"
+          style="width: 100%; display: block;">
+        </highcharts-chart>
+      </div>
+
+      <!-- Right: Subscription Donut -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Subscriptions</h3>
+        </div>
+        <highcharts-chart
+          *ngIf="stats.activeSubscriptions + stats.trialSubscriptions + stats.expiredSubscriptions > 0"
+          [options]="subscriptionChartOptions"
+          [update]="updateSubscriptionChart"
+          style="width: 100%; display: block;">
+        </highcharts-chart>
+        <div class="empty-chart" *ngIf="stats.activeSubscriptions + stats.trialSubscriptions + stats.expiredSubscriptions === 0">
+          <i class="bi bi-pie-chart"></i>
+          <p>No subscription data yet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Distributors -->
+    <div class="card" *ngIf="stats.topDistributors.length > 0">
+      <div class="card-header">
+        <h3>Top Distributors</h3>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Distributor</th>
+              <th>Dealers</th>
+              <th>Customers</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let dist of stats.topDistributors; let i = index">
+              <td><span class="rank">{{ i + 1 }}</span></td>
+              <td>
+                <div class="dist-cell">
+                  <div class="avatar" [style.background]="getAvatarColor(i)">
+                    {{ (dist.companyName || '?').charAt(0).toUpperCase() }}
+                  </div>
+                  <span>{{ dist.companyName }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="pill green"
+                  [class.clickable]="dist.dealerCount > 0"
+                  (click)="openDealersPanel(dist)"
+                  (keydown.enter)="openDealersPanel(dist)"
+                  [attr.tabindex]="dist.dealerCount > 0 ? 0 : null"
+                  [title]="dist.dealerCount > 0 ? 'View dealers' : ''">
+                  {{ dist.dealerCount }}
+                </span>
+              </td>
+              <td>
+                <span class="pill blue"
+                  [class.clickable]="dist.customerCount > 0"
+                  (click)="openCustomersPanel(dist)"
+                  (keydown.enter)="openCustomersPanel(dist)"
+                  [attr.tabindex]="dist.customerCount > 0 ? 0 : null"
+                  [title]="dist.customerCount > 0 ? 'View customers' : ''">
+                  {{ dist.customerCount }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Detail Popup Modal -->
+<div class="modal-backdrop" *ngIf="panelOpen" (click)="closePanel()" (keydown.escape)="closePanel()"></div>
+
+<div class="modal-popup" *ngIf="panelOpen">
+  <!-- Header -->
+  <div class="modal-header">
+    <div class="modal-title">
+      <span class="modal-icon" [class.green]="panelType === 'dealers'" [class.blue]="panelType === 'customers'">
+        <i class="bi" [class.bi-people-fill]="panelType === 'dealers'" [class.bi-person-fill]="panelType === 'customers'"></i>
+      </span>
+      <div>
+        <h3>{{ panelType === 'dealers' ? 'Dealers' : 'Customers' }}</h3>
+        <p>{{ panelDistributor?.companyName }}</p>
+      </div>
+    </div>
+    <button class="modal-close-btn" (click)="closePanel()" aria-label="Close">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="modal-loading" *ngIf="panelLoading">
+    <div class="spinner"></div>
+    <span>Loading...</span>
+  </div>
+
+  <!-- Error -->
+  <div class="modal-error" *ngIf="!panelLoading && panelError">
+    <i class="bi bi-exclamation-circle"></i> {{ panelError }}
+  </div>
+
+  <!-- Dealers List -->
+  <div class="modal-body" *ngIf="!panelLoading && !panelError && panelType === 'dealers'">
+    <div class="modal-item" *ngFor="let dealer of panelData">
+      <div class="modal-item-avatar green">{{ (dealer.dealerCompanyName || '?').charAt(0).toUpperCase() }}</div>
+      <div class="modal-item-body">
+        <span class="modal-item-name">{{ dealer.dealerCompanyName }}</span>
+        <span class="modal-item-sub">{{ dealer.email }}<ng-container *ngIf="dealer.phoneNumber"> · {{ dealer.phoneNumber }}</ng-container></span>
+      </div>
+      <span class="status-badge" [ngClass]="getStatusClass(dealer.status)">{{ dealer.status || 'Inactive' }}</span>
+    </div>
+    <div class="modal-empty" *ngIf="panelData.length === 0">No dealers found.</div>
+  </div>
+
+  <!-- Customers List -->
+  <div class="modal-body" *ngIf="!panelLoading && !panelError && panelType === 'customers'">
+    <div class="modal-item" *ngFor="let cust of panelData">
+      <div class="modal-item-avatar blue">{{ (cust.fullName || cust.email || '?').charAt(0).toUpperCase() }}</div>
+      <div class="modal-item-body">
+        <span class="modal-item-name">{{ cust.fullName || cust.email }}</span>
+        <span class="modal-item-sub">{{ cust.storeName }}<ng-container *ngIf="cust.dealerName"> · {{ cust.dealerName }}</ng-container></span>
+      </div>
+      <span class="status-badge" [ngClass]="getStatusClass(cust.subscriptionStatus)">{{ cust.subscriptionStatus || 'Trial' }}</span>
+    </div>
+    <div class="modal-empty" *ngIf="panelData.length === 0">No customers found.</div>
+  </div>
+</div>

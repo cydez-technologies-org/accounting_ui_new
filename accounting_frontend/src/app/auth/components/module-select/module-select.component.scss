@@ -1,0 +1,282 @@
+.module-select-container {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  overflow: hidden;
+  background: #fff;
+
+  // ── Left Panel ──────────────────────────────────────────
+  .left-panel {
+    width: 40%;
+    background-image: url("../../../../assets/images/login-img.jpg");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    padding: 30px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    .brand {
+      font-size: 32px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+
+      .line {
+        display: flex;
+        gap: 10px;
+        width: 163px;
+        height: 3px;
+        background: #fff;
+      }
+    }
+
+    .left-content {
+      h1 {
+        font-size: 42px;
+        font-weight: 800;
+        line-height: 1.15;
+        margin-bottom: 16px;
+      }
+
+      p {
+        font-size: 15px;
+        line-height: 1.6;
+        opacity: 0.85;
+        max-width: 340px;
+      }
+    }
+  }
+
+  // ── Right Panel ─────────────────────────────────────────
+  .right-panel {
+    width: 60%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 48px 60px;
+    overflow-y: auto;
+
+    .select-header {
+      text-align: center;
+      margin-bottom: 36px;
+
+      h2 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #1e293b;
+
+        span {
+          color: #6366f1;
+        }
+      }
+
+      .subtitle {
+        color: #64748b;
+        font-size: 14px;
+        margin-top: 6px;
+      }
+    }
+
+    // ── Module Cards ───────────────────────────────────────
+    .module-cards {
+      display: flex;
+      gap: 24px;
+      width: 100%;
+      max-width: 680px;
+      margin-bottom: 36px;
+    }
+
+    .module-card {
+      flex: 1;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 28px 24px;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+      background: #fff;
+      text-align: left;
+      outline: none;
+
+      &:focus-visible {
+        outline: 2px solid #6366f1;
+        outline-offset: 2px;
+      }
+
+      &:hover {
+        border-color: #a5b4fc;
+        box-shadow: 0 4px 20px rgba(99, 102, 241, 0.12);
+        transform: translateY(-2px);
+      }
+
+      &.active {
+        border-color: #6366f1;
+        box-shadow: 0 4px 24px rgba(99, 102, 241, 0.2);
+        background: #fafbff;
+
+        .card-icon svg {
+          color: #6366f1;
+        }
+
+        .card-body h3 {
+          color: #4f46e5;
+        }
+
+        .card-check {
+          opacity: 1;
+          color: #6366f1;
+        }
+      }
+
+      .card-icon {
+        width: 64px;
+        height: 64px;
+        background: #f1f5f9;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+
+        svg {
+          color: #64748b;
+          transition: color 0.2s;
+        }
+      }
+
+      .card-body {
+        h3 {
+          font-size: 17px;
+          font-weight: 700;
+          color: #1e293b;
+          margin-bottom: 8px;
+          transition: color 0.2s;
+        }
+
+        p {
+          font-size: 13px;
+          color: #64748b;
+          line-height: 1.55;
+          margin-bottom: 14px;
+        }
+
+        .feature-list {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+
+          li {
+            font-size: 12.5px;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 5px;
+
+            i {
+              color: #22c55e;
+              font-size: 13px;
+            }
+          }
+        }
+      }
+
+      .card-check {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        font-size: 20px;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+    }
+
+    // ── State boxes (loading / error) ──────────────────────
+    .state-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 40px 0;
+      color: #64748b;
+      font-size: 14px;
+
+      &.error {
+        color: #ef4444;
+
+        i { font-size: 32px; }
+      }
+
+      .spinner {
+        width: 36px;
+        height: 36px;
+        border: 3px solid #e2e8f0;
+        border-top-color: #6366f1;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    // ── Proceed Button ─────────────────────────────────────
+    .proceed-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 36px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+
+      &:hover:not(:disabled) {
+        background: #4f46e5;
+        transform: translateY(-1px);
+      }
+
+      &:disabled {
+        background: #c7d2fe;
+        cursor: not-allowed;
+        transform: none;
+      }
+    }
+  }
+}
+
+// ── Responsive ──────────────────────────────────────────────
+@media (max-width: 900px) {
+  .module-select-container {
+    flex-direction: column;
+
+    .left-panel {
+      width: 100%;
+      height: 180px;
+      padding: 20px;
+
+      .left-content h1 {
+        font-size: 26px;
+      }
+    }
+
+    .right-panel {
+      width: 100%;
+      padding: 32px 20px;
+
+      .module-cards {
+        flex-direction: column;
+      }
+    }
+  }
+}

@@ -1,0 +1,109 @@
+<div class="main-section">
+  <div class="movement-header">
+    <button class="back-btn" (click)="goBack()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <h1>Movement History</h1>
+    <span class="date-badge" *ngIf="fromDate && toDate">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none">
+        <path d="M8 2V5M16 2V5M3.5 9.09H20.5M21 8.5V17C21 20 19.5 22 16 22H8C4.5 22 3 20 3 17V8.5C3 5.5 4.5 3.5 8 3.5H16C19.5 3.5 21 5.5 21 8.5Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      {{ getDateRangeLabel() }}
+    </span>
+  </div>
+
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading movement history...</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading && historyData">
+    <!-- Item Info Card -->
+    <div class="item-info-card">
+      <div class="item-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M3.17 7.44L12 12.55L20.77 7.47M12 21.61V12.54" stroke="#4361EE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9.93 2.48L4.59 5.44C3.38 6.11 2.39 7.79 2.39 9.17V14.82C2.39 16.2 3.38 17.88 4.59 18.55L9.93 21.52C11.07 22.15 12.94 22.15 14.08 21.52L19.42 18.55C20.63 17.88 21.62 16.2 21.62 14.82V9.17C21.62 7.79 20.63 6.11 19.42 5.44L14.08 2.48C12.93 1.84 11.07 1.84 9.93 2.48Z" stroke="#4361EE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="item-details">
+        <h3>{{ historyData.itemName }}</h3>
+        <span class="item-code">{{ historyData.itemCode }}</span>
+      </div>
+      <div class="stock-badge">
+        <span class="stock-label">Stock</span>
+        <span class="stock-value">{{ historyData.currentStock }}</span>
+      </div>
+    </div>
+
+    <!-- Movement Table Header -->
+    <div class="movement-table-header">
+      <span class="col-date">Date</span>
+      <span class="col-type">Type</span>
+      <span class="col-qty">Qty</span>
+      <span class="col-stock">Stock</span>
+      <span class="col-amount">Amount</span>
+    </div>
+
+    <!-- No Data -->
+    <div class="no-data" *ngIf="historyData.movements.length === 0">
+      <p>No movement history found for the selected date range.</p>
+    </div>
+
+    <!-- Movement Rows -->
+    <div class="movement-list">
+      <div class="movement-entry" *ngFor="let entry of historyData.movements; let i = index">
+        <div class="movement-row" (click)="toggleExpand(i)">
+          <div class="col-date">
+            <span class="date-text">{{ getFormattedDate(entry.movementDate).date }}</span>
+            <span class="time-text">{{ getFormattedDate(entry.movementDate).time }}</span>
+          </div>
+          <div class="col-type">
+            <span class="type-text">{{ entry.movementType }}</span>
+            <span class="ref-text">{{ entry.referenceNumber }}</span>
+          </div>
+          <div class="col-qty">
+            <span class="qty-badge" [ngClass]="getQtyClass(entry.quantityMoved)">
+              {{ entry.quantityMoved > 0 ? '+' : '' }}{{ entry.quantityMoved }}
+            </span>
+          </div>
+          <div class="col-stock">{{ entry.stockAfterMovement }}</div>
+          <div class="col-amount">
+            <span>&#8377;{{ entry.totalAmount }}</span>
+            <svg class="expand-icon" [class.expanded]="expandedIndex === i" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M6 9L12 15L18 9" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Expanded Detail -->
+        <div class="movement-detail" *ngIf="expandedIndex === i">
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">Rate</span>
+              <span class="detail-value">&#8377;{{ entry.rate }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Tax ({{ entry.taxPercent }}%)</span>
+              <span class="detail-value">&#8377;{{ entry.taxAmount }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Total</span>
+              <span class="detail-value total">&#8377;{{ entry.totalAmount }}</span>
+            </div>
+          </div>
+          <div class="detail-party" *ngIf="entry.partyName">
+            <span class="detail-label">Party</span>
+            <span class="detail-value party-name">{{ entry.partyName }}</span>
+          </div>
+          <div class="detail-party" *ngIf="entry.remarks">
+            <span class="detail-label">Remarks</span>
+            <span class="detail-value">{{ entry.remarks }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

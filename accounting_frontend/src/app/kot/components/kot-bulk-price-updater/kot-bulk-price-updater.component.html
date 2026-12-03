@@ -1,0 +1,196 @@
+<div class="main-section">
+  <!-- Breadcrumb -->
+
+  <!-- Page Header -->
+  <div class="page-header">
+
+  <div class="custom-header">
+    <div class="content">
+      <h1>Bulk Price Updater</h1>
+    </div>
+    <div class="action-button-container">
+      <button class="main-button" (click)="openPercentageDialog()">
+        <i class="bi bi-percent" style="font-size: 16px;"></i> Adjust by %
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+
+</div>
+  <div class="single-container items-container">
+    <!-- Filters Row: Branch + Search -->
+    <div class="filters-row">
+      <div class="branch-selector" *ngIf="branches.length > 0">
+        <div class="branch-select-wrapper">
+          <i class="bi bi-building"></i>
+          <select [(ngModel)]="selectedBranchId" (ngModelChange)="onBranchChange()">
+            <option *ngFor="let b of branches" [ngValue]="b.id">{{ b.branchName }}</option>
+          </select>
+          <i class="bi bi-chevron-down select-arrow"></i>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search Items..." [(ngModel)]="searchTerm"
+          (ngModelChange)="onSearchChange()" />
+        <i class="bi bi-x-circle-fill search-clear" *ngIf="searchTerm"
+          (click)="searchTerm = ''; onSearchChange()"></i>
+      </div>
+    </div>
+
+    <!-- Order Type Tabs -->
+    <div class="order-type-tabs" *ngIf="orderTypes.length > 0">
+      <button
+        *ngFor="let ot of orderTypes"
+        class="order-type-tab"
+        [class.active]="selectedOrderType?.id === ot.id"
+        (click)="selectOrderType(ot)">
+        {{ ot.name }}
+      </button>
+    </div>
+
+    <!-- Scrollable Items Area -->
+    <div class="items-scroll-area">
+
+      <!-- Loading -->
+      <div class="status-banner" *ngIf="isLoading">
+        <span>Loading items...</span>
+      </div>
+
+      <!-- Error -->
+      <div class="error-banner" *ngIf="errorMessage && !isLoading">
+        <i class="bi bi-exclamation-triangle"></i>
+        <span>{{ errorMessage }}</span>
+        <button class="dismiss-btn" (click)="errorMessage = ''"><i class="bi bi-x"></i></button>
+      </div>
+
+    <!-- Items Grid -->
+    <div class="items-grid" *ngIf="!isLoading && filteredItems.length > 0">
+      <div
+        class="item-card"
+        *ngFor="let item of filteredItems"
+        [class.changed]="isItemChanged(item)">
+        <!-- Top: name + meta + percent change -->
+        <div class="item-header">
+          <div class="item-info">
+            <h6 class="item-name" [title]="item.displayName">{{ item.displayName }}</h6>
+            <div class="item-meta">
+              <span class="item-code" *ngIf="item.itemCode">{{ item.itemCode }}</span>
+              <span class="category-badge">{{ item.categoryName }}</span>
+            </div>
+          </div>
+          <span class="percent-change" *ngIf="getPercentageChange(item) as pct"
+            [class.negative]="pct < 0"
+            [class.positive]="pct > 0">
+            {{ pct > 0 ? '+' : '' }}{{ pct | number:'1.1-1' }}%
+          </span>
+        </div>
+
+        <!-- Bottom: hero price input + "was" text -->
+        <div class="price-section">
+          <div class="price-input-wrapper">
+            <span class="currency-symbol">₹</span>
+            <input
+              type="number"
+              class="price-input"
+              [value]="getEditedPrice(item)"
+              (change)="onPriceChange(item, $any($event.target).value)"
+              (blur)="onPriceChange(item, $any($event.target).value)"
+              min="0"
+              step="0.01" />
+            <span class="price-badge">NEW</span>
+          </div>
+          <div class="was-price">
+            <span class="was-label">Was</span>
+            <span class="current-price">₹{{ getDisplayPrice(item) | number:'1.2-2' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="filteredItems.length === 0 && !isLoading">
+      <i class="bi bi-inbox"></i>
+      <p>No items found</p>
+    </div>
+
+    </div><!-- end items-scroll-area -->
+
+    <!-- Footer / Pagination -->
+    <div class="table-footer" *ngIf="totalPages > 1 && !isLoading">
+      <p>Showing {{ (currentPage - 1) * pageSize + 1 }} - {{ currentPage * pageSize > totalCount ? totalCount : currentPage * pageSize }} of {{ totalCount }} items</p>
+      <div class="pagination-controls">
+        <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">
+          <svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+            <path d="M3.75 6.75L0.75 3.75L3.75 0.75" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <span class="page-info">{{ currentPage }} / {{ totalPages }}</span>
+        <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">
+          <svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+            <path d="M0.75 6.75L3.75 3.75L0.75 0.75" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Action Bar (sticky bottom inside container) -->
+    <div class="action-bar" *ngIf="hasChanges">
+      <button class="reset-btn" (click)="resetChanges(); loadItems()" [disabled]="isSaving">
+        Reset
+      </button>
+      <button class="save-btn" (click)="saveChanges()" [disabled]="isSaving">
+        {{ isSaving ? 'Saving...' : 'Save Changes' }}
+      </button>
+    </div>
+  </div>
+
+<!-- Percentage Dialog -->
+<ng-template #percentageDialog>
+  <div class="dialog-header">
+    <h3>Bulk Price Update</h3>
+    <button class="close-btn" type="button" (click)="closePercentageDialog()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+  <div mat-dialog-content class="dialog-body">
+    <div class="paddindSpace">
+      <div class="filter-inputs">
+        <div class="row rowAllSpaceMain">
+          <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+            <div class="form-group">
+              <label class="form-label">Order Type</label>
+              <input type="text" class="form-control" [value]="selectedOrderType?.name" readonly />
+            </div>
+          </div>
+          <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+            <div class="form-group">
+              <label class="form-label required">Adjustment Percentage</label>
+              <input type="number" class="form-control" [(ngModel)]="adjustmentPercent"
+                placeholder="e.g. 10 or -5" step="0.1" />
+            </div>
+            <span class="helper-text">Use positive value to increase, negative to decrease</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dialog-actions">
+    <div class="buttonMaxMain">
+      <button class="bordered-button" type="button" (click)="closePercentageDialog()" [disabled]="isApplyingPercent">Cancel</button>
+      <button class="main-button" (click)="applyPercentageUpdate()"
+        [disabled]="adjustmentPercent === null || adjustmentPercent === 0 || isApplyingPercent">
+        {{ isApplyingPercent ? 'Applying...' : 'Apply' }}
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Success Toast -->
+<div class="success-toast" *ngIf="successMessage">
+  <i class="bi bi-check-circle-fill"></i>
+  {{ successMessage }}
+</div>
+</div>

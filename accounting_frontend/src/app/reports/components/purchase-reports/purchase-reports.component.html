@@ -1,0 +1,271 @@
+<div class="main-section">
+    <div class="page-header">
+
+    <div class="custom-header">
+
+        <div class="content">
+            <h1>Purchase Reports</h1>
+        </div>
+        <div class="action-button-container">
+
+            <button class="bordered-button" (click)="exportToExcel()">Export<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                    viewBox="0 0 20 20" fill="none">
+                    <path
+                        d="M13.7004 7.41797C16.7004 7.6763 17.9254 9.21797 17.9254 12.593V12.7013C17.9254 16.4263 16.4337 17.918 12.7087 17.918H7.28368C3.55868 17.918 2.06702 16.4263 2.06702 12.7013V12.593C2.06702 9.24297 3.27535 7.7013 6.22535 7.4263"
+                        stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M10 12.4989V3.01562" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <path d="M12.792 4.8737L10.0003 2.08203L7.20862 4.8737" stroke="#2563EB" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                </svg></button>
+        </div>
+    </div>
+    </div>
+    <!--  -->
+    <div class="single-container">
+        <div class="filter-inputs">
+            <div class="row rowAllSpaceMain">
+
+                <div class="col-sm-3 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">Report Type</label>
+                        <select name="reportType" id="reportType" class="form-select fomMainSelectdiv"
+                            [(ngModel)]="selectedReportType" (ngModelChange)="onReportTypeChange()">
+                            <option value="dayBook">Purchase Day Book</option>
+                            <option value="itemDetails">Purchase Item Details</option>
+                            <option value="categoryDetails">Purchase Category Details</option>
+                            <option value="manufacturerDetails">Purchase Manufacturer Details</option>
+                            <option value="purchaseReturnDetail">Purchase Return Details</option>
+                        </select>
+                    </div>
+                </div>
+                    <div class="col-sm-2 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">From Date</label>
+                        <input type="date" class="form-control" [(ngModel)]="fromDate" />
+                    </div>
+                </div>
+
+                <div class="col-sm-2 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label for="routeName" class="form-label">To Date</label>
+                        <input type="date" class="form-control" [(ngModel)]="toDate" />
+                    </div>
+                </div>
+
+                <!-- Branch Field (common to all) -->
+                <div class="col-sm-2 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">Branch</label>
+                        <select class="form-select fomMainSelectdiv" [(ngModel)]="branchId" (ngModelChange)="onBranchChange()">
+                            <option *ngFor="let branch of branches" [ngValue]="branch.id">{{ branch.branchName }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Vendor Field (for Day Book & Item Details) -->
+                <div class="col-sm-2 spaceDivBottom mainAllSpace" *ngIf="showVendorField">
+                    <div class="form-group">
+                        <label class="form-label">Vendor</label>
+                        <select class="form-select fomMainSelectdiv" [(ngModel)]="vendorId">
+                            <option [ngValue]="null">All Vendors</option>
+                            <option *ngFor="let vendor of vendors" [ngValue]="vendor.id">{{ vendor.vendorName }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Item Field (for Item Details only) -->
+                <div class="col-sm-3 spaceDivBottom mainAllSpace" *ngIf="showItemField">
+                    <div class="form-group">
+                        <label class="form-label">Item</label>
+                        <div class="product-search-wrapper">
+                            <div class="search-input-container">
+                                <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="text" class="form-control search-input"
+                                    placeholder="Search item by name"
+                                    [value]="productSearchTerm"
+                                    (input)="onProductSearch($any($event.target).value)"
+                                    (focus)="showProductDropdown = true"
+                                    autocomplete="off" />
+                                <span class="product-clear" *ngIf="productSearchTerm" (click)="clearProduct()">&times;</span>
+                            </div>
+                            <div class="product-dropdown" *ngIf="showProductDropdown && productDropdownItems.length > 0">
+                                <div class="product-dropdown-item" *ngFor="let dItem of productDropdownItems"
+                                    (mousedown)="selectProduct(dItem)">
+                                    <svg class="item-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                                    <div class="item-text">
+                                        <span class="item-name">{{ dItem.itemName }}</span>
+                                        <span class="variant-name" *ngIf="dItem.variantName">{{ dItem.variantName }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="product-dropdown" *ngIf="showProductDropdown && productDropdownItems.length === 0 && productSearchTerm">
+                                <div class="product-dropdown-empty">No items found</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category Field (for Category Details only) -->
+                <div class="col-sm-2 spaceDivBottom mainAllSpace" *ngIf="showCategoryField">
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-select fomMainSelectdiv" [(ngModel)]="categoryId">
+                            <option [ngValue]="null">All Categories</option>
+                            <option *ngFor="let category of categories" [ngValue]="category.id">{{ category.categoryName }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Manufacturer Field (for Manufacturer Details only) -->
+                <div class="col-sm-2 spaceDivBottom mainAllSpace" *ngIf="showManufacturerField">
+                    <div class="form-group">
+                        <label class="form-label">Manufacturer</label>
+                        <select class="form-select fomMainSelectdiv" [(ngModel)]="manufacturerId">
+                            <option [ngValue]="null">All Manufacturers</option>
+                            <option *ngFor="let manufacturer of manufacturers" [ngValue]="manufacturer.id">{{ manufacturer.name }}</option>
+                        </select>
+                    </div>
+                </div>
+
+            
+
+                <div class="w-auto col spaceDivBottom mainAllSpace">
+                    <button class="bordered-button" (click)="applyFilters()" [disabled]="isLoading">
+                        {{'Apply'}}
+                    </button>
+                </div>
+
+
+            </div>
+        </div>
+
+    <!--  -->
+    <div class="row rowAllSpaceMain">
+        <div [ngClass]="selectedReportType === 'dayBook' ? 'col-xl-3' : 'col-xl-4'" class="col-lg-6 col-sm-6 mainAllSpace">
+            <div class="custom-card">
+                <div class="top-block">
+
+                    <div class="text-container">
+                        <p>Total Purchases</p>
+                        <h4>₹{{ summary?.totalBillAmount?.toLocaleString() || summary?.totalAmount?.toLocaleString() || '0' }}</h4>
+                    </div>
+                    <div class="image-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M17 13.0006H21V19.0006C21 20.1052 20.1046 21.0006 19 21.0006M17 13.0006V19.0006C17 20.1052 17.8954 21.0006 19 21.0006M17 13.0006V5.75768C17 4.85229 17 4.39959 16.8098 4.13707C16.6439 3.90807 16.3888 3.76002 16.1076 3.72958C15.7853 3.69469 15.3923 3.91929 14.6062 4.36849L14.2938 4.54698C14.0045 4.71231 13.8598 4.79499 13.7062 4.82736C13.5702 4.856 13.4298 4.856 13.2938 4.82736C13.1402 4.79499 12.9955 4.71231 12.7062 4.54698L10.7938 3.4542C10.5045 3.28887 10.3598 3.2062 10.2062 3.17383C10.0702 3.14518 9.92978 3.14518 9.79383 3.17383C9.64019 3.2062 9.49552 3.28887 9.20618 3.45421L7.29382 4.54698C7.00448 4.71232 6.85981 4.79499 6.70617 4.82736C6.57022 4.856 6.42978 4.856 6.29383 4.82736C6.14019 4.79499 5.99552 4.71232 5.70618 4.54698L5.39382 4.36849C4.60772 3.91929 4.21467 3.69469 3.89237 3.72958C3.61123 3.76002 3.35611 3.90807 3.1902 4.13707C3 4.39959 3 4.85229 3 5.75768V16.2006C3 17.8807 3 18.7208 3.32698 19.3626C3.6146 19.927 4.07354 20.386 4.63803 20.6736C5.27976 21.0006 6.11984 21.0006 7.8 21.0006H19M12 10.5006C11.5 10.3766 10.6851 10.372 10 10.3766C9.77091 10.3781 9.90941 10.3684 9.6 10.3766C8.79258 10.4018 8.00165 10.7374 8 11.6881C7.99825 12.7009 9 13.0006 10 13.0006C11 13.0006 12 13.2318 12 14.3131C12 15.1257 11.1925 15.4818 10.1861 15.5997C9.3861 15.5997 9 15.6256 8 15.5006M10 16.0006V17.0006M10 9.00059V10.0006"
+                                stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6 col-sm-6 mainAllSpace" *ngIf="selectedReportType === 'dayBook'">
+            <div class="custom-card">
+                <div class="top-block">
+
+                    <div class="text-container">
+                        <p>Tax Paid</p>
+                        <h4>₹{{ summary?.totalTaxAmount?.toLocaleString() || '0' }}</h4>
+                    </div>
+                    <div class="image-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M4.336 9.36C4.336 8.42133 4.60267 7.70667 5.136 7.216C5.66933 6.71467 6.368 6.464 7.232 6.464C8.08533 6.464 8.77333 6.71467 9.296 7.216C9.82933 7.70667 10.096 8.42133 10.096 9.36C10.096 10.2987 9.82933 11.0133 9.296 11.504C8.77333 11.9947 8.08533 12.24 7.232 12.24C6.368 12.24 5.66933 11.9947 5.136 11.504C4.60267 11.0133 4.336 10.2987 4.336 9.36ZM16.192 6.624L10.224 18H6.832L12.8 6.624H16.192ZM7.2 8.528C6.83733 8.528 6.656 8.80533 6.656 9.36C6.656 9.904 6.83733 10.176 7.2 10.176C7.392 10.176 7.536 10.1067 7.632 9.968C7.73867 9.82933 7.792 9.62667 7.792 9.36C7.792 9.08267 7.73867 8.87467 7.632 8.736C7.536 8.59733 7.392 8.528 7.2 8.528ZM12.928 15.264C12.928 14.3253 13.1947 13.6107 13.728 13.12C14.2613 12.6187 14.9547 12.368 15.808 12.368C16.672 12.368 17.3653 12.6187 17.888 13.12C18.4107 13.6107 18.672 14.3253 18.672 15.264C18.672 16.2027 18.4107 16.9227 17.888 17.424C17.3653 17.9147 16.672 18.16 15.808 18.16C14.9547 18.16 14.2613 17.9147 13.728 17.424C13.1947 16.9227 12.928 16.2027 12.928 15.264ZM15.792 14.432C15.4187 14.432 15.232 14.7093 15.232 15.264C15.232 15.8187 15.4187 16.096 15.792 16.096C15.9733 16.096 16.112 16.0267 16.208 15.888C16.3147 15.7493 16.368 15.5413 16.368 15.264C16.368 14.9973 16.3147 14.7947 16.208 14.656C16.112 14.5067 15.9733 14.432 15.792 14.432Z"
+                                fill="#2563EB" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div [ngClass]="selectedReportType === 'dayBook' ? 'col-xl-3' : 'col-xl-4'" class="col-lg-6 col-sm-6 mainAllSpace">
+            <div class="custom-card">
+                <div class="top-block">
+
+                    <div class="text-container">
+                        <p>Total Records</p>
+                        <h4>{{ summary?.totalRecords || '0' }}</h4>
+                    </div>
+                    <div class="image-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path
+                                d="M17 13.0006H21V19.0006C21 20.1052 20.1046 21.0006 19 21.0006M17 13.0006V19.0006C17 20.1052 17.8954 21.0006 19 21.0006M17 13.0006V5.75768C17 4.85229 17 4.39959 16.8098 4.13707C16.6439 3.90807 16.3888 3.76002 16.1076 3.72958C15.7853 3.69469 15.3923 3.91929 14.6062 4.36849L14.2938 4.54698C14.0045 4.71231 13.8598 4.79499 13.7062 4.82736C13.5702 4.856 13.4298 4.856 13.2938 4.82736C13.1402 4.79499 12.9955 4.71231 12.7062 4.54698L10.7938 3.4542C10.5045 3.28887 10.3598 3.2062 10.2062 3.17383C10.0702 3.14518 9.92978 3.14518 9.79383 3.17383C9.64019 3.2062 9.49552 3.28887 9.20618 3.45421L7.29382 4.54698C7.00448 4.71232 6.85981 4.79499 6.70617 4.82736C6.57022 4.856 6.42978 4.856 6.29383 4.82736C6.14019 4.79499 5.99552 4.71232 5.70618 4.54698L5.39382 4.36849C4.60772 3.91929 4.21467 3.69469 3.89237 3.72958C3.61123 3.76002 3.35611 3.90807 3.1902 4.13707C3 4.39959 3 4.85229 3 5.75768V16.2006C3 17.8807 3 18.7208 3.32698 19.3626C3.6146 19.927 4.07354 20.386 4.63803 20.6736C5.27976 21.0006 6.11984 21.0006 7.8 21.0006H19M12 10.5006C11.5 10.3766 10.6851 10.372 10 10.3766C9.77091 10.3781 9.90941 10.3684 9.6 10.3766C8.79258 10.4018 8.00165 10.7374 8 11.6881C7.99825 12.7009 9 13.0006 10 13.0006C11 13.0006 12 13.2318 12 14.3131C12 15.1257 11.1925 15.4818 10.1861 15.5997C9.3861 15.5997 9 15.6256 8 15.5006M10 16.0006V17.0006M10 9.00059V10.0006"
+                                stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div [ngClass]="selectedReportType === 'dayBook' ? 'col-xl-3' : 'col-xl-4'" class="col-lg-6 col-sm-6 mainAllSpace">
+            <div class="custom-card">
+                <div class="top-block">
+
+                    <div class="text-container">
+                        <p>Total Quantity</p>
+                        <h4>{{ summary?.totalQuantity?.toLocaleString() || summary?.totalDiscount?.toLocaleString() || '0' }}</h4>
+                    </div>
+                    <div class="image-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <g clip-path="url(#clip0_501_5963)">
+                                <path
+                                    d="M14.676 7.434V8.514H16.206V10.386H14.568C14.376 11.454 13.908 12.27 13.164 12.834C12.42 13.386 11.334 13.662 9.906 13.662V14.382C9.906 14.85 9.996 15.216 10.176 15.48C10.356 15.732 10.668 15.858 11.112 15.858C11.532 15.858 11.832 15.732 12.012 15.48C12.192 15.228 12.282 14.85 12.282 14.346H15.126C15.078 15.558 14.718 16.5 14.046 17.172C13.386 17.844 12.432 18.18 11.184 18.18C9.84 18.18 8.808 17.832 8.088 17.136C7.38 16.428 7.026 15.372 7.026 13.968V11.646C8.274 11.646 9.192 11.622 9.78 11.574C10.38 11.514 10.824 11.4 11.112 11.232C11.412 11.052 11.61 10.77 11.706 10.386H6.684V8.514H11.796V7.434H6.684V5.364H16.206V7.434H14.676Z"
+                                    fill="#2563EB" />
+                            </g>
+                            <defs>
+                                <clipPath id="clip0_501_5963">
+                                    <rect width="24" height="24" fill="white" />
+                                </clipPath>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--  -->
+        <div class="custom-header" style="margin-top: 16px;">
+            <h1>{{getReportTitle()}}</h1>
+            <p *ngIf="allData.length > 0">{{allData.length}} results</p>
+        </div>
+        <div class="inventory-grid-container">
+            <ag-grid-angular class="ag-theme-quartz interface-table" [rowData]="rowData" [columnDefs]="columnDefs"
+                [defaultColDef]="defaultColDef" [rowHeight]="54"
+                [tooltipShowDelay]="500" [enableBrowserTooltips]="true" style="width: 100%; height: 100%;">
+            </ag-grid-angular>
+        </div>
+
+        <!-- Footer Section -->
+        <div class="table-footer">
+            <p>Showing {{ startItem }} - {{ endItem }} of {{ totalFilteredCount }} items</p>
+
+            <div class="pagination-controls">
+                <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                        <path d="M3.75 6.75L0.75 3.75L3.75 0.75" stroke="black" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg></button>
+
+                <button *ngFor="let page of getPageNumbers()"
+                        [class.active]="page === currentPage"
+                        (click)="goToPage(page)">{{ page }}</button>
+
+                <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                        <path d="M0.75 6.75L3.75 3.75L0.75 0.75" stroke="black" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg></button>
+            </div>
+
+            <div class="rows-per-page">
+                <span>Rows per page</span>
+                <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
+                    <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+                </select>
+            </div>
+        </div>
+
+    </div>
+</div>

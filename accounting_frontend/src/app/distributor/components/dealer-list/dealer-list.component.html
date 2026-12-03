@@ -1,0 +1,224 @@
+<div class="page-header">
+  <div class="custom-header">
+    <div class="content">
+      <h1>Dealers</h1>
+      <span class="count-badge" *ngIf="!loading">{{ filteredDealers.length }} <span class="count-label">of {{ dealers.length }}</span></span>
+    </div>
+    <div class="action-button-container">
+      <button type="button" class="bordered-button" (click)="exportDealers()">
+        <i class="bi bi-download"></i>
+        <span>Export</span>
+        <span *ngIf="hasSelectedDealers" class="export-count">({{ selectedDealerCount }})</span>
+      </button>
+      <button type="button" class="main-button" (click)="addNewDealer()">
+        <i class="bi bi-plus-lg"></i>
+        <span>Add Dealer</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="loading" class="loading-state">
+  <div class="loading-spinner"></div>
+  <p>Loading dealers...</p>
+</div>
+
+<div class="single-container dealer-table-wrapper" *ngIf="!loading" (click)="closeMenu()">
+  <div class="filter-toolbar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input
+        type="text"
+        placeholder="Search by name, email, region..."
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()" />
+    </div>
+    <div class="dropdown-box">
+      <select [(ngModel)]="filterStatus" (ngModelChange)="applyFilters()">
+        <option value="">All Status</option>
+        <option value="Active">Active</option>
+        <option value="Suspended">Suspended</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+    </div>
+  </div>
+
+  <table class="dealer-table">
+    <thead>
+      <tr>
+        <th class="col-checkbox">
+          <input
+            type="checkbox"
+            [checked]="selectAllChecked"
+            (change)="toggleSelectAll()"
+            title="Select all">
+        </th>
+        <th class="col-dealer">Dealer</th>
+        <th class="col-contact">Contact</th>
+        <th class="col-invite">Invite Code</th>
+        <th class="col-status">Status</th>
+        <th class="col-actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let dealer of filteredDealers; let i = index">
+        <td class="col-checkbox">
+          <input
+            type="checkbox"
+            [checked]="dealer.isSelected"
+            (change)="toggleDealer(dealer.id)">
+        </td>
+        <td class="col-dealer">
+          <div class="cell-person">
+            <div class="avatar" [style.background]="getAvatarColor(i)">
+              {{ (dealer.dealerCompanyName || '?').charAt(0).toUpperCase() }}
+            </div>
+            <div class="person-info">
+              <div class="name clickable" (click)="goToDealerDetail(dealer.id)">{{ dealer.dealerCompanyName }}</div>
+              <div class="sub">
+                <span class="dealer-id">{{ dealer.id }}</span>
+                <span class="meta-dot">&middot;</span>
+                <span>{{ dealer.region }}</span>
+              </div>
+            </div>
+          </div>
+        </td>
+        <td class="col-contact">
+          <div class="person-info">
+            <div class="name">{{ dealer.email || '—' }}</div>
+            <div class="sub" *ngIf="dealer.phoneNumber">{{ dealer.phoneNumber }}</div>
+          </div>
+        </td>
+        <td class="col-invite">
+          <code *ngIf="dealer.inviteCode" class="invite-code">{{ dealer.inviteCode }}</code>
+          <span *ngIf="!dealer.inviteCode" class="text-muted-placeholder">—</span>
+        </td>
+        <td class="col-status">
+          <span class="status-badge" [ngClass]="getStatusClass(dealer.status)">
+            {{ dealer.status }}
+          </span>
+        </td>
+        <td class="col-actions">
+          <div class="row-actions">
+            <button class="actions-btn" type="button"
+                    (click)="editDealer(dealer.id)"
+                    title="Edit Dealer">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="actions-btn danger" type="button"
+                    (click)="deleteDealer(dealer.id)"
+                    title="Delete Dealer">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+      <tr *ngIf="filteredDealers.length === 0">
+        <td colspan="6" class="empty-cell">
+          <div class="empty-state">
+            <div class="empty-icon">
+              <i class="bi bi-shop"></i>
+            </div>
+            <div class="empty-title">No dealers found</div>
+            <div class="empty-subtitle">Try adjusting your search or filters, or add a new dealer to get started.</div>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="popup-header">
+      <h2>{{ isEditMode ? 'Edit Dealer' : 'Add New Dealer' }}</h2>
+      <button class="popup-close-btn" type="button" (click)="closeModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 20 20" fill="none">
+          <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <form (ngSubmit)="saveDealer()" #dealerForm="ngForm">
+      <div class="dealer-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="dealerCompanyName">Dealer/Company Name <span class="required">*</span></label>
+            <input
+              type="text"
+              id="dealerCompanyName"
+              [(ngModel)]="currentDealer.dealerCompanyName"
+              name="dealerCompanyName"
+              required
+              placeholder="Enter company name">
+          </div>
+
+          <div class="field">
+            <label for="email">Email Address <span class="required">*</span></label>
+            <input
+              type="email"
+              id="email"
+              [(ngModel)]="currentDealer.email"
+              name="email"
+              required
+              placeholder="Enter email address">
+          </div>
+
+          <div class="field">
+            <label for="dealerAddress">Address <span class="required">*</span></label>
+            <input
+              type="text"
+              id="dealerAddress"
+              [(ngModel)]="currentDealer.dealerAddress"
+              name="dealerAddress"
+              required
+              placeholder="Enter address">
+          </div>
+
+          <div class="field">
+            <label for="phoneNumber">Phone Number <span class="required">*</span></label>
+            <input
+              type="tel"
+              id="phoneNumber"
+              [(ngModel)]="currentDealer.phoneNumber"
+              name="phoneNumber"
+              required
+              placeholder="Enter phone number">
+          </div>
+
+          <div class="field">
+            <label for="region">Region <span class="required">*</span></label>
+            <input
+              type="text"
+              id="region"
+              [(ngModel)]="currentDealer.region"
+              name="region"
+              required
+              placeholder="Enter region">
+          </div>
+
+          <div class="field">
+            <label for="status">Status <span class="required">*</span></label>
+            <select
+              id="status"
+              [(ngModel)]="currentDealer.status"
+              name="status"
+              required>
+              <option value="Active">Active</option>
+              <option value="Suspended">Suspended</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <input type="hidden" [(ngModel)]="currentDealer.billexLicenses" name="billexLicenses" [ngModelOptions]="{standalone: true}">
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="cancel-btn" (click)="closeModal()">Cancel</button>
+        <button type="submit" class="save-btn">
+          {{ isEditMode ? 'Update Dealer' : 'Add Dealer' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

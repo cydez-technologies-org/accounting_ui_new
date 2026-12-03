@@ -1,0 +1,260 @@
+<div class="main-section">
+  <div class="header-shell">
+  
+    <!-- Page Header -->
+    <div class="page-header">
+
+    <div class="custom-header">
+      <div class="content">
+        <h1>{{ showHistory ? 'Imports History' : 'Import Data' }}</h1>
+      </div>
+      <div class="action-button-container">
+        <button class="bordered-button" (click)="toggleHistory()" [class.active]="showHistory">
+          <i class="bi bi-clock-history"></i>
+        </button>
+        <button class="main-button" (click)="openBranchSelector()">
+          <i class="bi bi-download"></i> Import
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+<input #fileInput type="file" accept=".xlsx,.xls" style="display:none" (change)="onFileSelected($event)" />
+
+<ng-container *ngIf="!isLoading; else loadingState">
+<ng-container *ngIf="!showHistory; else historyMode">
+  <!-- Branch Import Cards (aggregated per branch) -->
+  <div class="history-list" *ngIf="branchHistorySummary.length; else noHistory">
+    <div class="history-card" *ngFor="let record of branchHistorySummary">
+      <div class="icon-badge">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M3 9l9 6 9-6M4 19h16a1 1 0 0 0 1-1V8a1 1 0 0 0-.514-.874l-8-4a1 1 0 0 0-.972 0l-8 4A1 1 0 0 0 3 8v10a1 1 0 0 0 1 1Z" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="history-content">
+        <div class="history-title-row">
+          <h4>{{ record.branchName }}</h4>
+          <span class="history-date" *ngIf="record.lastImportedAt">{{ record.lastImportedAt | date:'dd MMM yyyy' }}</span>
+        </div>
+        <p class="history-meta">
+          Records: {{ record.totalRecords | number }} items
+        </p>
+      </div>
+    </div>
+  </div>
+  <ng-template #noHistory>
+    <div class="empty-state">
+      <p>No import history yet.</p>
+      <button class="bordered-button" type="button" (click)="loadImportHistory()">Reload</button>
+    </div>
+  </ng-template>
+</ng-container>
+</ng-container>
+
+<ng-template #historyMode>
+  <div class="history-shell">
+    <div class="history-header-row sticky-history-header">
+      <div class="pill-group">
+        <button class="pill" *ngFor="let b of historyBranches" [class.active]="activeHistoryBranch === b.id" (click)="activeHistoryBranch = b.id">
+          {{ b.label }}
+        </button>
+      </div>
+      <span class="record-count">{{ filteredHistory.length }} records</span>
+    </div>
+
+    <div class="history-mode">
+      <div class="import-history-cards" *ngIf="filteredHistory.length; else noHistoryHistory">
+        <div class="import-card" *ngFor="let h of filteredHistory" (click)="openHistoryDetail(h)">
+          <div class="card-top">
+            <div class="card-top-left">
+              <span class="status success" *ngIf="(h.errors || 0) === 0"><i class="bi bi-check-circle-fill"></i> Success</span>
+              <span class="status warning" *ngIf="(h.errors || 0) > 0"><i class="bi bi-exclamation-triangle-fill"></i> With Errors</span>
+              <span class="card-date">{{ h.importedAt | date:'dd MMM yyyy' }}</span>
+            </div>
+            <span class="card-branch">{{ getBranchNames(h.branchIds) }}</span>
+          </div>
+          <div class="stat-row">
+            <div class="stat total">
+              <div class="stat-value">{{ h.totalRows || 0 }}</div>
+              <div class="stat-label">Total</div>
+            </div>
+            <div class="stat imported">
+              <div class="stat-value">{{ h.imported || 0 }}</div>
+              <div class="stat-label">Imported</div>
+            </div>
+            <div class="stat skipped">
+              <div class="stat-value">{{ h.skipped || 0 }}</div>
+              <div class="stat-label">Skipped</div>
+            </div>
+            <div class="stat errors">
+              <div class="stat-value">{{ h.errors || 0 }}</div>
+              <div class="stat-label">Errors</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ng-template #noHistoryHistory>
+        <div class="empty-state">
+          <p>No import history yet.</p>
+          <button class="bordered-button" type="button" (click)="loadImportHistory()">Reload</button>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</ng-template>
+</div>
+</div>
+
+<ng-template #loadingState>
+  <div class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading import data...</p>
+  </div>
+</ng-template>
+
+<!-- History Detail Modal -->
+<div class="history-detail-backdrop" *ngIf="showHistoryDetail && selectedHistory">
+  <div class="history-detail-card">
+    <div class="detail-header">
+      <div class="title-block">
+        <h3>Import Details</h3>
+        <div class="status-line">
+          <span class="status-badge" [class.error]="(selectedHistory.errors || 0) > 0">
+            <i class="bi" [ngClass]="(selectedHistory.errors || 0) > 0 ? 'bi-exclamation-circle-fill' : 'bi-check-circle-fill'"></i>
+            {{ (selectedHistory.errors || 0) > 0 ? 'With issues' : 'Completed' }}
+          </span>
+          <span class="detail-date">{{ selectedHistory.importedAt | date:'dd MMM yyyy' }}</span>
+        </div>
+      </div>
+      <button class="detail-close" (click)="closeHistoryDetail()"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div class="detail-body">
+      <div class="detail-stats">
+        <div class="detail-stat total">
+          <span class="detail-stat-value">{{ selectedHistory.totalRows || 0 | number }}</span>
+          <span class="detail-stat-label">Total</span>
+        </div>
+        <div class="detail-stat imported">
+          <span class="detail-stat-value">{{ selectedHistory.imported || 0 | number }}</span>
+          <span class="detail-stat-label">Imported</span>
+        </div>
+        <div class="detail-stat skipped">
+          <span class="detail-stat-value">{{ selectedHistory.skipped || 0 | number }}</span>
+          <span class="detail-stat-label">Skipped</span>
+        </div>
+        <div class="detail-stat errors">
+          <span class="detail-stat-value">{{ selectedHistory.errors || 0 | number }}</span>
+          <span class="detail-stat-label">Errors</span>
+        </div>
+      </div>
+
+      <div class="detail-info">
+        <div class="detail-info-row">
+          <span class="detail-info-label">File</span>
+          <span class="detail-info-value">{{ selectedHistory.fileName || '-' }}</span>
+        </div>
+        <div class="detail-info-row">
+          <span class="detail-info-label">Source</span>
+          <span class="detail-info-value">{{ selectedHistory.source || 'JSON' }}</span>
+        </div>
+        <div class="detail-info-row">
+          <span class="detail-info-label">Branch</span>
+          <span class="detail-info-value branch">{{ getBranchNames(selectedHistory.branchIds) }}</span>
+        </div>
+      </div>
+
+      <div class="detail-summary" *ngIf="(selectedHistory.imported || 0) > 0">
+        <i class="bi bi-check-circle-fill"></i>
+        <div>
+          <strong>{{ selectedHistory.imported }} items imported</strong>
+          <span>Added to {{ getBranchNames(selectedHistory.branchIds) }} inventory</span>
+        </div>
+      </div>
+      <div class="detail-summary warning" *ngIf="(selectedHistory.skipped || 0) > 0">
+        <i class="bi bi-dash-circle-fill"></i>
+        <div>
+          <strong>{{ selectedHistory.skipped }} items skipped</strong>
+          <span>Already exist or duplicates</span>
+        </div>
+      </div>
+      <div class="detail-summary error" *ngIf="(selectedHistory.errors || 0) > 0">
+        <i class="bi bi-x-circle-fill"></i>
+        <div>
+          <strong>{{ selectedHistory.errors }} errors</strong>
+          <span>Review error report for details</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Uploading Progress Dialog -->
+<ng-template #uploadingDialog>
+  <div class="progress-modal">
+    <div class="progress-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none">
+        <path d="M5 13v6h14v-6M12 3v12M12 3l-4 4M12 3l4 4" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h3>Importing Items</h3>
+    <div class="progress-bar">
+      <div class="progress-fill" [style.width.%]="progressState.percent"></div>
+    </div>
+    <p class="progress-text">{{ progressState.percent }}%</p>
+    <p class="progress-subtext">{{ "Uploading..." }}</p>
+  </div>
+</ng-template>
+<!-- Branch Selector Dialog -->
+<ng-template #branchSelectorDialog>
+  <div class="dialog-header">
+    <h3>Select Branches</h3>
+    <button class="close-btn" type="button" (click)="closeBranchSelector()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+  <div mat-dialog-content class="dialog-body">
+    <div class="paddindSpace">
+      <div class="branch-check-list">
+        <label class="branch-check-item all-branches-item">
+          <input type="checkbox" class="form-check-input" [checked]="tempAllBranches" (change)="toggleAllBranches()">
+          <span>All Branches</span>
+        </label>
+        <div class="branch-check-divider"></div>
+        <label class="branch-check-item" *ngFor="let branch of branches">
+          <input type="checkbox" class="form-check-input" [checked]="isBranchTempSelected(branch.id)" (change)="toggleBranch(branch.id)">
+          <span>{{ branch.branchName }}</span>
+        </label>
+      </div>
+    </div>
+  </div>
+  <div class="dialog-actions">
+    <div class="buttonMaxMain">
+      <button class="bordered-button" type="button" (click)="closeBranchSelector()">Cancel</button>
+      <button class="main-button" type="button" (click)="confirmBranchSelection()" [disabled]="tempSelectedBranchIds.length === 0">
+        Confirm
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Parsing Progress Dialog -->
+<ng-template #parsingDialog>
+  <div class="progress-modal">
+    <div class="progress-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none">
+        <path d="M7 3h10l4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Z" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M9 13h6M9 9h6" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h3>Parsing data...</h3>
+    <div class="progress-bar">
+      <div class="progress-fill" [style.width.%]="progressState.percent"></div>
+    </div>
+    <p class="progress-text">{{ progressState.percent }}%</p>
+    <p class="progress-subtext">{{ "Please wait..." }}</p>
+  </div>
+
+</ng-template>

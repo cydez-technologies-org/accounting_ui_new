@@ -1,0 +1,234 @@
+.price-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: calc(100dvh - 280px);
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+  margin-top: 12px;
+}
+
+.price-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  color: #333;
+
+  thead tr {
+    background: #f9fafb;
+    border-bottom: 2px solid #e5e7eb;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  th {
+    padding: 12px 14px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 13px;
+    color: #6b7280;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 11px 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background: #fafafa;
+  }
+
+  .col-no  { width: 50px;  text-align: center; color: #9ca3af; }
+  .col-code { width: 110px; font-family: monospace; font-size: 13px; color: #6b7280; }
+  .col-name { min-width: 180px; }
+  .col-cat  { width: 150px; color: #6b7280; }
+  .col-rate { width: 140px; font-weight: 500; }
+  .col-new  { width: 160px; }
+}
+
+/* Item rows with variants */
+.row-has-variants {
+  background: #f8faff;
+  font-weight: 500;
+}
+
+.row-expanded {
+  background: #f0f4ff;
+}
+
+/* Variant sub-rows */
+.variant-row {
+  background: #fafbff;
+
+  td {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 13.5px;
+    color: #374151;
+  }
+}
+
+.variant-loading-row td {
+  padding: 8px 14px 8px 3rem;
+  color: #9ca3af;
+  font-size: 13px;
+}
+
+/* Name cells */
+.name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.variant-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 1.5rem;
+}
+
+.variant-icon {
+  color: #9ca3af;
+  font-size: 13px;
+}
+
+/* Variant badge */
+.var-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #dbeafe;
+  color: #2563eb;
+  letter-spacing: 0.4px;
+}
+
+/* Expand/collapse button */
+.expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #d1d5db;
+  border-radius: 5px;
+  background: #fff;
+  cursor: pointer;
+  color: #4b5563;
+  font-size: 12px;
+  padding: 0;
+  flex-shrink: 0;
+
+  &:hover {
+    background: #f3f4f6;
+    border-color: #9ca3af;
+  }
+}
+
+/* Rate input */
+.rate-input-wrap {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #f9fafb;
+  width: 130px;
+  transition: border-color 0.15s;
+
+  &:focus-within {
+    border-color: #4f46e5;
+    background: #fff;
+  }
+}
+
+.rupee-sym {
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #6b7280;
+  background: #f3f4f6;
+  border-right: 1px solid #d1d5db;
+  user-select: none;
+}
+
+.rate-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 6px 8px;
+  font-size: 14px;
+  width: 80px;
+  font-weight: 500;
+  color: #111827;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    opacity: 1;
+  }
+}
+
+/* Empty / loading */
+.empty-row {
+  text-align: center;
+  padding: 40px !important;
+  color: #9ca3af;
+  font-size: 14px;
+}
+
+.loading-row {
+  text-align: center;
+  padding: 32px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+/* Branch select */
+.branch-select {
+  width: 180px;
+  font-size: 14px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+}
+
+.filter-label {
+  font-size: 13px;
+  color: #374151;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+/* Spinner */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.spin {
+  display: inline-block;
+  animation: spin 0.8s linear infinite;
+  margin-right: 4px;
+}
+
+.text-muted {
+  color: #9ca3af !important;
+}
+
+/* Footer */
+.table-footer {
+  padding: 12px 4px 4px;
+  font-size: 13px;
+  color: #6b7280;
+}

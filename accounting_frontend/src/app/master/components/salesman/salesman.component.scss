@@ -1,0 +1,264 @@
+
+.breadcrumb-container {
+    width: 100%;
+
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 500;
+
+        .crumb {
+            color: #6d6d6d;
+            text-decoration: none;
+
+            &:hover {
+                text-decoration: underline;
+            }
+
+            &.active {
+                color: var(--primary-color);
+            }
+        }
+
+        .divider {
+            color: #b4b4b4;
+            font-size: 18px;
+            line-height: 0;
+        }
+    }
+}
+
+// 
+.search-box {
+    background: #f5f5f5;
+    border-radius: 10px;
+    border: 1px solid #EDEDED;
+    padding: 9px 12px;
+    width: 100%;
+    max-width: 445px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+
+
+    @media (max-width: 768px) {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    i {
+        color: #999;
+        margin-right: 0;
+        font-size: 14px;
+
+        @media (max-width: 768px) {
+            font-size: 12px;
+        }
+    }
+
+    input {
+        border: none;
+        outline: none;
+        background: transparent;
+        width: 100%;
+        font-size: 14px;
+        color: #333;
+
+        @media (max-width: 768px) {
+            font-size: 12px;
+        }
+
+        &::placeholder {
+            color: #999;
+        }
+    }
+
+
+}
+
+@media (max-width: 768px) {
+    .searchBtn {
+        .bordered-button {
+            width: 100%;
+        }
+    }
+}
+
+
+/* ========== GRID SYSTEM ========== */
+.customer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 22px;
+
+    @media (max-width: 992px) {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 768px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ========== CARD ========== */
+.customer-card {
+    background: #fff;
+    padding: 22px;
+    border-radius: 10px;
+    border: 1px solid #EDEDED;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ========== HEADER ========== */
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    @media (max-width: 768px) {
+        flex-direction: row;
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .left {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+
+        @media (max-width: 768px) {
+            flex: 1;
+            min-width: 180px;
+        }
+    }
+
+    .user-icon {
+        background: #F7F7F7;
+        padding: 12px;
+        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        @media (max-width: 400px) {
+            width: 42px;
+            height: 42px;
+            padding: 10px;
+        }
+    }
+
+    h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+
+        @media (max-width: 768px) {
+            font-size: 14px;
+        }
+
+        @media (max-width: 400px) {
+            font-size: 13px;
+        }
+    }
+
+    .cust-id {
+        font-size: 14px;
+        color: #000;
+        font-weight: 400;
+
+        @media (max-width: 768px) {
+            font-size: 14px;
+        }
+
+        @media (max-width: 400px) {
+            font-size: 13px;
+        }
+    }
+
+    .dots {
+        font-size: 22px;
+        cursor: pointer;
+    }
+}
+
+/* ========== INFO ROWS ========== */
+.info-row {
+    margin-bottom: 13px;
+    font-size: 14px;
+    color: #545454;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    @media (max-width: 768px) {
+        font-size: 13px;
+    }
+}
+
+/* ========== FOOTER ========== */
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    gap: 15px;
+
+    @media (max-width: 768px) {
+        align-items: flex-start;
+    }
+
+    .label {
+        margin: 0;
+        font-size: 14px;
+        color: #000;
+        font-weight: 400;
+    }
+
+    .balance {
+        font-size: 14px;
+        font-weight: 700;
+
+        @media (max-width: 400px) {
+            font-size: 13px;
+        }
+    }
+
+    .orange {
+        color: #FFB547;
+    }
+
+    .green {
+        color: #28C76F;
+    }
+
+    .purchase {
+        font-size: 14px;
+        font-weight: 700;
+        text-align: right;
+
+        @media (max-width: 768px) {
+            text-align: left;
+        }
+
+        @media (max-width: 400px) {
+            font-size: 13px;
+        }
+    }
+}
+
+.customer-grid {
+    overflow: auto;
+    height: calc(100dvh - 313px);
+    padding-right: 10px;
+}

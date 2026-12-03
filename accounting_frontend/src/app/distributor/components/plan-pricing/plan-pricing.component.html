@@ -1,0 +1,437 @@
+<div class="page-header">
+  <div class="custom-header">
+    <div class="content">
+      <h1>Plan & Pricing</h1>
+      <span class="count-badge" *ngIf="!isLoading">{{ filteredPlans.length }} <span class="count-label">of {{ plans.length }}</span></span>
+    </div>
+    <button class="main-button" (click)="openAddModal()">
+      <i class="fas fa-plus"></i> Add New Plan
+    </button>
+  </div>
+</div>
+
+<div class="error-banner" *ngIf="error">
+  <i class="fas fa-exclamation-triangle"></i>
+  {{ error }}
+  <button class="btn-dismiss" (click)="error = null">
+    <i class="fas fa-times"></i>
+  </button>
+</div>
+
+<div class="single-container">
+  <div class="filter-toolbar">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input
+        type="text"
+        placeholder="Search by name or description..."
+        [(ngModel)]="searchQuery"
+        (input)="searchPlans()">
+    </div>
+    <div class="filter-right">
+      <div class="date-range">
+        <input type="date" class="date-input" [(ngModel)]="dateFrom" (change)="searchPlans()">
+        <span class="date-sep">–</span>
+        <input type="date" class="date-input" [(ngModel)]="dateTo" (change)="searchPlans()">
+        <button *ngIf="dateFrom || dateTo" class="clear-dates-btn" (click)="clearDates()" title="Clear dates">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="loading-spinner"></div>
+    <p>Loading plans...</p>
+  </div>
+
+  <div class="plan-table-wrapper" *ngIf="!isLoading">
+    <table class="plan-table" *ngIf="filteredPlans.length > 0">
+      <thead>
+        <tr>
+          <th class="col-name">Plan Name</th>
+          <th class="col-desc">Description</th>
+          <th class="col-images">Images</th>
+          <th class="col-product text-center">Product Type</th>
+          <th class="col-plan text-center">Plan Type</th>
+          <th class="col-rate text-center">Sale Rate</th>
+          <th class="col-discount text-center">Discount</th>
+          <th class="col-duration text-center">Duration</th>
+          <th class="col-final text-center">Final Price</th>
+          <th class="col-date text-center">Created</th>
+          <th class="col-date text-center">Updated</th>
+          <th class="col-actions text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let plan of filteredPlans; let i = index">
+          <td>
+            <div class="cell-person">
+              <span class="avatar">{{ plan.planName.charAt(0) }}</span>
+              <span class="person-name">{{ plan.planName }}</span>
+            </div>
+          </td>
+          <td>
+            <div class="description-cell" [class.expanded]="expandedDescriptions.has(plan.id)">
+              <span class="description-text">{{ expandedDescriptions.has(plan.id) ? plan.description : (plan.description.length > 80 ? plan.description.substring(0, 80) + '...' : plan.description) }}</span>
+              <button *ngIf="plan.description.length > 80" class="btn-read-more" (click)="toggleDescription(plan.id)">
+                {{ expandedDescriptions.has(plan.id) ? 'Show less' : 'Read more' }}
+              </button>
+            </div>
+          </td>
+          <td>
+            <div class="images-cell">
+              <div class="image-previews" *ngIf="plan.images.length > 0">
+                <img
+                  *ngFor="let img of plan.images.slice(0, 3)"
+                  [src]="getImageUrl(img)"
+                  alt="Plan image"
+                  class="thumbnail">
+                <span *ngIf="plan.images.length > 3" class="more-images">+{{ plan.images.length - 3 }}</span>
+              </div>
+              <span *ngIf="plan.images.length === 0" class="no-images">—</span>
+            </div>
+          </td>
+          <td class="text-center">
+            <span class="type-badge badge-product" [class.type-kot]="plan.productType === 'KOT'">{{ plan.productType || 'Retail' }}</span>
+          </td>
+          <td class="text-center">
+            <span class="type-badge badge-plan" [class.type-offline]="plan.planType === 'Offline'">{{ plan.planType || 'Online' }}</span>
+          </td>
+          <td class="text-center">
+            <span class="price-tag">₹{{ plan.saleRate | number:'1.2-2' }}</span>
+          </td>
+          <td class="text-center">
+            <span class="discount-badge" [class.has-discount]="plan.discountRate > 0">{{ plan.discountRate }}%</span>
+          </td>
+          <td class="text-center">
+            <span class="duration-text">{{ plan.durationInDays }}d</span>
+          </td>
+          <td class="text-center">
+            <span class="final-price">₹{{ calculateFinalPrice(plan) | number:'1.2-2' }}</span>
+          </td>
+          <td class="text-center">
+            <span class="cell-text">{{ plan.createdDate | date:'dd MMM yyyy' }}</span>
+          </td>
+          <td class="text-center">
+            <span class="cell-text">{{ plan.updatedDate | date:'dd MMM yyyy' }}</span>
+          </td>
+          <td class="text-center">
+            <div class="row-actions">
+              <button class="actions-btn" (click)="openViewModal(plan)" title="View">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button class="actions-btn" (click)="openEditModal(plan)" title="Edit">
+                <i class="fas fa-pen"></i>
+              </button>
+              <button class="actions-btn danger" (click)="deletePlan(plan)" title="Delete">
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="empty-state" *ngIf="filteredPlans.length === 0">
+      <div class="empty-icon">
+        <i class="fas fa-tags"></i>
+      </div>
+      <p class="empty-title">No plans found</p>
+      <p class="empty-subtitle" *ngIf="searchQuery || dateFrom || dateTo">Try adjusting your search or date filters</p>
+      <p class="empty-subtitle" *ngIf="!searchQuery && !dateFrom && !dateTo">Create your first plan to get started</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="popup-header">
+      <h2>{{ isEditMode ? 'Edit Plan' : 'Add New Plan' }}</h2>
+      <button class="popup-close-btn" (click)="closeModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <form [formGroup]="planForm" (ngSubmit)="savePlan()">
+      <div class="modal-form-body">
+        <div class="field">
+          <label for="planName">Plan Name <span class="required">*</span></label>
+          <input
+            type="text"
+            id="planName"
+            formControlName="planName"
+            placeholder="Enter plan name"
+            [class.invalid]="getFormControl('planName')?.invalid && getFormControl('planName')?.touched"
+          >
+          <div class="error-message" *ngIf="getFormControl('planName')?.invalid && getFormControl('planName')?.touched">
+            <span *ngIf="getFormControl('planName')?.errors?.['required']">Plan name is required</span>
+            <span *ngIf="getFormControl('planName')?.errors?.['minlength']">Plan name must be at least 3 characters</span>
+            <span *ngIf="getFormControl('planName')?.errors?.['maxlength']">Plan name must not exceed 100 characters</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="description">Plan Description <span class="required">*</span></label>
+          <textarea
+            id="description"
+            formControlName="description"
+            rows="3"
+            placeholder="Enter plan description"
+            [class.invalid]="getFormControl('description')?.invalid && getFormControl('description')?.touched"
+          ></textarea>
+          <div class="error-message" *ngIf="getFormControl('description')?.invalid && getFormControl('description')?.touched">
+            <span *ngIf="getFormControl('description')?.errors?.['required']">Description is required</span>
+            <span *ngIf="getFormControl('description')?.errors?.['minlength']">Description must be at least 10 characters</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="images">Plan Images</label>
+          <div class="file-upload-area">
+            <input
+              type="file"
+              id="images"
+              multiple
+              accept="image/*"
+              (change)="onFileSelected($event)"
+              style="display: none"
+              #fileInput
+            >
+            <button type="button" class="btn-upload" (click)="fileInput.click()">
+              <i class="fas fa-cloud-upload-alt"></i>
+              Choose Images
+            </button>
+            <p class="upload-hint">You can select multiple images</p>
+          </div>
+
+          <div class="image-preview-container" *ngIf="imagePreviews.length > 0">
+            <div class="image-preview-item" *ngFor="let preview of imagePreviews; let i = index">
+              <img [src]="getImageUrl(preview)" alt="Preview">
+              <button type="button" class="btn-remove-image" (click)="removeImage(i)">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="productType">Product Type <span class="required">*</span></label>
+            <select
+              id="productType"
+              formControlName="productType"
+              [class.invalid]="getFormControl('productType')?.invalid && getFormControl('productType')?.touched"
+            >
+              <option value="Retail">Retail</option>
+              <option value="KOT">KOT</option>
+            </select>
+            <div class="error-message" *ngIf="getFormControl('productType')?.invalid && getFormControl('productType')?.touched">
+              <span *ngIf="getFormControl('productType')?.errors?.['required']">Product type is required</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="planType">Plan Type <span class="required">*</span></label>
+            <select
+              id="planType"
+              formControlName="planType"
+              [class.invalid]="getFormControl('planType')?.invalid && getFormControl('planType')?.touched"
+            >
+              <option value="Online">Online</option>
+              <option value="Offline">Offline</option>
+            </select>
+            <div class="error-message" *ngIf="getFormControl('planType')?.invalid && getFormControl('planType')?.touched">
+              <span *ngIf="getFormControl('planType')?.errors?.['required']">Plan type is required</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid form-grid-3">
+          <div class="field">
+            <label for="saleRate">Sale Rate (₹) <span class="required">*</span></label>
+            <input
+              type="number"
+              id="saleRate"
+              formControlName="saleRate"
+              placeholder="0.00"
+              min="0"
+              step="0.01"
+              [class.invalid]="getFormControl('saleRate')?.invalid && getFormControl('saleRate')?.touched"
+            >
+            <div class="error-message" *ngIf="getFormControl('saleRate')?.invalid && getFormControl('saleRate')?.touched">
+              <span *ngIf="getFormControl('saleRate')?.errors?.['required']">Sale rate is required</span>
+              <span *ngIf="getFormControl('saleRate')?.errors?.['min']">Must be greater than 0</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="discountRate">Discount Rate (%) <span class="required">*</span></label>
+            <input
+              type="number"
+              id="discountRate"
+              formControlName="discountRate"
+              placeholder="0"
+              min="0"
+              max="100"
+              [class.invalid]="getFormControl('discountRate')?.invalid && getFormControl('discountRate')?.touched"
+            >
+            <div class="error-message" *ngIf="getFormControl('discountRate')?.invalid && getFormControl('discountRate')?.touched">
+              <span *ngIf="getFormControl('discountRate')?.errors?.['required']">Discount rate is required</span>
+              <span *ngIf="getFormControl('discountRate')?.errors?.['min']">Must be 0 or greater</span>
+              <span *ngIf="getFormControl('discountRate')?.errors?.['max']">Must be 100 or less</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="durationInDays">Duration (Days) <span class="required">*</span></label>
+            <input
+              type="number"
+              id="durationInDays"
+              formControlName="durationInDays"
+              placeholder="30"
+              min="1"
+              max="3650"
+              [class.invalid]="getFormControl('durationInDays')?.invalid && getFormControl('durationInDays')?.touched"
+            >
+            <div class="error-message" *ngIf="getFormControl('durationInDays')?.invalid && getFormControl('durationInDays')?.touched">
+              <span *ngIf="getFormControl('durationInDays')?.errors?.['required']">Duration is required</span>
+              <span *ngIf="getFormControl('durationInDays')?.errors?.['min']">Must be at least 1 day</span>
+              <span *ngIf="getFormControl('durationInDays')?.errors?.['max']">Must be 3650 days or less</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="price-preview" *ngIf="planForm.get('saleRate')?.value && planForm.get('discountRate')?.value !== null">
+          <div class="preview-item">
+            <span class="preview-label">Sale Rate:</span>
+            <span class="preview-value">₹{{ planForm.get('saleRate')?.value | number:'1.2-2' }}</span>
+          </div>
+          <div class="preview-item">
+            <span class="preview-label">Discount:</span>
+            <span class="preview-value discount">-₹{{ (planForm.get('saleRate')?.value * planForm.get('discountRate')?.value / 100) | number:'1.2-2' }}</span>
+          </div>
+          <div class="preview-item final">
+            <span class="preview-label">Final Price:</span>
+            <span class="preview-value">₹{{ (planForm.get('saleRate')?.value - (planForm.get('saleRate')?.value * planForm.get('discountRate')?.value / 100)) | number:'1.2-2' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="cancel-btn" (click)="closeModal()">
+          Cancel
+        </button>
+        <button type="submit" class="main-button">
+          <i class="fas fa-save"></i>
+          {{ isEditMode ? 'Update Plan' : 'Create Plan' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay view-overlay" *ngIf="showViewModal" (click)="closeViewModal()">
+  <div class="modal-content view-modal-content" (click)="$event.stopPropagation()">
+    <div class="popup-header">
+      <h2>{{ viewPlan?.planName }}</h2>
+      <button class="popup-close-btn" (click)="closeViewModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="view-body" *ngIf="viewPlan">
+      <div class="view-meta-row">
+        <span class="view-id-badge">#{{ viewPlan?.id }}</span>
+        <span class="view-meta-chip"><i class="fas fa-box"></i> {{ viewPlan?.productType || 'Product' }}</span>
+        <span class="view-meta-chip" [class.chip-offline]="viewPlan?.planType === 'Offline'"><i class="fas fa-wifi"></i> {{ viewPlan?.planType || 'Online' }}</span>
+        <span class="view-meta-chip"><i class="fas fa-calendar-alt"></i> Created {{ viewPlan?.createdDate | date:'dd MMM yyyy' }}</span>
+        <span class="view-meta-chip" *ngIf="viewPlan?.updatedDate"><i class="fas fa-sync-alt"></i> Updated {{ viewPlan?.updatedDate | date:'dd MMM yyyy' }}</span>
+      </div>
+
+      <div class="pricing-cards-row">
+        <div class="price-card sale-card">
+          <span class="price-card-label">Sale Rate</span>
+          <span class="price-card-value">₹{{ viewPlan.saleRate | number:'1.2-2' }}</span>
+        </div>
+        <div class="price-card discount-card">
+          <span class="price-card-label">Discount</span>
+          <span class="price-card-value">{{ viewPlan.discountRate }}%</span>
+        </div>
+        <div class="price-card final-card">
+          <span class="price-card-label">Final Price</span>
+          <span class="price-card-value">₹{{ calculateFinalPrice(viewPlan) | number:'1.2-2' }}</span>
+          <span class="savings-tag" *ngIf="viewPlan.discountRate > 0">
+            Save ₹{{ (viewPlan.saleRate * viewPlan.discountRate / 100) | number:'1.2-2' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="view-section">
+        <h4 class="section-title">Description</h4>
+        <div class="section-card">
+          <p>{{ viewPlan.description || 'No description provided.' }}</p>
+        </div>
+      </div>
+
+      <div class="view-section" *ngIf="viewPlan.images && viewPlan.images.length > 0">
+        <h4 class="section-title">Plan Images <span class="section-count">{{ viewPlan.images.length }}</span></h4>
+        <div class="section-card gallery-card">
+          <div class="gallery-preview" *ngIf="selectedViewImage">
+            <img [src]="getImageUrl(selectedViewImage!)" alt="Selected plan image" class="preview-main-img" />
+            <button class="preview-close" (click)="selectedViewImage = null"><i class="fas fa-compress-alt"></i></button>
+          </div>
+          <div class="gallery-grid">
+            <div
+              class="gallery-thumb"
+              *ngFor="let image of viewPlan.images; let i = index"
+              [class.active]="selectedViewImage === image"
+              (click)="selectedViewImage = image"
+            >
+              <img [src]="getImageUrl(image)" [alt]="'Image ' + (i + 1)" />
+              <div class="thumb-overlay">
+                <i class="fas fa-search-plus"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view-section" *ngIf="!viewPlan.images || viewPlan.images.length === 0">
+        <h4 class="section-title">Plan Images</h4>
+        <div class="section-card empty-gallery">
+          <i class="fas fa-image empty-gallery-icon"></i>
+          <p>No images uploaded for this plan</p>
+        </div>
+      </div>
+
+      <div class="view-section">
+        <h4 class="section-title">Timeline</h4>
+        <div class="section-card timeline-card">
+          <div class="timeline-item">
+            <div class="timeline-dot dot-created"></div>
+            <div class="timeline-info">
+              <span class="timeline-label">Created</span>
+              <span class="timeline-date">{{ viewPlan.createdDate | date:'dd MMM yyyy, hh:mm a' }}</span>
+            </div>
+          </div>
+          <div class="timeline-item" *ngIf="viewPlan.updatedDate">
+            <div class="timeline-dot dot-updated"></div>
+            <div class="timeline-info">
+              <span class="timeline-label">Last Updated</span>
+              <span class="timeline-date">{{ viewPlan.updatedDate | date:'dd MMM yyyy, hh:mm a' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="cancel-btn" (click)="closeViewModal()">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+      <button type="button" class="main-button" (click)="editFromView()">
+        <i class="fas fa-pen"></i> Edit Plan
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,10 @@
+{
+  "dealerCompanyName": "Test Company",
+  "dealerAddress": "Test Address",
+  "email": "testdealernew3@example.com",
+  "phoneNumber": "1234567890",
+  "region": "Test Region",
+  "status": "Active",
+  "plan": "Basic",
+  "billexLicenses": 1
+}

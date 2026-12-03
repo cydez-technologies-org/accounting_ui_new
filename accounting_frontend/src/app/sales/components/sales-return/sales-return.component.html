@@ -1,0 +1,194 @@
+<div class="main-section">
+    <div class="page-header">
+
+    <div class="custom-header">
+
+        <div class="content">
+            <h1>Sales Return</h1>
+        </div>
+        
+        <div class="action-button-container">
+                <button class="bordered-button" routerLink="/app/sales/sales-return">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Back to List
+                </button>
+                <button class="main-button" (click)="processReturn()">Process Return</button>
+        </div>
+    </div>
+    </div>
+    <!--  -->
+    <div class="single-container spaceDivBottom">
+        <div class="filter-inputs">
+            <div class="row rowAllSpaceMain">
+
+                <!-- <div class="col-sm-3 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">Customer</label>
+                        <select class="form-select fomMainSelectdiv" [(ngModel)]="selectedCustomer">
+                            <option value="" disabled selected>Select Customer</option>
+                            <option *ngFor="let customer of customers" [value]="customer.id">{{ customer.name }}
+                            </option>
+                        </select>
+                    </div>
+                </div> -->
+
+                <div class="col-sm-4 spaceDivBottom mainAllSpace">
+                    <div class="d-flex gap-2 align-items-stretch">
+                        <div class="form-group flex-grow-1">
+                            <label class="form-label">Original Invoice</label>
+                            <input type="text" class="form-control" placeholder="Enter Invoice Number"
+                                [(ngModel)]="originalInvoice" />
+                        </div>
+                        <button class="bordered-button align-self-end" style="height: 38px; margin-bottom: 1px;" (click)="applyFilter()">Fetch</button>
+                    </div>
+                </div>
+
+                <!-- <div class="col-sm-2 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">Return Date</label>
+                        <input type="date" class="form-control" [(ngModel)]="returnDate" />
+                    </div>
+                </div> -->
+                
+
+                <div class="col-sm-3 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label for="routeName" class="form-label">Refund Method <span class="text-danger">*</span></label>
+                        <select class="form-select fomMainSelectdiv" [(ngModel)]="refundMethod">
+                            <option disabled selected value="">Select Refund Method</option>
+                            <option value="Cash Refund">Cash Refund</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                            <option value="Credit Note">Credit Note</option>
+                        </select>
+                    </div>
+                </div>
+                 <div class="col-sm-3 spaceDivBottom mainAllSpace">
+                    <div class="form-group">
+                        <label class="form-label">Remarks</label>
+                        <input type="text" class="form-control" placeholder="Enter Remarks"
+                            [(ngModel)]="remarks" />
+                    </div>
+                </div>
+                <!-- <div class="w-auto col spaceDivBottom mainAllSpace">
+                    <button class="bordered-button" (click)="applyFilter()">Apply</button>
+                </div> -->
+
+
+            </div>
+        </div>
+    </div>
+    <!--  -->
+
+    <div class="single-container" *ngIf="rowData.length > 0">
+        <div class="custom-header contentBtn">
+            <h1>Order Items</h1>
+            <!-- <button class="bordered-button"  (click)="openDialog()"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                    viewBox="0 0 20 20" fill="none">
+                    <g clip-path="url(#clip0_371_1382)">
+                        <path
+                            d="M10 18.75C14.8325 18.75 18.75 14.8325 18.75 10C18.75 5.16751 14.8325 1.25 10 1.25C5.16751 1.25 1.25 5.16751 1.25 10C1.25 14.8325 5.16751 18.75 10 18.75Z"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M6.25 10H13.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M10 6.25V13.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </g>
+                    <defs>
+                        <clipPath id="clip0_371_1382">
+                            <rect width="20" height="20" fill="white" />
+                        </clipPath>
+                    </defs>
+                </svg>Add Item</button> -->
+        </div>
+        <!--  -->
+        <div class="inventory-grid-container">
+
+            <ag-grid-angular class="ag-theme-quartz interface-table" [rowData]="rowData" [columnDefs]="columnDefs"
+                [defaultColDef]="defaultColDef" [rowHeight]="58" 
+                (cellClicked)="onCellClicked($event)" style="width: 100%; height: 100%;">
+            </ag-grid-angular>
+
+            <div class="refund-total-box">
+                <span>Total Refund Amount</span>
+                <strong>₹{{ totalRefund | number:'1.2-2' }}</strong>
+            </div>
+
+        </div>
+
+
+
+    </div>
+
+</div>
+
+
+<!--  -->
+<ng-template #addReturnItemsDialog>
+    <div class="dialog-header">
+        <h3>Add Return Items</h3>
+        <button class="close-btn">
+            <i class="bi bi-x-lg" (click)="closeDialog()"></i>
+        </button>
+    </div>
+    <div mat-dialog-content class="dialog-body">
+        <div class="paddindSpace">
+            <div class="filter-inputs">
+                <div class="row rowAllSpaceMain">
+
+                    <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                        <div class="form-group">
+                            <label class="form-label">Item</label>
+                            <input type="text" class="form-control" placeholder="Enter" [(ngModel)]="popupItem" />
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                        <div class="form-group">
+                            <label class="form-label">Quantity</label>
+                            <input type="number" class="form-control" placeholder="Enter" [(ngModel)]="popupQty" />
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                        <div class="form-group">
+                            <label class="form-label">Rate</label>
+                            <input type="number" class="form-control" placeholder="Enter" [(ngModel)]="popupRate" />
+                        </div>
+                    </div>
+                    <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                        <div class="form-group">
+                            <label class="form-label">Reason</label>
+                            <select class="form-select fomMainSelectdiv" [(ngModel)]="popupReason">
+                                <option value="Damaged">Damaged</option>
+                                <option value="Expired">Expired</option>
+                                <option value="Wrong Item Sent">Wrong Item Sent</option>
+                            </select>
+                        </div>
+                    </div>
+
+
+                    <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                        <div class="form-group">
+                            <label class="form-label">Amount</label>
+                            <input type="number" class="form-control" placeholder="Enter" [(ngModel)]="popupAmount" />
+                        </div>
+                    </div>
+
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dialog-actions">
+        <div class="buttonMaxMain">
+            <button class="bordered-button">
+                Cancel
+            </button>
+            <button class="main-button" (click)="addReturnItem()">Add Return Items</button>
+        </div>
+    </div>
+</ng-template>

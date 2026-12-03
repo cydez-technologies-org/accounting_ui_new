@@ -1,0 +1,231 @@
+<div class="purchase-invoice-page">
+  <div class="purchase-invoice-content">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="invoice-loading">
+      <div class="spinner"></div>
+      <p>Loading return details...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error && !loading" class="invoice-error">
+      <i class="bi bi-exclamation-circle"></i>
+      <p>{{error}}</p>
+      <button class="btn-action btn-primary-action" (click)="backToList()">Back to List</button>
+    </div>
+
+    <!-- Return Content -->
+    <div *ngIf="purchaseReturn && !loading" class="invoice-layout">
+
+      <!-- Success Banner -->
+      <div class="success-banner">
+        <div class="banner-left">
+          <div class="banner-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none">
+              <rect width="24" height="24" rx="6" fill="#2563eb"/>
+              <path d="M7 12.5L10.5 16L17 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="banner-text">
+            <h2>Purchase Return</h2>
+            <p>Payment via {{purchaseReturn.paymentType || '-'}} · {{purchaseReturn.taxType || 'GST'}}</p>
+          </div>
+        </div>
+        <div class="banner-right">
+          <span class="banner-invoice-no">{{purchaseReturn.returnNumber}}</span>
+          <span class="banner-date">{{returnDate}}</span>
+        </div>
+      </div>
+
+      <!-- Two Column Layout -->
+      <div class="invoice-columns">
+
+        <!-- Left Column -->
+        <div class="col-left">
+
+          <!-- Vendor & Return Details -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Vendor & Return Details</h3>
+              <span class="badge badge-orange">Return</span>
+            </div>
+            <div class="details-grid">
+              <div class="detail-item">
+                <div class="detail-icon icon-blue">
+                  <i class="bi bi-receipt"></i>
+                </div>
+                <div class="detail-text">
+                  <span class="detail-label">Invoice No</span>
+                  <span class="detail-value">{{purchaseReturn.purchaseInvoiceNumber || '-'}}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-icon icon-amber">
+                  <i class="bi bi-calendar3"></i>
+                </div>
+                <div class="detail-text">
+                  <span class="detail-label">Invoice Date</span>
+                  <span class="detail-value">{{invoiceDate}}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-icon icon-purple">
+                  <i class="bi bi-building"></i>
+                </div>
+                <div class="detail-text">
+                  <span class="detail-label">Vendor</span>
+                  <span class="detail-value">{{purchaseReturn.vendorName || 'Unknown Vendor'}}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-icon icon-emerald">
+                  <i class="bi bi-credit-card"></i>
+                </div>
+                <div class="detail-text">
+                  <span class="detail-label">Payment</span>
+                  <span class="detail-value">{{purchaseReturn.paymentType || '-'}}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-icon icon-amber">
+                  <i class="bi bi-percent"></i>
+                </div>
+                <div class="detail-text">
+                  <span class="detail-label">GST Type</span>
+                  <span class="detail-value">{{purchaseReturn.taxType || 'GST'}}</span>
+                </div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-icon icon-green">
+                  <i class="bi bi-info-circle"></i>
+                </div>
+                <div class="detail-text">
+                  <span class="detail-label">Status</span>
+                  <span class="detail-value" [style.color]="purchaseReturn.returnStatus === 'Completed' ? '#0E9F6E' : '#F59E0B'">
+                    {{purchaseReturn.returnStatus || 'Pending'}}
+                  </span>
+                </div>
+              </div>
+              <div class="detail-item" *ngIf="purchaseReturn.vendorCode">
+                <div class="detail-icon icon-indigo">
+                  <i class="bi bi-person-fill"></i>
+                </div>
+                <div class="detail-text">
+                  <span class="detail-label">Vendor Code</span>
+                  <span class="detail-value">{{purchaseReturn.vendorCode}}</span>
+                </div>
+              </div>
+              <div class="detail-item detail-item-full" *ngIf="purchaseReturn.reason">
+                <div class="detail-icon icon-orange">
+                  <i class="bi bi-chat-square-text"></i>
+                </div>
+                <div class="detail-text">
+                  <span class="detail-label">Reason</span>
+                  <span class="detail-value remarks-value">{{purchaseReturn.reason}}</span>
+                </div>
+              </div>
+              <div class="detail-item detail-item-full" *ngIf="purchaseReturn.remarks">
+                <div class="detail-icon icon-orange">
+                  <i class="bi bi-journal-text"></i>
+                </div>
+                <div class="detail-text">
+                  <span class="detail-label">Remarks</span>
+                  <span class="detail-value remarks-value">{{purchaseReturn.remarks}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Return Items -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Return Items</h3>
+              <span class="badge badge-teal">{{purchaseReturn.purchaseReturnItems.length || 0}} item{{(purchaseReturn.purchaseReturnItems.length || 0) > 1 ? 's' : ''}}</span>
+            </div>
+            <div class="items-table-wrapper">
+              <table class="items-table">
+                <thead>
+                  <tr>
+                    <th class="col-item">ITEM</th>
+                    <th class="col-qty">QTY</th>
+                    <th class="col-rate">RATE</th>
+                    <th class="col-tax">TAX%</th>
+                    <th class="col-amount">AMOUNT</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of purchaseReturn.purchaseReturnItems">
+                    <td class="col-item">
+                      <span class="item-name">{{item.itemName}}</span>
+                    </td>
+                    <td class="col-qty">
+                      <span class="qty-badge">{{item.quantity}}</span>
+                    </td>
+                    <td class="col-rate">₹{{formatCurrency(item.rate)}}</td>
+                    <td class="col-tax">{{item.taxPercent}}%</td>
+                    <td class="col-amount">
+                      <span class="amount-value">₹{{formatCurrency(item.lineTotal)}}</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-right">
+
+          <!-- Return Summary -->
+          <div class="card summary-card">
+            <div class="card-header">
+              <h3>Return Summary</h3>
+            </div>
+            <div class="summary-rows">
+              <div class="summary-row">
+                <span>Total Items Returned</span>
+                <span>{{purchaseReturn.totalItemsReturned ?? purchaseReturn.purchaseReturnItems.length}}</span>
+              </div>
+              <div class="summary-row">
+                <span>Total Qty Returned</span>
+                <span>{{purchaseReturn.totalQuantityReturned ?? 0}}</span>
+              </div>
+              <div class="summary-row">
+                <span>Sub Total</span>
+                <span>₹{{formatCurrency(purchaseReturn.subTotal)}}</span>
+              </div>
+              <div class="summary-row">
+                <span>Tax Amount</span>
+                <span>₹{{formatCurrency(purchaseReturn.taxAmount)}}</span>
+              </div>
+            </div>
+
+            <div class="total-payable">
+              <span class="total-payable-label">Net Refund Amount</span>
+              <span class="total-payable-value">₹{{formatCurrency(purchaseReturn.netRefundAmount ?? purchaseReturn.grandTotal)}}</span>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="card actions-card">
+            <div class="card-header">
+              <h3>Quick Actions</h3>
+            </div>
+            <div class="actions-list">
+              <button class="btn-action btn-new-purchase" (click)="newReturn()">
+                New Return
+              </button>
+              <div class="actions-row">
+                <button class="btn-action btn-back" (click)="backToList()">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  Back to List
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

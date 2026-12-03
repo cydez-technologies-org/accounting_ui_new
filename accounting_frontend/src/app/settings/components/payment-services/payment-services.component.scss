@@ -1,0 +1,824 @@
+// ── Breadcrumb ──
+.breadcrumb-container {
+  width: 100%;
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+
+    .crumb {
+      color: #6d6d6d;
+      text-decoration: none;
+      cursor: default;
+
+      &.active {
+        color: var(--primary-color, #3b82f6);
+      }
+    }
+
+    .divider {
+      color: #b4b4b4;
+      font-size: 18px;
+      line-height: 0;
+    }
+  }
+}
+
+
+// ── Tab Navigation ──
+.tab-navigation {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  .tab-btn {
+    padding: 7px 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #fff;
+    color: #64748b;
+
+    &.active {
+      background: var(--primary-color, #3b82f6);
+      color: #fff;
+      border-color: var(--primary-color, #3b82f6);
+    }
+
+    &:not(.active):hover {
+      border-color: var(--primary-color, #3b82f6);
+      color: var(--primary-color, #3b82f6);
+    }
+  }
+}
+
+// ── Loading ──
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  gap: 16px;
+
+  .spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid #e2e8f0;
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  p {
+    font-size: 14px;
+    color: #64748b;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+// ── Branch Tabs ──
+.branch-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+
+  .branch-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      border-color: #93c5fd;
+      color: #3b82f6;
+      background: #eff6ff;
+    }
+
+    &.active {
+      border-color: var(--primary-color, #3b82f6);
+      background: var(--primary-color, #3b82f6);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+    }
+  }
+}
+
+// ── Branch Info Badge ──
+.branch-info-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(59, 130, 246, 0.04);
+  border: 1px solid rgba(59, 130, 246, 0.12);
+  border-radius: 10px;
+  margin-bottom: 20px;
+
+  .badge-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid rgba(59, 130, 246, 0.12);
+  }
+
+  .badge-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    .branch-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e40af;
+    }
+
+    .branch-detail {
+      font-size: 12px;
+      color: #3b82f6;
+    }
+  }
+}
+
+// ── Scrollable Content ──
+.tab-content {
+  .scrollable-area {
+  overflow: auto;
+  height: calc(100dvh - 194px);
+  padding-right: 0;
+  }
+}
+
+// ── Section Card ──
+.section-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f1f5f9;
+
+    .section-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      flex-shrink: 0;
+
+      &.purple-bg { background: #f3e8ff; }
+      &.orange-bg { background: #fef3c7; }
+      &.blue-bg   { background: #dbeafe; }
+      &.green-bg  { background: #d1fae5; }
+      &.teal-bg   { background: #ccfbf1; }
+    }
+
+    h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1e293b;
+      margin: 0;
+      flex: 1;
+    }
+
+    .saving-indicator {
+      font-size: 12px;
+      color: #3b82f6;
+      font-weight: 500;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .header-add-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: #3b82f6;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: #2563eb;
+        transform: translateY(-1px);
+      }
+
+      &.upi {
+        background: #14b8a6;
+
+        &:hover {
+          background: #0d9488;
+        }
+      }
+    }
+  }
+}
+
+// ── Branch List ──
+.branch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .branch-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      border-color: #c7d2fe;
+      background: #f8fafc;
+    }
+
+    &.selected {
+      border-color: #3b82f6;
+      background: #eff6ff;
+
+      .branch-icon {
+        background: #3b82f6;
+        color: #fff;
+      }
+
+      .branch-name {
+        color: #3b82f6;
+        font-weight: 600;
+      }
+    }
+
+    .branch-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      color: #64748b;
+      transition: all 0.2s ease;
+    }
+
+    .branch-name {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 500;
+      color: #334155;
+    }
+
+    .check-icon {
+      color: #3b82f6;
+    }
+  }
+}
+
+// ── Setting Row ──
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  gap: 16px;
+
+  &:not(:last-child) {
+    border-bottom: 1px solid #f8fafc;
+  }
+
+  .method-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+
+    .method-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #64748b;
+
+      &.cash { background: #d1fae5; color: #059669; }
+      &.card { background: #dbeafe; color: #2563eb; }
+      &.upi { background: #fef3c7; color: #d97706; }
+      &.credit { background: #fee2e2; color: #dc2626; }
+      &.split { background: #f3e8ff; color: #7c3aed; }
+    }
+  }
+
+  .setting-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+
+    .setting-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #334155;
+    }
+
+    .setting-desc {
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+  }
+}
+
+// ── Toggle Switch ──
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+
+  input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #cbd5e1;
+    border-radius: 24px;
+    transition: all 0.3s ease;
+
+    &::before {
+      content: '';
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+  }
+
+  input:checked + .slider {
+    background: var(--primary-color, #3b82f6);
+  }
+
+  input:checked + .slider::before {
+    transform: translateX(20px);
+  }
+}
+
+// ── Terminal Display ──
+.terminal-display {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: #f8fafc;
+  border-radius: 10px;
+
+  .terminal-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: #dbeafe;
+    border-radius: 10px;
+
+    &.upi-icon {
+      background: #ccfbf1;
+    }
+  }
+
+  .terminal-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .terminal-label {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .terminal-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+  }
+}
+
+.empty-terminal {
+  padding: 20px;
+  text-align: center;
+
+  p {
+    font-size: 14px;
+    color: #94a3b8;
+    margin: 0;
+  }
+}
+
+// ── Setup Branch Card ──
+.setup-branch-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  overflow: hidden;
+
+  .branch-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background: #f8fafc;
+    cursor: pointer;
+
+    .branch-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: #3b82f6;
+      border-radius: 10px;
+
+      .branch-initial {
+        font-size: 18px;
+        font-weight: 700;
+        color: #fff;
+      }
+    }
+
+    .branch-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+  }
+}
+
+.setup-section {
+  padding: 20px;
+
+  .setup-section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    .setup-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background: #dbeafe;
+      border-radius: 10px;
+
+      &.upi {
+        background: #ccfbf1;
+      }
+    }
+
+    span {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .add-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background: #3b82f6;
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: #2563eb;
+        transform: scale(1.05);
+      }
+    }
+  }
+}
+
+.setup-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.setup-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border-radius: 10px;
+
+  .item-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: #dbeafe;
+    border-radius: 10px;
+
+    &.upi {
+      background: #ccfbf1;
+    }
+  }
+
+  .item-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    .item-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .item-account {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .item-status {
+      font-size: 12px;
+      color: #3b82f6;
+      font-weight: 500;
+    }
+
+    .item-action {
+      font-size: 12px;
+      color: #94a3b8;
+      cursor: pointer;
+
+      &:hover {
+        color: #3b82f6;
+      }
+    }
+  }
+
+  .delete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: #fef2f2;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: #fee2e2;
+    }
+  }
+}
+
+.empty-items {
+  padding: 20px;
+  text-align: center;
+
+  p {
+    font-size: 14px;
+    color: #94a3b8;
+    margin: 0;
+  }
+}
+
+.section-divider {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 0 20px;
+}
+
+// ── Empty State ──
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  gap: 16px;
+
+  p {
+    font-size: 14px;
+    color: #94a3b8;
+    text-align: center;
+  }
+}
+
+// ── Modal ──
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modal-content {
+  background: #fff;
+  border-radius: 10px;
+  width: 100%;
+  max-width: 400px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    border-bottom: 1px solid #e2e8f0;
+
+    h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1e293b;
+      margin: 0;
+    }
+
+    .close-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: #f1f5f9;
+      border: none;
+      border-radius: 8px;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: #e2e8f0;
+        color: #334155;
+      }
+    }
+  }
+
+  .modal-body {
+    padding: 20px;
+
+    .form-group {
+      margin-bottom: 16px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: #64748b;
+        margin-bottom: 8px;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14px;
+        color: #334155;
+        outline: none;
+        transition: border-color 0.2s ease;
+
+        &:focus {
+          border-color: #3b82f6;
+        }
+
+        &::placeholder {
+          color: #94a3b8;
+        }
+      }
+    }
+  }
+
+  .modal-footer {
+    display: flex;
+    gap: 12px;
+    padding: 20px;
+    border-top: 1px solid #e2e8f0;
+
+    .cancel-btn {
+      flex: 1;
+      padding: 12px 20px;
+      background: #f1f5f9;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: #e2e8f0;
+        color: #334155;
+      }
+    }
+
+    .submit-btn {
+      flex: 1;
+      padding: 12px 20px;
+      background: #3b82f6;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover:not(:disabled) {
+        background: #2563eb;
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+// ── Responsive ──
+@media (max-width: 576px) {
+  .tab-navigation {
+    .tab-btn {
+      flex: 1;
+      text-align: center;
+      padding: 12px 16px;
+    }
+  }
+}

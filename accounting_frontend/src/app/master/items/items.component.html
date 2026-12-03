@@ -1,0 +1,225 @@
+<div class="main-section">
+   <div class="breadcrumb-container">
+        <nav class="breadcrumb">
+            <span class="crumb">Masters</span>
+            <span class="divider"><svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8"
+                    fill="none">
+                    <path d="M0.75 6.75L3.75 3.75L0.75 0.75" stroke="#545454" stroke-width="1.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg></span>
+            <ng-container *ngIf="categoryName">
+                <span class="crumb" style="cursor:pointer" (click)="goBackToCategory()">Category</span>
+                <span class="divider"><svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8"
+                        fill="none">
+                        <path d="M0.75 6.75L3.75 3.75L0.75 0.75" stroke="#545454" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg></span>
+            </ng-container>
+            <span class="crumb active">Items</span>
+        </nav>
+    </div>
+    <!--  -->
+     <div class="page-header">
+            <div class="custom-header">
+
+        <div class="content">
+            <h1>Items</h1>
+            <p>Manage your product inventory and pricing.</p>
+        </div>
+        <div class="action-button-container">
+            <button class="main-button" [class.no-permission]="!canManageInventory" (click)="openAddDialog()"><svg xmlns="http://www.w3.org/2000/svg" width="20"
+                    height="20" viewBox="0 0 20 20" fill="none">
+                    <g clip-path="url(#clip0_234_575)">
+                        <path
+                            d="M10 18.75C14.8325 18.75 18.75 14.8325 18.75 10C18.75 5.16751 14.8325 1.25 10 1.25C5.16751 1.25 1.25 5.16751 1.25 10C1.25 14.8325 5.16751 18.75 10 18.75Z"
+                            stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M6.25 10H13.75" stroke="white" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M10 6.25V13.75" stroke="white" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </g>
+                    <defs>
+                        <clipPath id="clip0_234_575">
+                            <rect width="20" height="20" fill="white" />
+                        </clipPath>
+                    </defs>
+                </svg>Add Item</button>
+        </div>
+    </div>
+     </div>
+
+    <!--  -->
+   <div class="single-container">
+        <div class="custom-header searchBtn">
+            <div class="search-box d-flex align-items-center">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="Search items..." [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" />
+                <i class="bi bi-x-circle-fill search-clear" *ngIf="searchTerm" (click)="searchTerm = ''; onSearchChange()"></i>
+            </div>
+            <div class="filter-btn-group">
+                <div class="branch-selector" *ngIf="branches.length > 0">
+                    <select [(ngModel)]="selectedBranchId" (ngModelChange)="onBranchChange()">
+                        <option *ngFor="let branch of branches" [ngValue]="branch.id">{{ branch.branchName }}</option>
+                    </select>
+                </div>
+                <button class="bordered-button" (click)="openFilterDialog()"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                        viewBox="0 0 24 24" fill="none">
+                        <path
+                            d="M4 3H20C20.2652 3 20.5196 3.10536 20.7071 3.29289C20.8946 3.48043 21 3.73478 21 4V5.586C20.9999 5.85119 20.8946 6.10551 20.707 6.293L14.293 12.707C14.1055 12.8945 14.0001 13.1488 14 13.414V19.719C14 19.871 13.9653 20.021 13.8987 20.1576C13.832 20.2942 13.735 20.4138 13.6152 20.5073C13.4954 20.6008 13.3558 20.6658 13.2071 20.6973C13.0584 20.7288 12.9044 20.7259 12.757 20.689L10.757 20.189C10.5408 20.1348 10.3488 20.01 10.2117 19.8342C10.0745 19.6585 10 19.4419 10 19.219V13.414C9.99994 13.1488 9.89455 12.8945 9.707 12.707L3.293 6.293C3.10545 6.10551 3.00006 5.85119 3 5.586V4C3 3.73478 3.10536 3.48043 3.29289 3.29289C3.48043 3.10536 3.73478 3 4 3Z"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>Filter</button>
+                <button class="clear-filter-button" *ngIf="filterBranchId || filterCategoryId" (click)="resetFilter()" title="Clear all filters">
+                    <i class="bi bi-x-circle"></i> Clear Filters
+                </button>
+            </div>
+        </div>
+        <div class="inventory-grid-container">
+            <ag-grid-angular class="ag-theme-quartz interface-table" [rowData]="rowData" [columnDefs]="columnDefs"
+                [defaultColDef]="defaultColDef" [rowHeight]="54"
+                [tooltipShowDelay]="500"
+                [overlayNoRowsTemplate]="'No items found.'" [overlayLoadingTemplate]="'Loading...'"
+                [suppressNoRowsOverlay]="isLoading"
+                (gridReady)="onGridReady($event)"
+                [enableBrowserTooltips]="true"
+                style="width: 100%; height: 100%;">
+            </ag-grid-angular>
+        </div>
+
+
+        <!-- Footer Section -->
+        <div class="table-footer">
+            <p>Showing {{ startItem }} - {{ endItem }} of {{ filteredItemsCount }} items</p>
+
+            <div class="pagination-controls">
+                <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)"><svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                        <path d="M3.75 6.75L0.75 3.75L3.75 0.75" stroke="black" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg></button>
+
+                <button *ngFor="let page of getPageNumbers()" 
+                        [class.active]="page === currentPage"
+                        (click)="goToPage(page)">{{ page }}</button>
+
+                <button [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)"><svg xmlns="http://www.w3.org/2000/svg" width="5" height="8" viewBox="0 0 5 8" fill="none">
+                        <path d="M0.75 6.75L3.75 3.75L0.75 0.75" stroke="black" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg></button>
+            </div>
+
+            <div class="rows-per-page">
+                <span>Rows per page</span>
+                <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
+                    <option *ngFor="let size of pageSizeOptions" [ngValue]="size">{{ size }}</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+
+    <!--  -->
+</div>
+
+<ng-template #filterDialog>
+    <div class="dialog-header">
+        <h3>Filter Items</h3>
+        <button class="close-btn" (click)="closeFilterDialog()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <div mat-dialog-content class="dialog-body" [formGroup]="filterForm">
+        <div class="paddindSpace">
+            <div class="filter-inputs">
+                <div class="row rowAllSpaceMain">
+                    <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                        <div class="form-group">
+                            <label class="form-label">Branch</label>
+                            <select class="form-select formMainSelectdiv" formControlName="branchId">
+                                <option *ngFor="let branch of branches" [ngValue]="branch.id">
+                                    {{ branch.branchName }}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 spaceDivBottom1 mainAllSpace">
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <select class="form-select formMainSelectdiv" formControlName="categoryId">
+                                <option *ngFor="let category of categories" [ngValue]="category.id">
+                                    {{ category.id === 0 ? 'All Categories' : category.categoryName }}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="dialog-actions">
+        <div class="buttonMaxMain">
+            <button class="bordered-button" type="button" (click)="resetFilter()">
+                Reset
+            </button>
+            <button class="main-button" (click)="applyFilter()">
+                Apply Filter
+            </button>
+        </div>
+    </div>
+</ng-template>
+
+<!-- Permission Denied Dialog -->
+<ng-template #permissionDeniedDialog>
+    <div class="dialog-header">
+        <h3>Permission Denied</h3>
+        <button class="close-btn" (click)="closePermissionDialog()">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <div mat-dialog-content class="dialog-body">
+        <div class="paddindSpace">
+            <p class="permission-denied-msg">
+                You don't have permission to <strong>{{ deniedAction }}</strong>. Please enable it in permissions.
+            </p>
+        </div>
+    </div>
+    <div class="dialog-actions">
+        <div class="buttonMaxMain single-btn">
+            <button class="main-button" (click)="closePermissionDialog()">OK</button>
+        </div>
+    </div>
+</ng-template>
+
+<!-- Movement History Date Range Dialog -->
+<ng-template #historyDateDialog>
+    <div class="history-dialog-container">
+        <div class="history-dialog-header">
+            <div>
+                <div class="history-dialog-title">Select Date Range</div>
+                <p class="history-subtitle">Choose a date range to view movement history</p>
+            </div>
+            <button class="close-btn" (click)="closeHistoryDialog()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="history-section-label">Quick Selection</div>
+        <div class="quick-date-buttons">
+            <button class="quick-date-btn" [class.active]="activeQuickDate === 'today'" (click)="setHistoryQuickDate('today')">Today</button>
+            <button class="quick-date-btn" [class.active]="activeQuickDate === 'week'" (click)="setHistoryQuickDate('week')">This Week</button>
+            <button class="quick-date-btn" [class.active]="activeQuickDate === 'month'" (click)="setHistoryQuickDate('month')">This Month</button>
+        </div>
+
+        <div class="history-section-label">Date Range</div>
+        <div class="date-range-inputs">
+            <div class="date-input-box">
+                <label>From</label>
+                <input type="date" [(ngModel)]="historyFromDate" />
+            </div>
+            <div class="date-input-box">
+                <label>To</label>
+                <input type="date" [(ngModel)]="historyToDate" />
+            </div>
+        </div>
+
+        <button class="history-apply-btn" [disabled]="!historyFromDate || !historyToDate" (click)="applyHistoryFilter()">Apply</button>
+    </div>
+</ng-template>

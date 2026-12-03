@@ -1,0 +1,204 @@
+<div class="subscriptions-container">
+  <div class="page-header">
+    <div class="custom-header">
+      <div class="content">
+        <h1>Subscriptions</h1>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="loading-spinner"></div>
+    <p>Loading subscriptions...</p>
+  </div>
+
+  <div class="summary-row" *ngIf="!loading">
+    <div class="custom-card">
+      <div class="top-block">
+        <div class="text-container">
+          <p>Active Subscriptions</p>
+          <h4>{{ activeSubscriptions }}</h4>
+        </div>
+        <div class="image-container icon-green">
+          <i class="fas fa-check-circle"></i>
+        </div>
+      </div>
+    </div>
+    <div class="custom-card">
+      <div class="top-block">
+        <div class="text-container">
+          <p>Active Demos / Trials</p>
+          <h4>{{ activeTrials }}</h4>
+        </div>
+        <div class="image-container icon-blue">
+          <i class="fas fa-flask"></i>
+        </div>
+      </div>
+    </div>
+    <div class="custom-card">
+      <div class="top-block">
+        <div class="text-container">
+          <p>Past Due</p>
+          <h4>{{ pastDue }}</h4>
+        </div>
+        <div class="image-container icon-amber">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+      </div>
+    </div>
+    <div class="custom-card">
+      <div class="top-block">
+        <div class="text-container">
+          <p>Monthly Revenue</p>
+          <h4>{{ formatCurrency(monthlyRevenue) }}</h4>
+        </div>
+        <div class="image-container icon-indigo">
+          <i class="fas fa-rupee-sign"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-filter-row" *ngIf="!loading">
+    <div class="tab-bar">
+      <button class="tab-item" [class.active]="activeTab === 'all'" (click)="setTab('all')">
+        All Subscriptions
+      </button>
+      <button class="tab-item" [class.active]="activeTab === 'demo'" (click)="setTab('demo')">
+        Demo Requests
+      </button>
+    </div>
+    <div class="filter-right">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input
+          type="text"
+          placeholder="Search dealers, customers..."
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="onSearchChange()"
+        />
+      </div>
+      <select class="filter-select" [(ngModel)]="statusFilter" (ngModelChange)="onStatusFilterChange()">
+        <option value="all">All Statuses</option>
+        <option value="active">Active</option>
+        <option value="trial">Trial</option>
+        <option value="expired">Expired</option>
+      </select>
+      <button class="bordered-button" (click)="exportCSV()">
+        <i class="fas fa-download"></i> Export CSV
+      </button>
+    </div>
+  </div>
+
+  <div class="table-wrapper" *ngIf="!loading && (activeTab === 'all' || activeTab === 'demo')">
+    <table class="sub-table">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Plan</th>
+          <th>Status</th>
+          <th>Demo Days</th>
+          <th>Billing</th>
+          <th>Amount</th>
+          <th>Licenses</th>
+          <th>Period</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let sub of filteredSubscriptions; let i = index">
+          <td>
+            <div class="cell-person">
+              <div class="avatar">
+                {{ (sub.customerName || '?').charAt(0).toUpperCase() }}
+              </div>
+              <div class="person-info">
+                <span class="name">{{ sub.customerName }}</span>
+                <span class="sub">{{ sub.dealerName }}</span>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="plan-chip" [ngClass]="getPlanClass(sub.planName)">
+              {{ sub.planName || 'No Plan' }}
+            </span>
+          </td>
+          <td>
+            <span class="status-badge" [ngClass]="getStatusClass(sub.status)">
+              <span class="status-dot"></span>
+              {{ sub.status }}
+            </span>
+          </td>
+          <td>
+            <span *ngIf="sub.status === 'Trial'" class="demo-days">{{ sub.demoDaysRemaining ?? 0 }} days</span>
+            <span *ngIf="sub.status !== 'Trial'" class="text-muted-placeholder">—</span>
+          </td>
+          <td><span class="cell-text">{{ sub.billing }}</span></td>
+          <td><span class="amount-cell">{{ formatCurrency(sub.totalCost) }}</span></td>
+          <td>
+            <div class="license-bar-wrapper">
+              <div class="license-bar">
+                <div class="license-fill" [style.width.%]="getLicensePercent(sub)"></div>
+              </div>
+              <span class="license-text">{{ sub.activeLicenses }}/{{ sub.totalLicenses }}</span>
+            </div>
+          </td>
+          <td><span class="period-cell">{{ sub.period }}</span></td>
+          <td>
+            <div class="row-actions">
+              <button class="actions-btn" title="View">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button class="actions-btn" title="Edit Trial Days" (click)="openEditModal(sub)" *ngIf="sub.status === 'Trial'">
+                <i class="fas fa-pen"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="filteredSubscriptions.length === 0" class="empty-state">
+      <div class="empty-icon">
+        <i class="fas fa-inbox"></i>
+      </div>
+      <div class="empty-title">No subscriptions found</div>
+      <div class="empty-subtitle">Subscriptions will appear here when customers are onboarded</div>
+    </div>
+  </div>
+
+  <div class="edit-modal-overlay" *ngIf="showEditModal" (click)="closeEditModal()">
+    <div class="edit-modal" (click)="$event.stopPropagation()">
+      <div class="edit-modal-header">
+        <h3>Edit Trial Days</h3>
+        <button class="edit-modal-close" (click)="closeEditModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 20 20" fill="none">
+            <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="edit-modal-body">
+        <div class="edit-customer-row">
+          <span class="edit-customer-label">Customer</span>
+          <span class="edit-customer-name">{{ selectedSubscription?.customerName }}</span>
+        </div>
+        <div class="edit-field">
+          <label for="trialDays">Trial Days</label>
+          <input
+            type="number"
+            id="trialDays"
+            [(ngModel)]="newTrialDays"
+            min="1"
+            max="365"
+            placeholder="Enter trial days"
+          />
+          <small>Enter the number of trial days (counted from today)</small>
+        </div>
+      </div>
+      <div class="edit-modal-footer">
+        <button class="edit-cancel-btn" (click)="closeEditModal()">Cancel</button>
+        <button class="edit-save-btn" (click)="saveTrialDays()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>

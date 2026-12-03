@@ -1,0 +1,63 @@
+<div class="form-container">
+
+    <!-- LEFT SECTION -->
+    <div class="left-box">
+        <div class="brand">Interface 360 <span class="line"></span></div>
+
+        <div class="left-content">
+            <h1>Get<br>Everything<br>You Want</h1>
+            <p>You can get everything you want if you work hard,<br>trust the process, and stick to the plan.</p>
+        </div>
+    </div>
+
+    <!-- RIGHT SECTION -->
+    <div class="right-box">
+        <div class="right-inner">
+     
+
+            <div class="top-tabs">
+                <a class="active">Sign In</a>
+                <a [routerLink]="['/auth/register']">Register</a>
+            </div>
+
+            <h2>Welcome Back</h2>
+            <p class="subtitle">Enter your phone number and password to access your account</p>
+
+            <form class="login-form" [formGroup]="loginForm" (ngSubmit)="submit()">
+                <div *ngIf="apiError" class="status-banner error">{{ apiError }}</div>
+                <div *ngIf="apiSuccess" class="status-banner success">{{ apiSuccess }}</div>
+
+                <div class="field-group">
+                    <label>Phone Number</label>
+                    <div class="input-wrapper" [class.invalid]="loginForm.controls.phoneNumber.touched && loginForm.controls.phoneNumber.invalid">
+                        <input type="tel" placeholder="Enter your phone number" formControlName="phoneNumber" autocomplete="tel" maxlength="10" />
+                    </div>
+                    <div class="error-text" *ngIf="loginForm.controls.phoneNumber.touched && loginForm.controls.phoneNumber.invalid">Enter a valid 10-digit phone number.</div>
+                </div>
+
+                <div class="field-group">
+                    <label>Password</label>
+                    <div class="input-wrapper" [class.invalid]="loginForm.controls.password.touched && loginForm.controls.password.invalid">
+                        <input [type]="showPassword ? 'text' : 'password'" placeholder="Enter your password" formControlName="password" autocomplete="current-password" />
+                        <span class="toggle-pw" (click)="showPassword = !showPassword">
+                            <i class="bi" [ngClass]="showPassword ? 'bi-eye' : 'bi-eye-slash'"></i>
+                        </span>
+                    </div>
+                    <div class="error-text" *ngIf="loginForm.controls.password.touched && loginForm.controls.password.invalid">Password is required (min 6 characters).</div>
+                </div>
+
+                <div class="bottom-options">
+                    <label class="remember"><input type="checkbox" formControlName="rememberMe"> Remember me</label>
+                    <a [routerLink]="['/auth/forgot-password']">Forgot Password?</a>
+                </div>
+
+                <button class="login-btn" type="submit" [disabled]="isSubmitting">
+                    {{ isSubmitting ? 'Signing in…' : 'Sign In' }}
+                </button>
+            </form>
+
+            <p class="signup-link">Don't have an account? <a [routerLink]="['/auth/register']">Sign Up</a></p>
+        </div>
+    </div>
+
+</div>
