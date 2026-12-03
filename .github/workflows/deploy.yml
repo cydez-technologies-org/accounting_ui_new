@@ -82,7 +82,7 @@ jobs:
 
       - name: Pull and build UAT
         run: |
-          SRC=/var/www/CYDEZ_BILLING/accounting_backend
+          SRC=/var/www/BILLING_UAT_SRC/accounting_backend
           cd $SRC
           git fetch origin
           git reset --hard origin/uat
