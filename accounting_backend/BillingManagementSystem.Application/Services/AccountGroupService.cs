@@ -65,19 +65,20 @@ namespace BillingManagementSystem.Application.Services
             {
                 try
                 {
-                    // Generate group code (only for tenant's own groups, excluding defaults)
-                    var lastGroup = await _db.AccountGroups
-                        .Where(g => g.StoreId == storeId)
-                        .OrderByDescending(g => g.Id)
-                        .FirstOrDefaultAsync();
+                    // Generate group code from the highest existing GRP<number> code in this store.
+                    // Using the newest row (by Id) is unreliable: a non-GRP code on the latest row
+                    // would reset numbering to GRP001 and collide with existing codes.
+                    var existingCodes = await _db.AccountGroups
+                        .Where(g => g.StoreId == storeId && g.GroupCode.StartsWith("GRP"))
+                        .Select(g => g.GroupCode)
+                        .ToListAsync();
 
-                    int nextNumber = 1;
-                    if (lastGroup != null && lastGroup.GroupCode.StartsWith("GRP") &&
-                        int.TryParse(lastGroup.GroupCode.Substring(3), out int lastNumber))
-                    {
-                        nextNumber = lastNumber + 1;
-                    }
-                    var groupCode = $"GRP{nextNumber:D3}";
+                    int maxNumber = existingCodes
+                        .Select(code => int.TryParse(code.Substring(3), out int n) ? n : 0)
+                        .DefaultIfEmpty(0)
+                        .Max();
+
+                    var groupCode = $"GRP{maxNumber + 1:D3}";
 
                     var entity = new AccountGroup
                     {
@@ -103,18 +104,25 @@ namespace BillingManagementSystem.Application.Services
                         ModifiedDate = entity.ModifiedDate
                     };
                 }
-                catch (DbUpdateException ex) when (attempt < maxRetries - 1 && 
-                    (ex.InnerException?.Message.Contains("IX_AccountGroups_GroupCode_StoreId") == true ||
-                     ex.InnerException?.Message.Contains("unique") == true))
+                catch (DbUpdateException ex) when (
+                    ex.InnerException?.Message.Contains("IX_AccountGroups_GroupCode_StoreId") == true ||
+                    ex.InnerException?.Message.Contains("unique") == true)
                 {
                     // Unique constraint violation - another concurrent request created the same code
+                    if (attempt == maxRetries - 1)
+                    {
+                        // All retries exhausted: surface a meaningful error instead of the raw DB exception
+                        throw new InvalidOperationException(
+                            "Unable to generate unique Account Group code after multiple attempts. Please try again.", ex);
+                    }
+
                     // Clear the tracked entity and retry with fresh data
                     _db.ChangeTracker.Clear();
-                    await Task.Delay(50 * (attempt + 1)); // Brief delay with exponential backoff
+                    await Task.Delay(50 * (attempt + 1)); // Brief delay with linear backoff
                 }
             }
 
-            // If all retries failed, throw meaningful error
+            // Unreachable: the loop either returns or throws on the final attempt
             throw new InvalidOperationException("Unable to generate unique Account Group code after multiple attempts. Please try again.");
         }
 
