@@ -65,8 +65,25 @@ namespace BillingManagementSystem.Application.Services
             {
                 try
                 {
+<<<<<<< HEAD
                     // Generate group code (only for tenant's own groups, excluding defaults)
                     var groupCode = await AccountGroupCodeGenerator.GetNextCodeAsync(_db, storeId);
+=======
+                    // Generate group code from the highest existing GRP<number> code in this store.
+                    // Using the newest row (by Id) is unreliable: a non-GRP code on the latest row
+                    // would reset numbering to GRP001 and collide with existing codes.
+                    var existingCodes = await _db.AccountGroups
+                        .Where(g => g.StoreId == storeId && g.GroupCode.StartsWith("GRP"))
+                        .Select(g => g.GroupCode)
+                        .ToListAsync();
+
+                    int maxNumber = existingCodes
+                        .Select(code => int.TryParse(code.Substring(3), out int n) ? n : 0)
+                        .DefaultIfEmpty(0)
+                        .Max();
+
+                    var groupCode = $"GRP{maxNumber + 1:D3}";
+>>>>>>> 37b19fbd6dbd219159146f1c7a7bf58fb143a474
 
                     var entity = new AccountGroup
                     {
@@ -97,13 +114,20 @@ namespace BillingManagementSystem.Application.Services
                     ex.InnerException?.Message.Contains("unique") == true)
                 {
                     // Unique constraint violation - another concurrent request created the same code
+                    if (attempt == maxRetries - 1)
+                    {
+                        // All retries exhausted: surface a meaningful error instead of the raw DB exception
+                        throw new InvalidOperationException(
+                            "Unable to generate unique Account Group code after multiple attempts. Please try again.", ex);
+                    }
+
                     // Clear the tracked entity and retry with fresh data
                     _db.ChangeTracker.Clear();
-                    await Task.Delay(50 * (attempt + 1)); // Brief delay with exponential backoff
+                    await Task.Delay(50 * (attempt + 1)); // Brief delay with linear backoff
                 }
             }
 
-            // If all retries failed, throw meaningful error
+            // Unreachable: the loop either returns or throws on the final attempt
             throw new InvalidOperationException("Unable to generate unique Account Group code after multiple attempts. Please try again.");
         }
 

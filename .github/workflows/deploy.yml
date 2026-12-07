@@ -1,0 +1,248 @@
+name: Deploy Billing API
+
+# Push to main -> deploy DEV -> on success, auto-merge main into uat.
+# UAT and PROD deploy only via workflow_dispatch (manual).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'accounting_backend/**'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy'
+        required: true
+        type: choice
+        options: [dev, uat, prod]
+
+permissions:
+  contents: write
+
+jobs:
+  # ── DEV (cydezprod1, 103.160.145.114:22) ───────────────────────────────────
+  deploy-dev:
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.environment == 'dev')
+    runs-on: [self-hosted, billing-dev]
+    concurrency:
+      group: billing-dev
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pull and build DEV
+        run: |
+          SRC=/var/www/CYDEZ_BILLING/accounting_backend
+          cd $SRC
+          git fetch origin
+          git reset --hard origin/main
+          cp /etc/billing-dev-appsettings.json BillingManagementSystem.Api/appsettings.json
+          dotnet sln BillingManagementSystem.sln remove _fonttest/_fonttest.csproj 2>/dev/null || true
+          dotnet publish BillingManagementSystem.Api/BillingManagementSystem.Api.csproj -c Release -o /var/www/CYDEZ_BILLING/api_publish/
+          cp /etc/billing-dev-appsettings.json /var/www/CYDEZ_BILLING/api_publish/appsettings.json
+
+      - name: Restart DEV service
+        run: sudo -n systemctl restart billing-cydez-api.service
+
+      - name: Health check DEV
+        run: |
+          for i in $(seq 1 24); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:5173/api/Branch || true)
+            case "$code" in 401|200|403) echo "Health check passed (HTTP $code)"; exit 0;; esac
+            echo "Waiting $((i*5))s (HTTP $code)"; sleep 5
+          done
+          echo "::error::DEV not healthy after 120s"; exit 1
+
+      - name: Auto-merge main into uat
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin
+          git checkout uat 2>/dev/null || git checkout -b uat origin/uat
+          git reset --hard origin/uat
+          git merge origin/main --no-edit -m "Auto-merge main into uat after successful DEV deploy"
+          git push origin uat
+
+  # ── UAT (cydezprod1, 103.160.145.114:22) ───────────────────────────────────
+  deploy-uat:
+    if: github.event_name == 'workflow_dispatch' && inputs.environment == 'uat'
+    runs-on: [self-hosted, billing-uat]
+    concurrency:
+      group: billing-uat
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: uat
+
+      - name: Pull and build UAT
+        run: |
+          SRC=/var/www/BILLING_UAT_SRC/accounting_backend
+          cd $SRC
+          git fetch origin
+          git reset --hard origin/uat
+          cp /etc/billing-uat-appsettings.json BillingManagementSystem.Api/appsettings.json
+          dotnet sln BillingManagementSystem.sln remove _fonttest/_fonttest.csproj 2>/dev/null || true
+          dotnet publish BillingManagementSystem.Api/BillingManagementSystem.Api.csproj -c Release -o /var/www/BILLING_UAT/api_publish/
+          cp /etc/billing-uat-appsettings.json /var/www/BILLING_UAT/api_publish/appsettings.json
+
+      - name: Restart UAT service
+        run: sudo -n systemctl restart billing-uat-api.service
+
+      - name: Health check UAT
+        run: |
+          for i in $(seq 1 24); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:5175/api/Branch || true)
+            case "$code" in 401|200|403) echo "Health check passed (HTTP $code)"; exit 0;; esac
+            echo "Waiting $((i*5))s (HTTP $code)"; sleep 5
+          done
+          echo "::error::UAT not healthy after 120s"; exit 1
+
+  # ── PROD (interface360, 103.176.85.96:22874) ───────────────────────────────
+  deploy-prod:
+    if: github.event_name == 'workflow_dispatch' && inputs.environment == 'prod'
+    runs-on: [self-hosted, billing-prod]
+    concurrency:
+      group: billing-prod
+      cancel-in-progress: false
+
+    env:
+      SRC: /var/www/blling_PROD/accounting_ui/accounting_backend
+      RELEASES: /var/www/billing/releases
+      CURRENT: /var/www/billing/current
+      SETTINGS: /etc/billing/appsettings.prod.json
+      MIGRATIONS_STORE: /var/lib/billing/migrations
+      SERVICE: api.service
+      PORT: 5170
+      HEALTH_PATH: /api/Branch
+      PROJECT: BillingManagementSystem.Api/BillingManagementSystem.Api.csproj
+      EF_PROJECT: BillingManagementSystem.Infrastructure
+      DLL: BillingManagementSystem.Api.dll
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: prod
+
+      - name: Pull latest code on server checkout
+        run: |
+          cd ${{ env.SRC }}
+          git fetch origin
+          git reset --hard origin/prod
+          echo "Server checkout at: $(git log --oneline -1)"
+
+      - name: Fix csproj uploads exclusion
+        run: |
+          cd ${{ env.SRC }}
+          python3 -I - BillingManagementSystem.Api/BillingManagementSystem.Api.csproj << 'PY'
+          import re, sys
+          p = sys.argv[1]
+          c = open(p).read()
+          c = re.sub(r'\s*<ItemGroup>\s*<Content Remove="wwwroot/uploads/[^"]*"[^/]*/>\s*</ItemGroup>', '', c, flags=re.S)
+          c = re.sub(r'\s*<Content Remove="wwwroot/uploads/[^"]*"[^/]*/>', '', c)
+          if 'wwwroot/uploads/**' not in c:
+              c = c.replace('</Project>',
+                  '  <ItemGroup>\n'
+                  '    <Content Remove="wwwroot/uploads/**" />\n'
+                  '    <None Remove="wwwroot/uploads/**" />\n'
+                  '  </ItemGroup>\n'
+                  '</Project>')
+          open(p, 'w').write(c)
+          print("csproj fixed")
+          PY
+
+      - name: Copy managed appsettings
+        run: |
+          cp ${{ env.SETTINGS }} ${{ env.SRC }}/BillingManagementSystem.Api/appsettings.json
+
+      - name: Build into new release folder
+        run: |
+          TS=$(date -u +%Y%m%d_%H%M%S)
+          SHA=$(git rev-parse --short HEAD)
+          NAME="${TS}-${SHA}"
+          NEW="${{ env.RELEASES }}/${NAME}.new"
+          REL="${{ env.RELEASES }}/${NAME}"
+          echo "RELEASE_NAME=${NAME}" >> $GITHUB_ENV
+          echo "NEW_PATH=${NEW}" >> $GITHUB_ENV
+          echo "REL_PATH=${REL}" >> $GITHUB_ENV
+          cd ${{ env.SRC }}
+          dotnet sln BillingManagementSystem.sln remove _fonttest/_fonttest.csproj 2>/dev/null || true
+          dotnet publish ${{ env.PROJECT }} -c Release -o "${NEW}"
+          cp ${{ env.SETTINGS }} "${NEW}/appsettings.json"
+          [ -f "${NEW}/${{ env.DLL }}" ] || { echo "::error::Publish produced no ${{ env.DLL }}"; exit 1; }
+
+      - name: Database backup
+        run: sudo -n /usr/local/sbin/billing-backup --before-deploy
+
+      - name: Auto-migration
+        id: migration
+        run: |
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          cd ${{ env.SRC }}
+          MIG_DIR="${{ env.EF_PROJECT }}/Migrations"
+          MIG_NAME="AutoMigration_$(date -u +%Y%m%d_%H%M%S)"
+          rm -rf "${MIG_DIR}" && mkdir -p "${MIG_DIR}"
+          cp -a "${{ env.MIGRATIONS_STORE }}/." "${MIG_DIR}/"
+          PENDING=$(dotnet ef migrations list --project ${{ env.EF_PROJECT }} --startup-project BillingManagementSystem.Api --no-color 2>/dev/null | grep -c '(Pending)' || true)
+          [ "$PENDING" = "0" ] || { echo "::error::${PENDING} pending migration(s)"; exit 1; }
+          dotnet ef migrations add "$MIG_NAME" --project ${{ env.EF_PROJECT }} --startup-project BillingManagementSystem.Api
+          MIG_FILE=$(find "${MIG_DIR}" -name "*_${MIG_NAME}.cs" ! -name '*.Designer.cs' | head -1)
+          if grep -qE 'migrationBuilder\.[A-Za-z]+\(' "$MIG_FILE" 2>/dev/null; then
+            dotnet ef database update --project ${{ env.EF_PROJECT }} --startup-project BillingManagementSystem.Api
+            cp -a "${MIG_DIR}/." "${{ env.MIGRATIONS_STORE }}/"
+            echo "migration_applied=true" >> $GITHUB_OUTPUT
+          else
+            dotnet ef migrations remove --project ${{ env.EF_PROJECT }} --startup-project BillingManagementSystem.Api --force 2>/dev/null || true
+            echo "migration_applied=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Atomic switch and restart
+        run: |
+          PREV=$(readlink -f "${{ env.CURRENT }}" 2>/dev/null || true)
+          echo "PREV_PATH=${PREV}" >> $GITHUB_ENV
+          mv -T "${{ env.NEW_PATH }}" "${{ env.REL_PATH }}"
+          ln -sfn "${{ env.REL_PATH }}" "${{ env.CURRENT }}.tmp"
+          mv -Tf "${{ env.CURRENT }}.tmp" "${{ env.CURRENT }}"
+          echo "SWITCHED=1" >> $GITHUB_ENV
+          sudo -n systemctl restart ${{ env.SERVICE }}
+
+      - name: Health check
+        run: |
+          for i in $(seq 1 24); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:${{ env.PORT }}${{ env.HEALTH_PATH }} || true)
+            case "$code" in 401|200|403) echo "Health check passed (HTTP $code)"; exit 0;; esac
+            echo "Waiting $((i*5))s (HTTP $code)"; sleep 5
+          done
+          echo "::error::Not healthy after 120s (HTTP $code)"
+          sudo -n journalctl -u ${{ env.SERVICE }} -n 50 --no-pager
+          exit 1
+
+      - name: Prune old releases
+        run: |
+          ls -1dt ${{ env.RELEASES }}/*/ 2>/dev/null | tail -n +6 | while read d; do
+            d="${d%/}"
+            [ "$d" = "${{ env.REL_PATH }}" ] || [ "$d" = "${{ env.PREV_PATH }}" ] || rm -rf -- "$d"
+          done
+
+      - name: Tag deployed commit
+        run: |
+          TAG="deploy/billing-prod/$(date -u +%Y%m%d-%H%M%S)"
+          git tag "$TAG" && git push origin "$TAG"
+
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          rm -rf "${{ env.NEW_PATH }}" 2>/dev/null || true
+          if [ "${SWITCHED:-0}" = "1" ] && [ -d "${{ env.PREV_PATH }}" ]; then
+            ln -sfn "${{ env.PREV_PATH }}" "${{ env.CURRENT }}.tmp"
+            mv -Tf "${{ env.CURRENT }}.tmp" "${{ env.CURRENT }}"
+            sudo -n systemctl restart ${{ env.SERVICE }}
+            echo "Rolled back to ${{ env.PREV_PATH }}"
+            [ "${{ steps.migration.outputs.migration_applied }}" = "true" ] && echo "::warning::Migration NOT rolled back — restore from backup if needed."
+          fi
