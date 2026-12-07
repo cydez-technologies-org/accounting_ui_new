@@ -67,20 +67,10 @@ namespace BillingManagementSystem.Application.Services
             // Auto-create the Customer account group for this store if it doesn't exist
             if (customerGroup == null)
             {
-                var lastGroup = await _db.AccountGroups
-                    .Where(g => g.StoreId == storeId2)
-                    .OrderByDescending(g => g.Id)
-                    .FirstOrDefaultAsync();
-
-                int nextNumber = 1;
-                if (lastGroup != null && lastGroup.GroupCode.StartsWith("GRP") &&
-                    int.TryParse(lastGroup.GroupCode.Substring(3), out int lastNum))
-                    nextNumber = lastNum + 1;
-
                 customerGroup = new AccountGroup
                 {
                     StoreId = storeId2,
-                    GroupCode = $"GRP{nextNumber:D3}",
+                    GroupCode = await AccountGroupCodeGenerator.GetNextCodeAsync(_db, storeId2),
                     GroupName = "Customer",
                     BaseGroupId = 2, // Current Asset
                     Category = Domain.Enums.AccountGroupCategory.Asset

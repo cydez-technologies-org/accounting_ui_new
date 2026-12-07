@@ -66,18 +66,7 @@ namespace BillingManagementSystem.Application.Services
                 try
                 {
                     // Generate group code (only for tenant's own groups, excluding defaults)
-                    var lastGroup = await _db.AccountGroups
-                        .Where(g => g.StoreId == storeId)
-                        .OrderByDescending(g => g.Id)
-                        .FirstOrDefaultAsync();
-
-                    int nextNumber = 1;
-                    if (lastGroup != null && lastGroup.GroupCode.StartsWith("GRP") &&
-                        int.TryParse(lastGroup.GroupCode.Substring(3), out int lastNumber))
-                    {
-                        nextNumber = lastNumber + 1;
-                    }
-                    var groupCode = $"GRP{nextNumber:D3}";
+                    var groupCode = await AccountGroupCodeGenerator.GetNextCodeAsync(_db, storeId);
 
                     var entity = new AccountGroup
                     {
@@ -103,9 +92,9 @@ namespace BillingManagementSystem.Application.Services
                         ModifiedDate = entity.ModifiedDate
                     };
                 }
-                catch (DbUpdateException ex) when (attempt < maxRetries - 1 && 
-                    (ex.InnerException?.Message.Contains("IX_AccountGroups_GroupCode_StoreId") == true ||
-                     ex.InnerException?.Message.Contains("unique") == true))
+                catch (DbUpdateException ex) when (
+                    ex.InnerException?.Message.Contains("IX_AccountGroups_GroupCode_StoreId") == true ||
+                    ex.InnerException?.Message.Contains("unique") == true)
                 {
                     // Unique constraint violation - another concurrent request created the same code
                     // Clear the tracked entity and retry with fresh data
