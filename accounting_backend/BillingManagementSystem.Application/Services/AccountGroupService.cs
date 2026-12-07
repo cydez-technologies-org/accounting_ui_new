@@ -65,25 +65,10 @@ namespace BillingManagementSystem.Application.Services
             {
                 try
                 {
-<<<<<<< HEAD
-                    // Generate group code (only for tenant's own groups, excluding defaults)
-                    var groupCode = await AccountGroupCodeGenerator.GetNextCodeAsync(_db, storeId);
-=======
                     // Generate group code from the highest existing GRP<number> code in this store.
                     // Using the newest row (by Id) is unreliable: a non-GRP code on the latest row
                     // would reset numbering to GRP001 and collide with existing codes.
-                    var existingCodes = await _db.AccountGroups
-                        .Where(g => g.StoreId == storeId && g.GroupCode.StartsWith("GRP"))
-                        .Select(g => g.GroupCode)
-                        .ToListAsync();
-
-                    int maxNumber = existingCodes
-                        .Select(code => int.TryParse(code.Substring(3), out int n) ? n : 0)
-                        .DefaultIfEmpty(0)
-                        .Max();
-
-                    var groupCode = $"GRP{maxNumber + 1:D3}";
->>>>>>> 37b19fbd6dbd219159146f1c7a7bf58fb143a474
+                    var groupCode = await AccountGroupCodeGenerator.GetNextCodeAsync(_db, storeId);
 
                     var entity = new AccountGroup
                     {
