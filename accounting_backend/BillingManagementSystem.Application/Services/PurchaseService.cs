@@ -118,8 +118,134 @@ namespace BillingManagementSystem.Application.Services
 
         public async Task<PurchaseHeaderDto> CreateAsync(CreatePurchaseDto dto)
         {
-            var paymentType = NormalizePaymentType(dto.PaymentType);
+            NormalizePaymentType(dto.PaymentType);
             await using var transaction = await db.Database.BeginTransactionAsync();
+            var result = await CreateCoreAsync(dto);
+            await transaction.CommitAsync();
+            categoryService.InvalidateCache();
+            return result;
+        }
+
+        /// <summary>
+        /// Textiles purchase: for every line with a barcode, books it against a Feature variant
+        /// of the item carrying that barcode. The variant is auto-created when it does not exist.
+        /// Variant creation and the purchase run in one transaction.
+        /// </summary>
+        public async Task<PurchaseHeaderDto> CreateTextilesAsync(CreateTextilesPurchaseDto dto)
+        {
+            NormalizePaymentType(dto.PaymentType);
+            await using var transaction = await db.Database.BeginTransactionAsync();
+
+            var storeId = tenantService.GetCurrentStoreId();
+            var items = new Dictionary<int, Item>();
+            // barcode (lower-case) -> item id it was assigned to in this request
+            var barcodeOwners = new Dictionary<string, int>();
+            var newVariants = new List<(CreateTextilesPurchaseItemDto Line, ItemVariant Variant)>();
+
+            foreach (var line in dto.PurchaseItems)
+            {
+                if (!items.TryGetValue(line.ItemId, out var item))
+                {
+                    item = await db.Items
+                        .Include(i => i.Variants)
+                        .FilterByTenant(tenantService)
+                        .FirstOrDefaultAsync(i => i.Id == line.ItemId)
+                        ?? throw new ArgumentException($"Item with ID {line.ItemId} not found");
+                    items[line.ItemId] = item;
+                }
+
+                var barcode = line.Barcode?.Trim();
+                if (string.IsNullOrEmpty(barcode))
+                    continue; // no barcode: behaves like a normal purchase line
+
+                var key = barcode.ToLowerInvariant();
+                if (barcodeOwners.TryGetValue(key, out var ownerItemId) && ownerItemId != item.Id)
+                    throw new ArgumentException($"Barcode '{barcode}' is used for more than one item in this purchase.");
+                barcodeOwners[key] = item.Id;
+
+                if (item.VariantType == Domain.Enums.VariantType.Qty)
+                    throw new ArgumentException($"Item '{item.ItemName}' uses quantity variants; barcode variants cannot be added to it.");
+
+                item.Variants ??= new List<ItemVariant>();
+
+                // Reuse an existing variant of this item with the same barcode
+                var variant = item.Variants.FirstOrDefault(v =>
+                    v.Barcode != null && v.Barcode.Trim().ToLower() == key);
+
+                if (variant == null)
+                {
+                    await EnsureBarcodeIsFreeAsync(barcode, storeId);
+
+                    variant = new ItemVariant
+                    {
+                        ItemId = item.Id,
+                        Name = string.IsNullOrWhiteSpace(line.VariantName) ? barcode : line.VariantName.Trim(),
+                        Multiplier = 1,
+                        MRP = line.MRP,
+                        SaleRate = line.SaleRate,
+                        PurchaseRate = line.Rate,
+                        Tax = item.Tax,
+                        Stock = 0, // stock is added by the purchase itself
+                        Barcode = barcode,
+                        SortOrder = item.Variants.Count == 0 ? 0 : item.Variants.Max(v => v.SortOrder) + 1,
+                        IsActive = true,
+                        StoreId = storeId,
+                        BranchId = item.BranchId
+                    };
+                    item.Variants.Add(variant);
+                    db.ItemVariants.Add(variant);
+
+                    // Item now becomes a Feature-variant item (separate stock per barcode)
+                    item.HasVariants = true;
+                    item.VariantType = Domain.Enums.VariantType.Feature;
+                    newVariants.Add((line, variant));
+                }
+                else
+                {
+                    line.VariantId = variant.Id;
+                    line.VariantName = variant.Name;
+                }
+
+                line.Multiplier = 1;
+            }
+
+            // Persist new variants to get their IDs, then link the lines to them
+            if (newVariants.Count > 0)
+            {
+                await db.SaveChangesAsync();
+                foreach (var (line, variant) in newVariants)
+                {
+                    line.VariantId = variant.Id;
+                    line.VariantName = variant.Name;
+                }
+            }
+
+            var result = await CreateCoreAsync(dto.ToCreatePurchaseDto());
+            await transaction.CommitAsync();
+            categoryService.InvalidateCache();
+            return result;
+        }
+
+        private async Task EnsureBarcodeIsFreeAsync(string barcode, int? storeId)
+        {
+            var lower = barcode.ToLower();
+
+            if (await db.Items.AnyAsync(i => i.StoreId == storeId && i.Barcode != null && i.Barcode.Trim().ToLower() == lower))
+                throw new ArgumentException($"Barcode '{barcode}' already exists on another item.");
+
+            if (await db.ItemVariants.AnyAsync(v => v.Item != null && v.Item.StoreId == storeId && v.Barcode != null && v.Barcode.Trim().ToLower() == lower))
+                throw new ArgumentException($"Barcode '{barcode}' already exists on a variant of another item.");
+
+            if (await db.AdditionalBarcodes.AnyAsync(ab => ab.StoreId == storeId && ab.Barcode.Trim().ToLower() == lower))
+                throw new ArgumentException($"Barcode '{barcode}' already exists as an additional barcode.");
+        }
+
+        /// <summary>
+        /// Purchase creation logic. Caller owns the transaction, commit and cache invalidation.
+        /// </summary>
+        private async Task<PurchaseHeaderDto> CreateCoreAsync(CreatePurchaseDto dto)
+        {
+            var paymentType = NormalizePaymentType(dto.PaymentType);
 
             // Validate branch exists
             var branch = await branchRepository.GetByIdAsync(dto.BranchId);
@@ -342,6 +468,7 @@ namespace BillingManagementSystem.Application.Services
             var additionalChargesPerUnit = totalQuantity > 0 ? Math.Round(totalAdditionalCharges / totalQuantity, 2) : 0m;
 
             // Update item stock and create inventory batches for FIFO
+            var linkedPurchaseItemIds = new HashSet<int>();
             foreach (var item in dto.PurchaseItems)
             {
                 var itemEntity = itemLookup[item.ItemId];
@@ -378,8 +505,14 @@ namespace BillingManagementSystem.Application.Services
                 await itemRepository.UpdateAsync(itemEntity);
 
                 // Find the saved purchase item to get its ID
+                // (match item + variant, and skip lines already linked, so repeated items get their own batch link)
                 var savedPurchaseItem = savedPurchase!.PurchaseItems
-                    .FirstOrDefault(pi => pi.ItemId == item.ItemId);
+                    .FirstOrDefault(pi => pi.ItemId == item.ItemId
+                        && pi.VariantId == item.VariantId
+                        && !linkedPurchaseItemIds.Contains(pi.PurchaseItemId))
+                    ?? savedPurchase.PurchaseItems.FirstOrDefault(pi => pi.ItemId == item.ItemId);
+                if (savedPurchaseItem != null)
+                    linkedPurchaseItemIds.Add(savedPurchaseItem.PurchaseItemId);
 
                 // Calculate per-unit exclusive cost rate for batch tracking
                 // This is the base cost without GST, after discount, used for profit calculations
@@ -456,10 +589,7 @@ namespace BillingManagementSystem.Application.Services
                 branch);
 
             var created = await purchaseRepository.GetByIdAsync(purchaseId);
-            var result = await MapToDto(created!, branch);
-            await transaction.CommitAsync();
-            categoryService.InvalidateCache();
-            return result;
+            return await MapToDto(created!, branch);
         }
 
         public async Task<bool> DeleteAsync(int id)
