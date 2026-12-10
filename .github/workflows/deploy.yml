@@ -91,6 +91,32 @@ jobs:
           dotnet publish BillingManagementSystem.Api/BillingManagementSystem.Api.csproj -c Release -o /var/www/BILLING_UAT/api_publish/
           cp /etc/billing-uat-appsettings.json /var/www/BILLING_UAT/api_publish/appsettings.json
 
+      - name: Auto-migration
+        id: migration
+        run: |
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          SRC=/var/www/BILLING_UAT_SRC/accounting_backend
+          EF_PROJECT=BillingManagementSystem.Infrastructure
+          MIGRATIONS_STORE=/var/lib/billing-uat/migrations
+          cd "$SRC"
+          mkdir -p "$MIGRATIONS_STORE"
+          MIG_DIR="${EF_PROJECT}/Migrations"
+          MIG_NAME="AutoMigration_$(date -u +%Y%m%d_%H%M%S)"
+          rm -rf "${MIG_DIR}" && mkdir -p "${MIG_DIR}"
+          cp -a "${MIGRATIONS_STORE}/." "${MIG_DIR}/" 2>/dev/null || true
+          PENDING=$(dotnet ef migrations list --project "$EF_PROJECT" --startup-project BillingManagementSystem.Api --no-color 2>/dev/null | grep -c '(Pending)' || true)
+          [ "$PENDING" = "0" ] || { echo "::error::${PENDING} pending migration(s)"; exit 1; }
+          dotnet ef migrations add "$MIG_NAME" --project "$EF_PROJECT" --startup-project BillingManagementSystem.Api
+          MIG_FILE=$(find "${MIG_DIR}" -name "*_${MIG_NAME}.cs" ! -name '*.Designer.cs' | head -1)
+          if grep -qE 'migrationBuilder\.[A-Za-z]+\(' "$MIG_FILE" 2>/dev/null; then
+            dotnet ef database update --project "$EF_PROJECT" --startup-project BillingManagementSystem.Api
+            cp -a "${MIG_DIR}/." "${MIGRATIONS_STORE}/"
+            echo "migration_applied=true" >> $GITHUB_OUTPUT
+          else
+            dotnet ef migrations remove --project "$EF_PROJECT" --startup-project BillingManagementSystem.Api --force 2>/dev/null || true
+            echo "migration_applied=false" >> $GITHUB_OUTPUT
+          fi
+
       - name: Restart UAT service
         run: sudo -n systemctl restart billing-uat-api.service
 
