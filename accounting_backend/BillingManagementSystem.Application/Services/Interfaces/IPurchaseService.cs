@@ -18,6 +18,7 @@ namespace BillingManagementSystem.Application.Services.Interfaces
         Task<IEnumerable<PurchaseHeaderDto>> GetByVendorIdAsync(int vendorId);
         Task<IEnumerable<PurchaseHeaderDto>> GetByDateRangeAsync(DateTime startDate, DateTime endDate);
         Task<PurchaseHeaderDto> CreateAsync(CreatePurchaseDto dto);
+        Task<PurchaseHeaderDto> CreateTextilesAsync(CreateTextilesPurchaseDto dto);
         Task<bool> UpdateAsync(int id, UpdatePurchaseDto dto);
         Task<bool> DeleteAsync(int id);
         Task<bool> DeletePurchaseItemAsync(int purchaseItemId);
