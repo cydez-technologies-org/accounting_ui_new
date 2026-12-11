@@ -94,7 +94,7 @@ jobs:
       - name: Auto-migration
         id: migration
         run: |
-          export PATH="$PATH:$HOME/.dotnet/tools:/root/.dotnet/tools"
+          export PATH="$PATH:$HOME/.dotnet/tools"
           SRC=/var/www/BILLING_UAT_SRC/accounting_backend
           EF_PROJECT=BillingManagementSystem.Infrastructure
           MIGRATIONS_STORE=/var/lib/billing-uat/migrations
