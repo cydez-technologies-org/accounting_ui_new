@@ -11,6 +11,8 @@ namespace BillingManagementSystem.Application.Services
 {
     public class JwtTokenService : IJwtTokenService
     {
+        public const string DeviceIdClaim = "DeviceId";
+
         private readonly IConfiguration _configuration;
 
         public JwtTokenService(IConfiguration configuration)
@@ -18,7 +20,7 @@ namespace BillingManagementSystem.Application.Services
             _configuration = configuration;
         }
 
-        public string GenerateAccessToken(ApplicationUser user, IList<string> roles, int? storeId, int? branchId, int? dealerId, int? distributorId = null)
+        public string GenerateAccessToken(ApplicationUser user, IList<string> roles, int? storeId, int? branchId, int? dealerId, int? distributorId = null, string? deviceId = null)
         {
             var secretKey = _configuration["JwtSettings:SecretKey"];
             var issuer = _configuration["JwtSettings:Issuer"];
@@ -55,6 +57,13 @@ namespace BillingManagementSystem.Application.Services
             if (distributorId.HasValue)
             {
                 claims.Add(new Claim("DistributorId", distributorId.Value.ToString()));
+            }
+
+            // Device session: when present, every request checks this device's session
+            // is still active (see JwtBearerEvents.OnTokenValidated in Program.cs).
+            if (!string.IsNullOrWhiteSpace(deviceId))
+            {
+                claims.Add(new Claim(DeviceIdClaim, deviceId));
             }
 
             foreach (var role in roles)
