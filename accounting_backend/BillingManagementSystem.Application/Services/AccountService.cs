@@ -523,8 +523,8 @@ namespace BillingManagementSystem.Application.Services
                 distributorId = await ResolveDistributorIdForUserAsync(user);
             }
 
-            // Generate access token with claims
-            var accessToken = _jwtTokenService.GenerateAccessToken(user, roles, storeId, branchId, dealerId, distributorId);
+            // Generate access token with claims (DeviceId claim ties it to this device's session)
+            var accessToken = _jwtTokenService.GenerateAccessToken(user, roles, storeId, branchId, dealerId, distributorId, dto.DeviceId);
             
             // Generate refresh token
             var refreshToken = _jwtTokenService.GenerateRefreshToken();
@@ -711,8 +711,8 @@ namespace BillingManagementSystem.Application.Services
                 distributorId = await ResolveDistributorIdForUserAsync(user);
             }
 
-            // Generate new access token
-            var accessToken = _jwtTokenService.GenerateAccessToken(user, roles, storeId, branchId, dealerId, distributorId);
+            // Generate new access token (keep it tied to the same device session)
+            var accessToken = _jwtTokenService.GenerateAccessToken(user, roles, storeId, branchId, dealerId, distributorId, refreshToken.DeviceId);
 
             // Generate new refresh token
             var newRefreshToken = _jwtTokenService.GenerateRefreshToken();
