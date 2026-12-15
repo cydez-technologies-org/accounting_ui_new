@@ -34,13 +34,24 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Pull and build DEV
+      - name: Pull DEV
         run: |
           SRC=/var/www/CYDEZ_BILLING/accounting_backend
           cd $SRC
           git fetch origin
           git reset --hard origin/main
           cp /etc/billing-dev-appsettings.json BillingManagementSystem.Api/appsettings.json
+
+      - name: Check for pending model changes
+        run: |
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          cd /var/www/CYDEZ_BILLING/accounting_backend
+          dotnet ef migrations has-pending-model-changes --project BillingManagementSystem.Infrastructure --startup-project BillingManagementSystem.Api
+
+      - name: Build DEV
+        run: |
+          SRC=/var/www/CYDEZ_BILLING/accounting_backend
+          cd $SRC
           dotnet sln BillingManagementSystem.sln remove _fonttest/_fonttest.csproj 2>/dev/null || true
           dotnet publish BillingManagementSystem.Api/BillingManagementSystem.Api.csproj -c Release -o /var/www/CYDEZ_BILLING/api_publish/
           cp /etc/billing-dev-appsettings.json /var/www/CYDEZ_BILLING/api_publish/appsettings.json
