@@ -1,0 +1,36 @@
+@if (shop(); as shop) {
+  <header class="shop-header">
+    <div class="inner">
+      @if (shop.logoUrl) {
+        <img class="logo" [src]="shop.logoUrl" [alt]="shop.storeName + ' logo'" width="40" height="40" />
+      }
+      <div class="names">
+        <span class="store">{{ shop.storeName }}</span>
+        @if (shop.branch) {
+          <span class="branch">{{ shop.branch.branchName }}</span>
+        }
+      </div>
+    </div>
+  </header>
+  <main>
+    <router-outlet />
+  </main>
+} @else {
+  <main class="notice">
+    @switch (state().status) {
+      @case ('not-found') {
+        <h1>Shop not found</h1>
+        <p>There is no online store at <strong>{{ host }}</strong>.</p>
+      }
+      @case ('error') {
+        <h1>We can't load this shop right now</h1>
+        <p>Please try again in a few minutes.</p>
+      }
+      @default {
+        <p>Loading…</p>
+      }
+    }
+  </main>
+}
+
+<footer class="site-footer">Powered by Interface360</footer>
