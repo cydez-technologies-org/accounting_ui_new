@@ -1,0 +1,65 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+}
+
+.shop-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+
+  .inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 16px;
+  }
+
+  .logo {
+    border-radius: 8px;
+    object-fit: cover;
+  }
+
+  .names {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .store {
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+
+  .branch {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+}
+
+.notice {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 64px 16px;
+  text-align: center;
+
+  h1 {
+    font-size: 1.25rem;
+  }
+
+  p {
+    color: var(--muted);
+  }
+}
+
+.site-footer {
+  padding: 16px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
