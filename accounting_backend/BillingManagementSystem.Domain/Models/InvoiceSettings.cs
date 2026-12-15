@@ -44,6 +44,17 @@ namespace BillingManagementSystem.Domain.Models
 
         public int LocalPurchaseLastNumber { get; set; } = 0;
 
+        /// <summary>
+        /// Prefix for textile purchase barcodes (e.g., "BAR")
+        /// </summary>
+        [MaxLength(50)]
+        public string? TextilePurchaseBarcodePrefix { get; set; }
+
+        /// <summary>
+        /// The last textile purchase barcode number used (next will be lastNumber + 1)
+        /// </summary>
+        public int TextilePurchaseBarcodeLastNumber { get; set; } = 0;
+
         public DateTime CreatedAt { get; set; } = DateTimeHelper.IndianNow;
         public DateTime UpdatedAt { get; set; } = DateTimeHelper.IndianNow;
 
