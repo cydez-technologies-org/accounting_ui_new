@@ -64,7 +64,9 @@ namespace BillingManagementSystem.Api.Controllers
                     purchasePrefix = inv?.PurchasePrefix ?? "",
                     purchaseLastNumber = inv?.PurchaseLastNumber ?? 0,
                     localpurchaseInvoicePrefix = inv?.LocalPurchaseInvoicePrefix ?? "",
-                    localpurchaseLastNumber = inv?.LocalPurchaseLastNumber ?? 0
+                    localpurchaseLastNumber = inv?.LocalPurchaseLastNumber ?? 0,
+                    textilepurchaseBarcodePrefix = inv?.TextilePurchaseBarcodePrefix ?? "",
+                    textilepurchaseBarcodeLastNumber = inv?.TextilePurchaseBarcodeLastNumber ?? 0
                 };
             }).ToList();
 
@@ -116,6 +118,8 @@ namespace BillingManagementSystem.Api.Controllers
                     invSettings.PurchaseLastNumber = dto.PurchaseLastNumber;
                     invSettings.LocalPurchaseInvoicePrefix = dto.LocalPurchaseInvoicePrefix;
                     invSettings.LocalPurchaseLastNumber = dto.LocalPurchaseLastNumber;
+                    invSettings.TextilePurchaseBarcodePrefix = dto.TextilePurchaseBarcodePrefix;
+                    invSettings.TextilePurchaseBarcodeLastNumber = dto.TextilePurchaseBarcodeLastNumber;
                     invSettings.UpdatedAt = DateTimeHelper.Now(_tenantService.GetCountryCode());
                 }
                 else
@@ -128,6 +132,8 @@ namespace BillingManagementSystem.Api.Controllers
                         PurchaseLastNumber = dto.PurchaseLastNumber,
                         LocalPurchaseInvoicePrefix = dto.LocalPurchaseInvoicePrefix,
                         LocalPurchaseLastNumber = dto.LocalPurchaseLastNumber,
+                        TextilePurchaseBarcodePrefix = dto.TextilePurchaseBarcodePrefix,
+                        TextilePurchaseBarcodeLastNumber = dto.TextilePurchaseBarcodeLastNumber,
                         CreatedAt = DateTimeHelper.Now(_tenantService.GetCountryCode()),
                         UpdatedAt = DateTimeHelper.Now(_tenantService.GetCountryCode())
                     });
@@ -156,7 +162,9 @@ namespace BillingManagementSystem.Api.Controllers
                 purchasePrefix = invoiceSettingsDict.GetValueOrDefault(s.BranchId)?.PurchasePrefix ?? "",
                 purchaseLastNumber = invoiceSettingsDict.GetValueOrDefault(s.BranchId)?.PurchaseLastNumber ?? 0,
                 localpurchaseInvoicePrefix = invoiceSettingsDict.GetValueOrDefault(s.BranchId)?.LocalPurchaseInvoicePrefix ?? "",
-                localpurchaseLastNumber = invoiceSettingsDict.GetValueOrDefault(s.BranchId)?.LocalPurchaseLastNumber ?? 0
+                localpurchaseLastNumber = invoiceSettingsDict.GetValueOrDefault(s.BranchId)?.LocalPurchaseLastNumber ?? 0,
+                textilepurchaseBarcodePrefix = invoiceSettingsDict.GetValueOrDefault(s.BranchId)?.TextilePurchaseBarcodePrefix ?? "",
+                textilepurchaseBarcodeLastNumber = invoiceSettingsDict.GetValueOrDefault(s.BranchId)?.TextilePurchaseBarcodeLastNumber ?? 0
             }).ToList();
 
             return Ok(new { message = "Purchase settings updated successfully", data = result });
@@ -171,5 +179,7 @@ namespace BillingManagementSystem.Api.Controllers
         public int PurchaseLastNumber { get; set; }
         public string? LocalPurchaseInvoicePrefix { get; set; }
         public int LocalPurchaseLastNumber { get; set; }
+        public string? TextilePurchaseBarcodePrefix { get; set; }
+        public int TextilePurchaseBarcodeLastNumber { get; set; }
     }
 }
