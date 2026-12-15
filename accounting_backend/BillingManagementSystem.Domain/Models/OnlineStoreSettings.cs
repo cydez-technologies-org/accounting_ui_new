@@ -32,6 +32,12 @@ namespace BillingManagementSystem.Domain.Models
 
         public bool AutoAcceptOrders { get; set; } = false;
 
+        /// <summary>Customers can choose to collect the order at this branch.</summary>
+        public bool AllowStorePickup { get; set; } = false;
+
+        /// <summary>Store pickup: minutes until the order is ready to collect.</summary>
+        public int? PickupReadyMinutes { get; set; }
+
         [MaxLength(500)]
         public string? StoreDescription { get; set; }
 

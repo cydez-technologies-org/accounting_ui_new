@@ -18,6 +18,19 @@ namespace BillingManagementSystem.Application.Dtos.OnlineStore
         public double? Longitude { get; set; }
         public double RadiusKm { get; set; }
         public List<string> DeliveryTypes { get; set; } = new() { "Courier" };
+
+        /// <summary>Radius, State or India.</summary>
+        public string CoverageType { get; set; } = "Radius";
+        /// <summary>CoverageType State: the states covered.</summary>
+        public List<string> States { get; set; } = new();
+        /// <summary>LocalDelivery or Courier.</summary>
+        public string DeliveryMethod { get; set; } = "LocalDelivery";
+        public int? DeliveryTimeMin { get; set; }
+        public int? DeliveryTimeMax { get; set; }
+        /// <summary>Minutes, Hours or Days.</summary>
+        public string DeliveryTimeUnit { get; set; } = "Minutes";
+        /// <summary>Ready-made text for customers, e.g. "30–45 minutes" or "2–3 days".</summary>
+        public string DeliveryTimeText { get; set; } = string.Empty;
     }
 
     public class CreateDeliveryAreaDto
@@ -52,6 +65,21 @@ namespace BillingManagementSystem.Application.Dtos.OnlineStore
         public double RadiusKm { get; set; } = 5.0;
 
         public List<string> DeliveryTypes { get; set; } = new() { "Courier" };
+
+        // New delivery rule fields. All optional: older app versions don't send them
+        // and keep the previous behaviour (radius, local delivery, EstimatedDeliveryMinutes).
+
+        /// <summary>Radius, State or India. Default Radius.</summary>
+        public string? CoverageType { get; set; }
+        /// <summary>Required when CoverageType is State.</summary>
+        public List<string>? States { get; set; }
+        /// <summary>LocalDelivery or Courier. Default LocalDelivery.</summary>
+        public string? DeliveryMethod { get; set; }
+        /// <summary>Delivery time range in DeliveryTimeUnit, e.g. 2 to 3 Days. Omit to use EstimatedDeliveryMinutes.</summary>
+        public int? DeliveryTimeMin { get; set; }
+        public int? DeliveryTimeMax { get; set; }
+        /// <summary>Minutes, Hours or Days. Default Minutes.</summary>
+        public string? DeliveryTimeUnit { get; set; }
     }
 
     public class UpdateDeliveryAreaDto
@@ -84,5 +112,20 @@ namespace BillingManagementSystem.Application.Dtos.OnlineStore
         public double RadiusKm { get; set; }
 
         public List<string> DeliveryTypes { get; set; } = new() { "Courier" };
+
+        // New delivery rule fields. All optional: older app versions don't send them
+        // and keep the previous behaviour (radius, local delivery, EstimatedDeliveryMinutes).
+
+        /// <summary>Radius, State or India. Default Radius.</summary>
+        public string? CoverageType { get; set; }
+        /// <summary>Required when CoverageType is State.</summary>
+        public List<string>? States { get; set; }
+        /// <summary>LocalDelivery or Courier. Default LocalDelivery.</summary>
+        public string? DeliveryMethod { get; set; }
+        /// <summary>Delivery time range in DeliveryTimeUnit, e.g. 2 to 3 Days. Omit to use EstimatedDeliveryMinutes.</summary>
+        public int? DeliveryTimeMin { get; set; }
+        public int? DeliveryTimeMax { get; set; }
+        /// <summary>Minutes, Hours or Days. Default Minutes.</summary>
+        public string? DeliveryTimeUnit { get; set; }
     }
 }

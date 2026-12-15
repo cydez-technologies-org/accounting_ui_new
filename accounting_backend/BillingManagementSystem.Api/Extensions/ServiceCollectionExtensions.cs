@@ -26,6 +26,9 @@ namespace BillingManagementSystem.Api.Extensions
             // Tenant Service - Scoped per request
             services.AddScoped<ITenantService, TenantService>();
 
+            // Storefront website addresses (host → store/branch), cached in memory
+            services.AddScoped<BillingManagementSystem.Api.Services.StorefrontDomainService>();
+
             services.AddScoped<IExecutiveRepository, ExecutiveRepository>();
             services.AddScoped<ISalesmanRepository, SalesmanRepository>();
             services.AddScoped<IManufacturerRepository, ManufacturerRepository>();
