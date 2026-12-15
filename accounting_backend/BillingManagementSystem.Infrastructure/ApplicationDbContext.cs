@@ -181,6 +181,7 @@ namespace BillingManagementSystem.Infrastructure
         public DbSet<CustomerSupportAsset> CustomerSupportAssets { get; set; }
         public DbSet<UserSalaryInfo> UserSalaryInfos { get; set; }
         public DbSet<UserAttendance> UserAttendances { get; set; }
+        public DbSet<ExpenseTrackerEntry> ExpenseTrackerEntries { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<CrmProposal>()

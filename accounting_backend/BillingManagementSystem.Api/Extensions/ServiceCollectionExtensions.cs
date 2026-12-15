@@ -187,6 +187,9 @@ namespace BillingManagementSystem.Api.Extensions
             // Branch Barcode Setting
             services.AddScoped<IBranchBarcodeSettingService, BranchBarcodeSettingService>();
 
+            // Expense Tracker
+            services.AddScoped<IExpenseTrackerService, ExpenseTrackerService>();
+
             // Price List
             services.AddScoped<IPriceListService, PriceListService>();
             services.AddScoped<ILaundryPriceListService, LaundryPriceListService>();
