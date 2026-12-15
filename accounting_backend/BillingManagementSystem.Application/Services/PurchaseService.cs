@@ -209,8 +209,10 @@ namespace BillingManagementSystem.Application.Services
                 line.Multiplier = 1;
             }
 
+            var barcodeCounterChanged = await UpdateTextileBarcodeLastNumberAsync(storeId, dto.BranchId, barcodeOwners.Keys);
+
             // Persist new variants to get their IDs, then link the lines to them
-            if (newVariants.Count > 0)
+            if (newVariants.Count > 0 || barcodeCounterChanged)
             {
                 await db.SaveChangesAsync();
                 foreach (var (line, variant) in newVariants)
@@ -224,6 +226,39 @@ namespace BillingManagementSystem.Application.Services
             await transaction.CommitAsync();
             categoryService.InvalidateCache();
             return result;
+        }
+
+        /// <summary>
+        /// Raises InvoiceSettings.TextilePurchaseBarcodeLastNumber to the highest number among the
+        /// given barcodes that follow the branch's barcode prefix (e.g. "BAR3" -> 3). Never lowers it.
+        /// Returns true when the tracked settings row was changed (caller saves).
+        /// </summary>
+        private async Task<bool> UpdateTextileBarcodeLastNumberAsync(int? storeId, int branchId, IEnumerable<string> barcodes)
+        {
+            var settings = await db.InvoiceSettings
+                .FirstOrDefaultAsync(s => s.StoreId == storeId && s.BranchId == branchId);
+
+            var prefix = settings?.TextilePurchaseBarcodePrefix?.Trim();
+            if (settings == null || string.IsNullOrEmpty(prefix))
+                return false;
+
+            var maxUsed = 0;
+            foreach (var barcode in barcodes)
+            {
+                if (!barcode.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var suffix = barcode[prefix.Length..];
+                if (suffix.Length > 0 && suffix.All(char.IsDigit) && int.TryParse(suffix, out var number) && number > maxUsed)
+                    maxUsed = number;
+            }
+
+            if (maxUsed <= settings.TextilePurchaseBarcodeLastNumber)
+                return false;
+
+            settings.TextilePurchaseBarcodeLastNumber = maxUsed;
+            settings.UpdatedAt = DateTimeHelper.Now(tenantService.GetCountryCode());
+            return true;
         }
 
         private async Task EnsureBarcodeIsFreeAsync(string barcode, int? storeId)
