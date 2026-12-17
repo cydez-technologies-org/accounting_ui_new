@@ -1,0 +1,203 @@
+@switch (load().status) {
+  @case ('loading') {
+    <section class="wrap prod">
+      <div class="skeleton gal-sk"></div>
+      <div class="info">
+        <div class="skeleton" style="height: 48px; width: 70%"></div>
+        <div class="skeleton" style="height: 120px"></div>
+        <div class="skeleton" style="height: 220px"></div>
+      </div>
+    </section>
+  }
+  @case ('missing') {
+    <section class="wrap" style="padding-top: 40px">
+      <div class="empty-state">
+        <h2>This product isn't available</h2>
+        <p>It may have been removed or is no longer sold online.</p>
+        <a routerLink="/shop" class="btn btn-navy btn-sm" style="margin-top: 12px">Browse products</a>
+      </div>
+    </section>
+  }
+  @default {
+    @if (item(); as p) {
+      <nav class="wrap crumbs" aria-label="Breadcrumb">
+        <a routerLink="/">Home</a><span aria-hidden="true">/</span>
+        @if (categoryName()) {
+          <a routerLink="/shop" [queryParams]="{ category: categoryId() }">{{ categoryName() }}</a><span aria-hidden="true">/</span>
+        }
+        <span class="here">{{ p.name }}</span>
+      </nav>
+
+      <section class="wrap prod">
+        <!-- Gallery -->
+        <div class="rise gal">
+          <div class="gal-main zoom">
+            @if (p.images.length) {
+              <img [src]="p.images[photo()].imageUrl" [alt]="p.name" />
+            } @else {
+              <span class="ph d" aria-hidden="true">{{ initial(p.name) }}</span>
+            }
+            @if (discount()) {
+              <span class="off">{{ discount() }}% off</span>
+            }
+          </div>
+          @if (p.images.length > 1) {
+            <div class="thumbs">
+              @for (img of p.images; track img.id; let i = $index) {
+                <button type="button" class="zoom" [class.on]="photo() === i" [attr.aria-label]="'Photo ' + (i + 1)" (click)="photo.set(i)">
+                  <img [src]="img.imageUrl" alt="" />
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Info -->
+        <div class="info">
+          <div class="rise stack" style="animation-delay: 0.1s">
+            @if (categoryName()) {
+              <div class="eyebrow">{{ categoryName() }}</div>
+            }
+            <h1 class="d title">{{ p.name }}</h1>
+            @if (p.shortDescription) {
+              <p class="short">{{ p.shortDescription }}</p>
+            }
+          </div>
+
+          <div class="rise price-row" style="animation-delay: 0.15s">
+            <span class="d big">{{ price() | inr }}</span>
+            @if (mrp() && mrp()! > price()) {
+              <span class="old">{{ mrp() | inr }}</span>
+              <span class="pill pill-soft">You save {{ mrp()! - price() | inr }}</span>
+            }
+            <span class="tax">@if (unit()) {Per {{ unit() }} · }Price includes all taxes</span>
+          </div>
+
+          <div class="rise stock" style="animation-delay: 0.2s" [class.none]="stock() <= 0">
+            <span class="sdot" [class.blink]="stock() > 0"></span>
+            @if (stock() <= 0) {
+              <span><b>Out of stock</b> at {{ context.branch()!.branchName }}</span>
+            } @else if (stock() <= 10) {
+              <span><b>In stock</b> at {{ context.branch()!.branchName }} · only {{ stock() }} left</span>
+            } @else {
+              <span><b>In stock</b> at {{ context.branch()!.branchName }}</span>
+            }
+          </div>
+
+          @if (variants().length) {
+            <div class="rise stack" style="animation-delay: 0.25s">
+              <div class="opt-h">Choose an option@if (variant()) {: <span>{{ variant()!.name }}</span>}</div>
+              <div class="opts">
+                @for (v of variants(); track v.id) {
+                  <button
+                    type="button"
+                    class="opt"
+                    [class.on]="variantId() === v.id"
+                    [disabled]="!v.isAvailable || v.stock <= 0"
+                    [attr.aria-pressed]="variantId() === v.id"
+                    (click)="variantId.set(v.id); qty.set(1)"
+                  >
+                    {{ v.name }}
+                    @if (v.price !== p.price) {
+                      · {{ v.price | inr }}
+                    }
+                    @if (!v.isAvailable || v.stock <= 0) {
+                      · Out of stock
+                    }
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <div class="rise buy" style="animation-delay: 0.3s">
+            <div class="stepper light" role="group" aria-label="Quantity">
+              <button type="button" aria-label="One less" [disabled]="qty() <= 1" (click)="step(-1)">−</button>
+              <span aria-live="polite">{{ qty() }}</span>
+              <button type="button" aria-label="One more" [disabled]="qty() >= stock()" (click)="step(1)">+</button>
+            </div>
+            <button type="button" class="btn btn-blue cta add" [class.pulse]="stock() > 0" [disabled]="stock() <= 0 || needsVariant()" (click)="addToCart()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" /><circle cx="10" cy="20" r="1.3" /><circle cx="17" cy="20" r="1.3" /></svg>
+              Add to cart
+            </button>
+            <button type="button" class="btn btn-navy cta now" [disabled]="stock() <= 0 || needsVariant()" (click)="addToCart(true)">Buy now</button>
+          </div>
+          @if (inCart()) {
+            <p class="in-cart">{{ inCart() }} already in your cart · <a routerLink="/cart">View cart</a></p>
+          }
+
+          <!-- Delivery -->
+          <div class="rise card-box deliv" style="animation-delay: 0.4s">
+            <div class="d deliv-h">Delivery options</div>
+            @if (rules().length) {
+              @for (r of rules(); track r.id) {
+                <div class="rule">
+                  <span class="rule-ico" aria-hidden="true">
+                    @if (r.deliveryMethod === 'Courier') {
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="18" r="1.8" /><circle cx="17" cy="18" r="1.8" /></svg>
+                    } @else {
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="2.5" /><circle cx="18" cy="17" r="2.5" /><path d="M8.5 17h7M4 9h7l2 5M14 6h3l3.5 8.5" /></svg>
+                    }
+                  </span>
+                  <span class="rule-t">
+                    <b>{{ methodLabel(r) }}</b>
+                    <small>{{ coverage(r) }}@if (r.deliveryTimeText) { · arrives in {{ r.deliveryTimeText }}}@if (r.minimumOrderAmount) { · min. order {{ r.minimumOrderAmount | inr }}}</small>
+                  </span>
+                  <span class="rule-p" [class.free]="!r.deliveryCharge">{{ r.deliveryCharge ? (r.deliveryCharge | inr) : 'Free' }}</span>
+                </div>
+              }
+              <p class="deliv-note">You'll see the options for your address at checkout.</p>
+            } @else {
+              <p class="deliv-note">Delivery and pickup options are shown at checkout.</p>
+            }
+          </div>
+
+          <div class="rise trust" style="animation-delay: 0.45s">
+            <span>Confirm with a WhatsApp code</span>
+            <span>Shop confirms every order</span>
+            <span>Sold by {{ context.shop()!.storeName }}, {{ context.branch()!.branchName }}</span>
+          </div>
+        </div>
+      </section>
+
+      @if (paragraphs().length || p.highlights.length) {
+        <section class="wrap rv details">
+          @if (paragraphs().length) {
+            <div class="desc">
+              <div class="d det-h">About this product</div>
+              @for (para of paragraphs(); track $index) {
+                <p>{{ para }}</p>
+              }
+            </div>
+          }
+          @if (p.highlights.length) {
+            <div class="specs">
+              <div class="d det-h">Details</div>
+              <dl>
+                @for (h of p.highlights; track h.id) {
+                  <dt>{{ h.key }}</dt>
+                  <dd>{{ h.value }}</dd>
+                }
+              </dl>
+            </div>
+          }
+        </section>
+      }
+
+      @if (related().length) {
+        <section class="wrap related">
+          <div class="sec-head rv"><h2 class="sec-title">You may <span class="hl">also like</span></h2></div>
+          <div class="grid">
+            @for (r of related(); track r.id) {
+              <app-product-card [item]="r" />
+            }
+          </div>
+        </section>
+      }
+
+      @if (added()) {
+        <div class="toast" role="status">Added to cart <a routerLink="/cart">View cart</a></div>
+      }
+    }
+  }
+}

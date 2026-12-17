@@ -1,0 +1,47 @@
+name: Deploy Storefront
+
+# Shop websites (<shop>.interface360.in). For now only DEV, talking to the DEV API.
+# Push to main touching storefront/ -> build and restart on the DEV server. Also runnable by hand.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'storefront/**'
+  workflow_dispatch:
+
+jobs:
+  deploy-dev:
+    runs-on: [self-hosted, billing-dev]
+    concurrency:
+      group: storefront-dev
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: storefront
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install and build
+        run: |
+          node --version
+          npm ci --no-audit --no-fund
+          npx ng build --configuration production
+
+      - name: Publish
+        run: |
+          DEST=/var/www/CYDEZ_BILLING/storefront_publish
+          mkdir -p "$DEST"
+          rsync -a --delete dist/storefront/ "$DEST/"
+
+      - name: Restart
+        run: sudo -n systemctl restart storefront-dev.service
+
+      - name: Health check
+        run: |
+          for i in $(seq 1 12); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -H 'Host: retail-market-kottakkal.interface360.in' http://127.0.0.1:4000/ || true)
+            [ "$code" = "200" ] && { echo "Storefront healthy"; exit 0; }
+            echo "Waiting $((i*5))s (HTTP $code)"; sleep 5
+          done
+          echo "::error::Storefront not healthy after 60s"; exit 1
