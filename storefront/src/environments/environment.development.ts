@@ -6,7 +6,8 @@ export const environment = {
 
   /**
    * Host to resolve when the site is opened on localhost.
+   * The default is a test branch on the DEV server (`npm run start:dev-api`).
    * Override per visit with `?host=<subdomain or full host>`, e.g. `http://localhost:4200/?host=kumarbakery-thrissur`.
    */
-  devHost: 'kumarbakery-thrissur.interface360.in' as string | null,
+  devHost: 'retail-market-kottakkal.interface360.in' as string | null,
 };

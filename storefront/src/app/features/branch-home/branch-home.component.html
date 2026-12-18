@@ -1,0 +1,171 @@
+@if (shop(); as shop) {
+  <!-- Hero -->
+  <section class="wrap hero">
+    <div class="hero-text">
+      <span class="rise badge-new"><span class="new">New</span>Order online from {{ branch()!.branchName }}</span>
+      <h1 class="d hero-h rise" style="animation-delay: 0.1s">Everything you need, from <span class="hl squiggle">your local shop</span></h1>
+      <p class="rise lead" style="animation-delay: 0.2s">
+        @if (shop.description) {
+          {{ shop.description }}
+        } @else {
+          Browse {{ shop.storeName }}'s real stock and prices, then get it delivered or pick it up from the shop. No account needed.
+        }
+      </p>
+      <div class="rise hero-ctas" style="animation-delay: 0.3s">
+        <a routerLink="/shop" class="btn btn-blue cta pulse">
+          Shop now
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
+        <a routerLink="/" fragment="how" class="btn btn-outline cta">How it works</a>
+      </div>
+      <div class="rise dots" style="animation-delay: 0.4s">
+        <span><i></i>Live stock</span>
+        <span><i></i>{{ deliveryText() }}</span>
+        <span><i></i>Shop confirms every order</span>
+      </div>
+    </div>
+
+    <div class="rise hero-art" style="animation-delay: 0.2s">
+      <div class="hero-photo">
+        <img class="kb" [src]="heroImage()" [alt]="shop.storeName" fetchpriority="high" />
+      </div>
+      <div class="float f1 bob">
+        <div class="f-ico sky">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0b1b3a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M9 2h6" /></svg>
+        </div>
+        <div><div class="d f-t">Delivery</div><div class="f-s">{{ deliveryText() }}</div></div>
+      </div>
+      <div class="float f2 bob2">
+        <div class="f-ico round">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0b1b3a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" /><path d="M9 11.5l2 2 4-4" /></svg>
+        </div>
+        <div class="f2-t">Confirm on WhatsApp<br /><span>No account needed</span></div>
+      </div>
+      <div class="float f3 bob">
+        <div class="faces">
+          <img src="/images/thumb-1.jpg" alt="" /><img src="/images/thumb-2.jpg" alt="" /><img src="/images/thumb-3.jpg" alt="" />
+        </div>
+        <div><div class="d f-t">Live stock</div><div class="f-s light">Real prices from the shop</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Category ticker -->
+  @if (tiles().length > 1) {
+    <div class="ticker" aria-hidden="true">
+      <div class="marq">
+        @for (round of [0, 1]; track round) {
+          @for (t of tiles(); track t.categoryId) {
+            <span class="tick">
+              @if (t.imageUrl) {
+                <img [src]="t.imageUrl" alt="" />
+              } @else {
+                <b class="tick-ph">{{ t.categoryName.charAt(0) }}</b>
+              }
+              {{ t.categoryName }}
+            </span>
+          }
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Categories -->
+  @if (tiles().length) {
+    <section id="categories" class="wrap sec">
+      <div class="sec-head rv">
+        <h2 class="sec-title">Shop by <span class="hl">category</span></h2>
+        <a routerLink="/shop" class="btn btn-outline btn-sm cta">All products →</a>
+      </div>
+      <div class="cats">
+        @for (t of tiles(); track t.categoryId; let i = $index) {
+          <a class="cat lift zoom rv" [routerLink]="['/shop']" [queryParams]="{ category: t.categoryId }" [style.background]="tileColour(i)">
+            <span class="cat-img">
+              @if (t.imageUrl) {
+                <img [src]="t.imageUrl" alt="" loading="lazy" />
+              } @else {
+                <b class="d">{{ t.categoryName.charAt(0) }}</b>
+              }
+            </span>
+            <span class="d cat-name">{{ t.categoryName }}</span>
+            <span class="cat-count">{{ t.itemCount }} {{ t.itemCount === 1 ? 'item' : 'items' }}</span>
+          </a>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Deals -->
+  @if (deals().length) {
+    <section class="wrap sec-tight">
+      <div class="deals rv">
+        <div class="sec-head">
+          <div>
+            <div class="deal-kicker"><span class="blink">●</span> Lower than MRP today</div>
+            <h2 class="sec-title">Deals of the day</h2>
+          </div>
+        </div>
+        <div class="grid">
+          @for (p of deals(); track p.id) {
+            <app-product-card [item]="p" />
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- Popular -->
+  <section id="products" class="wrap sec">
+    <div class="sec-head rv">
+      <h2 class="sec-title">Popular <span class="hl">right now</span></h2>
+      @if (tiles().length > 1) {
+        <div class="tabs" role="tablist" aria-label="Filter by category">
+          <button type="button" role="tab" [attr.aria-selected]="tab() === null" [class.on]="tab() === null" (click)="tab.set(null)">All</button>
+          @for (t of tiles().slice(0, 5); track t.categoryId) {
+            <button type="button" role="tab" [attr.aria-selected]="tab() === t.categoryId" [class.on]="tab() === t.categoryId" (click)="tab.set(t.categoryId)">{{ t.categoryName }}</button>
+          }
+        </div>
+      }
+    </div>
+    @if (items() === null) {
+      <div class="grid">
+        @for (s of [1, 2, 3, 4]; track s) {
+          <div class="skeleton" style="height: 340px"></div>
+        }
+      </div>
+    } @else if (popular().length) {
+      <div class="grid">
+        @for (p of popular(); track p.id) {
+          <app-product-card [item]="p" />
+        }
+      </div>
+      <div class="more">
+        <a routerLink="/shop" class="btn btn-navy cta">See all products →</a>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <h2>Products are on their way</h2>
+        <p>{{ shop.storeName }} hasn't added products to the online store yet. Please check back soon.</p>
+      </div>
+    }
+  </section>
+
+  <!-- How it works -->
+  <section id="how" class="wrap sec-tight">
+    <div class="how rv">
+      <img class="kb" src="/images/how-bg.jpg" alt="" loading="lazy" />
+      <div class="how-shade"></div>
+      <div class="how-in">
+        <div class="how-head">
+          <h2 class="d how-title">Order in three steps. <span>No account needed.</span></h2>
+          <p>Your order is confirmed once the shop accepts it. You'll see it go from "Waiting for shop" to "Confirmed".</p>
+        </div>
+        <div class="steps">
+          <div class="step lift"><div class="d num">01</div><div class="d step-t">Fill your cart</div><div class="step-s">Pick from the shop's live stock and prices.</div></div>
+          <div class="step lift"><div class="d num">02</div><div class="d step-t">Choose how to get it</div><div class="step-s">Delivery or pickup, depending on where you are.</div></div>
+          <div class="step lift"><div class="d num">03</div><div class="d step-t">Confirm on WhatsApp</div><div class="step-s">Enter the code sent to your phone. That's it.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+}
