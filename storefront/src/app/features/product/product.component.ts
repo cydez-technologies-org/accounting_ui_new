@@ -72,6 +72,8 @@ export class ProductComponent {
 
   /** Price, MRP and stock of what is selected: the chosen variant, or the item itself. */
   protected readonly price = computed(() => this.variant()?.price ?? this.item()?.price ?? 0);
+  protected readonly taxPercent = computed(() => (this.variant() ? this.variant()!.taxPercent : this.item()?.taxPercent) ?? 0);
+  protected readonly taxInclusive = computed(() => (this.variant() ? this.variant()!.taxInclusive : this.item()?.taxInclusive) ?? true);
   protected readonly mrp = computed(() => (this.variant() ? this.variant()!.mrp : this.item()?.mrp) ?? null);
   protected readonly stock = computed(() => this.variant()?.stock ?? this.item()?.stock ?? 0);
   protected readonly unit = computed(() => this.variant()?.unitLabel || this.item()?.unitLabel || '');
@@ -127,6 +129,8 @@ export class ProductComponent {
         unitLabel: this.unit() || null,
         imageUrl: item.images[0]?.imageUrl ?? null,
         stock: this.stock(),
+        taxPercent: (v ? v.taxPercent : item.taxPercent) ?? null,
+        taxInclusive: (v ? v.taxInclusive : item.taxInclusive) ?? false,
       },
       this.qty(),
     );

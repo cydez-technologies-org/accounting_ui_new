@@ -32,6 +32,8 @@ export class CartComponent {
 
   protected readonly minOrder = computed(() => this.info()?.minimumOrderAmount ?? 0);
   protected readonly short = computed(() => Math.max(0, this.minOrder() - this.cart.subtotal()));
+  /** The GST % values in the cart, for the label ("GST 5%" or "GST"). */
+  protected readonly taxRates = computed(() => [...new Set(this.lines().map((l) => l.taxPercent ?? 0).filter((r) => r > 0))].sort((a, b) => a - b));
   protected readonly blocked = computed(() => this.lines().some((l) => l.stock <= 0 || l.qty > l.stock));
 
   constructor() {
@@ -74,8 +76,10 @@ export class CartComponent {
         const price = v ? v.price : d.price;
         const mrp = v ? v.mrp : d.mrp;
         const stock = v ? (v.isAvailable ? v.stock : 0) : d.stock;
+        const taxPercent = (v ? v.taxPercent : d.taxPercent) ?? null;
+        const taxInclusive = (v ? v.taxInclusive : d.taxInclusive) ?? false;
         if (price !== l.price) changed.add(this.key(l));
-        this.cart.refresh(l.itemId, l.variantId, { price, mrp, stock, name: d.name, imageUrl: d.images[0]?.imageUrl ?? l.imageUrl });
+        this.cart.refresh(l.itemId, l.variantId, { price, mrp, stock, taxPercent, taxInclusive, name: d.name, imageUrl: d.images[0]?.imageUrl ?? l.imageUrl });
       }
       this.changed.set(changed);
     });

@@ -70,7 +70,7 @@
               <span class="old">{{ mrp() | inr }}</span>
               <span class="pill pill-soft">You save {{ mrp()! - price() | inr }}</span>
             }
-            <span class="tax">@if (unit()) {Per {{ unit() }} · }Price includes all taxes</span>
+            <span class="tax">@if (unit()) {Per {{ unit() }} · }@if (taxPercent() && !taxInclusive()) {+ GST {{ taxPercent() }}% at checkout} @else {Price includes all taxes}</span>
           </div>
 
           <div class="rise stock" style="animation-delay: 0.2s" [class.none]="stock() <= 0">

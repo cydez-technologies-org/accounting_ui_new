@@ -98,6 +98,8 @@ export class ProductCardComponent {
       unitLabel: p.unitLabel,
       imageUrl: p.imageUrl,
       stock: p.stock,
+      taxPercent: p.taxPercent ?? null,
+      taxInclusive: p.taxInclusive ?? false,
     });
   }
 

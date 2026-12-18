@@ -17,6 +17,10 @@ export interface CatalogItem {
   hasVariants: boolean;
   discountPercent: number | null;
   stock: number;
+  /** GST %. Missing from older API versions. */
+  taxPercent?: number;
+  /** True when price already includes GST. */
+  taxInclusive?: boolean;
   /** Set by the search endpoint, and by `CatalogService.items` from the group it came from. */
   categoryId?: number;
   categoryName?: string;
@@ -47,6 +51,10 @@ export interface CatalogItemDetail {
   unitLabel: string | null;
   discountPercent: number | null;
   stock: number;
+  /** GST %. Missing from older API versions. */
+  taxPercent?: number;
+  /** True when price already includes GST. */
+  taxInclusive?: boolean;
   images: { id: number; imageUrl: string; displayOrder: number }[];
   highlights: { id: number; key: string; value: string; displayOrder: number }[];
   variants: CatalogVariant[];
@@ -61,6 +69,10 @@ export interface CatalogVariant {
   discountPercent: number | null;
   isAvailable: boolean;
   stock: number;
+  /** GST %. Missing from older API versions. */
+  taxPercent?: number;
+  /** True when price already includes GST. */
+  taxInclusive?: boolean;
 }
 
 /** One entry of `GET /api/OnlineStore/public/stores`: a branch's online-store settings. */

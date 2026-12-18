@@ -60,6 +60,9 @@
               @if (l.mrp && l.mrp > l.price) {
                 <s>{{ l.mrp | inr }}</s>
               }
+              @if (l.taxPercent) {
+                <span class="tax">&nbsp;· GST {{ l.taxPercent }}% {{ l.taxInclusive ? 'incl.' : 'extra' }}</span>
+              }
             </div>
             @if (l.stock <= 0) {
               <div class="warn">Out of stock now. Please remove it to continue.</div>
@@ -87,19 +90,38 @@
       <div class="card-box sum-box">
         <div class="d sum-h">Order summary</div>
         <dl>
-          <dt>Items ({{ cart.count() }})</dt>
-          <dd>{{ cart.subtotal() + cart.savings() | inr }}</dd>
+          <dt>MRP total ({{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }})</dt>
+          <dd>{{ cart.mrpTotal() | inr }}</dd>
           @if (cart.savings()) {
-            <dt class="save">You save</dt>
+            <dt class="save">Discount</dt>
             <dd class="save">−{{ cart.savings() | inr }}</dd>
+          }
+          <dt class="strong">Subtotal</dt>
+          <dd class="strong">{{ cart.subtotal() | inr }}</dd>
+          @if (cart.taxKnown()) {
+            @if (cart.taxAdded()) {
+              <dt>GST{{ taxRates().length === 1 ? ' ' + taxRates()[0] + '%' : '' }} <small>(added)</small></dt>
+              <dd>+{{ cart.taxAdded() | inr }}</dd>
+            }
+            @if (cart.taxIncluded()) {
+              <dt>GST{{ taxRates().length === 1 ? ' ' + taxRates()[0] + '%' : '' }} <small>(included)</small></dt>
+              <dd class="muted">{{ cart.taxIncluded() | inr }}</dd>
+            }
+            @if (!cart.taxAdded() && !cart.taxIncluded()) {
+              <dt>GST</dt>
+              <dd class="muted">{{ 0 | inr }}</dd>
+            }
           }
           <dt>Delivery</dt>
           <dd class="muted">At checkout</dd>
         </dl>
         <div class="total">
           <span class="d">Total</span>
-          <span class="d total-v">{{ cart.subtotal() | inr }}</span>
+          <span class="d total-v">{{ cart.total() | inr }}</span>
         </div>
+        @if (cart.savings()) {
+          <div class="saved">You save {{ cart.savings() | inr }} on this order</div>
+        }
         @if (short()) {
           <div class="warn box">Add {{ short() | inr }} more to reach the minimum order of {{ minOrder() | inr }}.</div>
         }

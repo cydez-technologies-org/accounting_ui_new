@@ -555,6 +555,8 @@ namespace BillingManagementSystem.Api.Controllers
                             ImageUrl = c.Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault()?.ImageUrl ?? c.Item?.ImageUrl,
                             HasVariants = (c.Item?.HasVariants ?? false) || (c.Variants != null && c.Variants.Any()),
                             DiscountPercent = discount,
+                            TaxPercent = c.Item?.Tax ?? 0,
+                            TaxInclusive = c.Item?.SalesInclusive ?? false,
                             Stock = c.Item?.HasVariants == true && c.Item.VariantType == VariantType.Feature
                                 ? Math.Max(0, c.Variants?.Sum(v => v.ItemVariant?.Stock ?? 0) ?? 0)
                                 : Math.Max(0, c.Item?.Stock ?? 0)
@@ -643,6 +645,8 @@ namespace BillingManagementSystem.Api.Controllers
                     imageUrl = c.Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault()?.ImageUrl ?? c.Item?.ImageUrl,
                     hasVariants = (c.Item?.HasVariants ?? false) || (c.Variants != null && c.Variants.Any()),
                     discountPercent = discount,
+                    taxPercent = c.Item?.Tax ?? 0,
+                    taxInclusive = c.Item?.SalesInclusive ?? false,
                     stock = c.Item?.HasVariants == true && c.Item.VariantType == VariantType.Feature
                         ? Math.Max(0, c.Variants?.Sum(v => v.ItemVariant?.Stock ?? 0) ?? 0)
                         : Math.Max(0, c.Item?.Stock ?? 0)
@@ -716,6 +720,8 @@ namespace BillingManagementSystem.Api.Controllers
                     ? c.UnitLabel
                     : (!string.IsNullOrWhiteSpace(c.Item!.Unit) ? c.Item.Unit : c.Item.BaseUnit),
                 DiscountPercent = discount,
+                TaxPercent = c.Item?.Tax ?? 0,
+                TaxInclusive = c.Item?.SalesInclusive ?? false,
                 Stock = c.Item?.HasVariants == true && c.Item.VariantType == VariantType.Feature
                     ? Math.Max(0, c.Variants?.Sum(v => v.ItemVariant?.Stock ?? 0) ?? 0)
                     : Math.Max(0, c.Item?.Stock ?? 0),
@@ -751,7 +757,10 @@ namespace BillingManagementSystem.Api.Controllers
                         UnitLabel = v.UnitLabel,
                         DiscountPercent = vDiscount,
                         IsAvailable = v.IsAvailable,
-                        Stock = variantStock
+                        Stock = variantStock,
+                        // Same rule as the POS: the variant's own rate when set above 0, else the item's
+                        TaxPercent = v.ItemVariant?.Tax > 0 ? v.ItemVariant.Tax.Value : c.Item?.Tax ?? 0,
+                        TaxInclusive = c.Item?.SalesInclusive ?? false
                     };
                 }).ToList() ?? new()
             });
