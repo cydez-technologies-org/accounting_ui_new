@@ -536,8 +536,7 @@ namespace BillingManagementSystem.Api.Controllers
                     categoryName = g.Key.CategoryName,
                     items = g.Select(c =>
                     {
-                        var price = c.OnlinePrice ?? c.Item?.SalesRate ?? 0;
-                        var mrp = c.OnlineMrp ?? c.Item?.MRP;
+                        var (price, mrp) = ListPrice(c);
                         int? discount = null;
                         if (mrp.HasValue && mrp > 0 && price < mrp)
                             discount = (int)Math.Round((1 - price / mrp.Value) * 100);
@@ -553,12 +552,12 @@ namespace BillingManagementSystem.Api.Controllers
                                 ? c.UnitLabel
                                 : (!string.IsNullOrWhiteSpace(c.Item!.Unit) ? c.Item.Unit : c.Item.BaseUnit),
                             ImageUrl = c.Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault()?.ImageUrl ?? c.Item?.ImageUrl,
-                            HasVariants = (c.Item?.HasVariants ?? false) || (c.Variants != null && c.Variants.Any()),
+                            HasVariants = (c.Item?.HasVariants ?? false) || LiveVariants(c).Any(),
                             DiscountPercent = discount,
                             TaxPercent = c.Item?.Tax ?? 0,
                             TaxInclusive = c.Item?.SalesInclusive ?? false,
                             Stock = c.Item?.HasVariants == true && c.Item.VariantType == VariantType.Feature
-                                ? Math.Max(0, c.Variants?.Sum(v => v.ItemVariant?.Stock ?? 0) ?? 0)
+                                ? Math.Max(0, LiveVariants(c).Sum(v => v.ItemVariant!.Stock))
                                 : Math.Max(0, c.Item?.Stock ?? 0)
                         };
                     }).ToList()
@@ -624,8 +623,7 @@ namespace BillingManagementSystem.Api.Controllers
 
             var result = items.Select(c =>
             {
-                var price = c.OnlinePrice ?? c.Item?.SalesRate ?? 0;
-                var mrp = c.OnlineMrp ?? c.Item?.MRP;
+                var (price, mrp) = ListPrice(c);
                 int? discount = null;
                 if (mrp.HasValue && mrp > 0 && price < mrp)
                     discount = (int)Math.Round((1 - price / mrp.Value) * 100);
@@ -643,12 +641,12 @@ namespace BillingManagementSystem.Api.Controllers
                         ? c.UnitLabel
                         : (!string.IsNullOrWhiteSpace(c.Item!.Unit) ? c.Item.Unit : c.Item.BaseUnit),
                     imageUrl = c.Images?.OrderBy(i => i.DisplayOrder).FirstOrDefault()?.ImageUrl ?? c.Item?.ImageUrl,
-                    hasVariants = (c.Item?.HasVariants ?? false) || (c.Variants != null && c.Variants.Any()),
+                    hasVariants = (c.Item?.HasVariants ?? false) || LiveVariants(c).Any(),
                     discountPercent = discount,
                     taxPercent = c.Item?.Tax ?? 0,
                     taxInclusive = c.Item?.SalesInclusive ?? false,
                     stock = c.Item?.HasVariants == true && c.Item.VariantType == VariantType.Feature
-                        ? Math.Max(0, c.Variants?.Sum(v => v.ItemVariant?.Stock ?? 0) ?? 0)
+                        ? Math.Max(0, LiveVariants(c).Sum(v => v.ItemVariant!.Stock))
                         : Math.Max(0, c.Item?.Stock ?? 0)
                 };
             }).ToList();
@@ -664,6 +662,35 @@ namespace BillingManagementSystem.Api.Controllers
                 totalPages,
                 data = result
             });
+        }
+
+        /// <summary>
+        /// Catalog variants the website may sell: switched on in the catalog, and still an active
+        /// variant of the item. Renaming a variant in the item screen replaces it with a new one
+        /// (variants are matched by name), so the catalog can point at a switched-off variant.
+        /// </summary>
+        private static IEnumerable<OnlineCatalogItemVariant> LiveVariants(OnlineCatalogItem c) =>
+            c.Variants?.Where(v => v.IsAvailable && v.ItemVariant != null && v.ItemVariant.IsActive)
+            ?? Enumerable.Empty<OnlineCatalogItemVariant>();
+
+        /// <summary>
+        /// Price shown in the public lists. An item sold in variants shows its cheapest available
+        /// variant ("From ₹X" on the website), since the item's own rate is often 0 for those.
+        /// </summary>
+        private static (decimal Price, decimal? Mrp) ListPrice(OnlineCatalogItem c)
+        {
+            var cheapest = LiveVariants(c)
+                .Select(v => new
+                {
+                    Price = v.OnlinePrice ?? v.ItemVariant?.SaleRate ?? v.ItemVariant?.Price ?? 0,
+                    Mrp = v.OnlineMrp ?? v.ItemVariant?.MRP
+                })
+                .Where(v => v.Price > 0)
+                .OrderBy(v => v.Price)
+                .FirstOrDefault();
+            if (cheapest != null)
+                return (cheapest.Price, cheapest.Mrp);
+            return (c.OnlinePrice ?? c.Item?.SalesRate ?? 0, c.OnlineMrp ?? c.Item?.MRP);
         }
 
         /// <summary>
@@ -723,7 +750,7 @@ namespace BillingManagementSystem.Api.Controllers
                 TaxPercent = c.Item?.Tax ?? 0,
                 TaxInclusive = c.Item?.SalesInclusive ?? false,
                 Stock = c.Item?.HasVariants == true && c.Item.VariantType == VariantType.Feature
-                    ? Math.Max(0, c.Variants?.Sum(v => v.ItemVariant?.Stock ?? 0) ?? 0)
+                    ? Math.Max(0, LiveVariants(c).Sum(v => v.ItemVariant!.Stock))
                     : Math.Max(0, c.Item?.Stock ?? 0),
                 Images = images,
                 Highlights = c.Highlights?.OrderBy(h => h.DisplayOrder).Select(h => new OnlineCatalogItemHighlightDto
@@ -733,7 +760,7 @@ namespace BillingManagementSystem.Api.Controllers
                     Value = h.Value,
                     DisplayOrder = h.DisplayOrder
                 }).ToList() ?? new(),
-                Variants = c.Variants?.OrderBy(v => v.DisplayOrder).Select(v =>
+                Variants = LiveVariants(c).OrderBy(v => v.DisplayOrder).Select(v =>
                 {
                     var vPrice = v.OnlinePrice ?? v.ItemVariant?.SaleRate ?? v.ItemVariant?.Price ?? 0;
                     var vMrp = v.OnlineMrp ?? v.ItemVariant?.MRP;
@@ -762,7 +789,7 @@ namespace BillingManagementSystem.Api.Controllers
                         TaxPercent = v.ItemVariant?.Tax > 0 ? v.ItemVariant.Tax.Value : c.Item?.Tax ?? 0,
                         TaxInclusive = c.Item?.SalesInclusive ?? false
                     };
-                }).ToList() ?? new()
+                }).ToList()
             });
         }
 

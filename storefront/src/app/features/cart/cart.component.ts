@@ -5,7 +5,7 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { CartLine, CartService, lineKey } from '../../core/cart/cart.service';
 import { CatalogItemDetail } from '../../core/catalog/catalog.models';
 import { CatalogService } from '../../core/catalog/catalog.service';
-import { InrPipe, initialOf } from '../../core/catalog/format';
+import { InrPipe, initialOf, variantLabels } from '../../core/catalog/format';
 import { ShopContextService } from '../../core/shop/shop-context.service';
 
 /** `/cart`: lines with quantities, a note for the shop, and the order summary. */
@@ -79,7 +79,7 @@ export class CartComponent {
         const taxPercent = (v ? v.taxPercent : d.taxPercent) ?? null;
         const taxInclusive = (v ? v.taxInclusive : d.taxInclusive) ?? false;
         if (price !== l.price) changed.add(this.key(l));
-        this.cart.refresh(l.itemId, l.variantId, { price, mrp, stock, taxPercent, taxInclusive, name: d.name, imageUrl: d.images[0]?.imageUrl ?? l.imageUrl });
+        this.cart.refresh(l.itemId, l.variantId, { price, mrp, stock, taxPercent, taxInclusive, name: d.name, variantName: v ? (variantLabels(d.name, d.variants).get(v.id) ?? v.name) : null, imageUrl: d.images[0]?.imageUrl ?? l.imageUrl });
       }
       this.changed.set(changed);
     });

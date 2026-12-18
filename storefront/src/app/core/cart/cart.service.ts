@@ -118,7 +118,7 @@ export class CartService {
   }
 
   /** Replace a line's price and stock with the shop's current values (keeps the quantity). */
-  refresh(itemId: number, variantId: number | null, patch: Partial<Pick<CartLine, 'price' | 'mrp' | 'stock' | 'name' | 'imageUrl' | 'taxPercent' | 'taxInclusive'>>): void {
+  refresh(itemId: number, variantId: number | null, patch: Partial<Pick<CartLine, 'price' | 'mrp' | 'stock' | 'name' | 'variantName' | 'imageUrl' | 'taxPercent' | 'taxInclusive'>>): void {
     const key = lineKey(itemId, variantId);
     this.linesSignal.update((lines) => lines.map((l) => (lineKey(l.itemId, l.variantId) === key ? { ...l, ...patch } : l)));
   }
