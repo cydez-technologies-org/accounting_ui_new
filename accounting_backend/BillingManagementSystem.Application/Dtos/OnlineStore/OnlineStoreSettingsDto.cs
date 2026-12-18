@@ -15,6 +15,8 @@ namespace BillingManagementSystem.Application.Dtos.OnlineStore
         public TimeSpan? StoreCloseTime { get; set; }
         public int EstimatedDeliveryMinutes { get; set; }
         public bool AutoAcceptOrders { get; set; }
+        public bool AllowStorePickup { get; set; }
+        public int? PickupReadyMinutes { get; set; }
         public string? StoreDescription { get; set; }
         public string? BannerImageUrl { get; set; }
         public string? ContactPhoneNumber { get; set; }
@@ -39,6 +41,13 @@ namespace BillingManagementSystem.Application.Dtos.OnlineStore
         public int EstimatedDeliveryMinutes { get; set; } = 30;
 
         public bool AutoAcceptOrders { get; set; } = false;
+
+        /// <summary>Optional: omitted (older app versions) keeps the saved value.</summary>
+        public bool? AllowStorePickup { get; set; }
+
+        /// <summary>Optional: minutes until a pickup order is ready. Omitted keeps the saved value.</summary>
+        [Range(1, 1440)]
+        public int? PickupReadyMinutes { get; set; }
 
         [MaxLength(500)]
         public string? StoreDescription { get; set; }

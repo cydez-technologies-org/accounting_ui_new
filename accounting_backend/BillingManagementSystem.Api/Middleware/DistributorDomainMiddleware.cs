@@ -1,3 +1,4 @@
+using BillingManagementSystem.Api.Services;
 using BillingManagementSystem.Domain.Interfaces;
 using BillingManagementSystem.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -12,7 +13,8 @@ namespace BillingManagementSystem.Api.Middleware
         public async Task InvokeAsync(
             HttpContext context,
             ITenantService tenantService,
-            ApplicationDbContext db)
+            ApplicationDbContext db,
+            StorefrontDomainService storefront)
         {
             var host = context.Request.Host.Host.ToLowerInvariant();
 
@@ -72,7 +74,17 @@ namespace BillingManagementSystem.Api.Middleware
                 }
             }
 
-            // 4. Unknown domain — treat as SuperAdmin
+            // 4. Storefront (shop website) host: a customer-facing site, not a staff panel.
+            //    SuperAdmin login is refused there; other users are not tied to a distributor.
+            if (await storefront.IsStorefrontHostAsync(host))
+            {
+                tenantService.IsSuperAdminDomain = false;
+                tenantService.SetDistributorId(null);
+                await next(context);
+                return;
+            }
+
+            // 5. Unknown domain — treat as SuperAdmin
             tenantService.IsSuperAdminDomain = true;
             tenantService.SetDistributorId(null);
             await next(context);
