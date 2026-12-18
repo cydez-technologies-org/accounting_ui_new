@@ -39,7 +39,11 @@ import { InrPipe, initialOf } from '../core/catalog/format';
       </div>
       <div class="pcard-foot">
         <div class="prices">
-          <span class="price">{{ p.price | inr }}</span>
+          @if (p.hasVariants && p.price <= 0) {
+            <span class="price see">See options</span>
+          } @else {
+            <span class="price">@if (p.hasVariants) {<small class="from">From </small>}{{ p.price | inr }}</span>
+          }
           @if (p.mrp && p.mrp > p.price) {
             <span class="mrp">{{ p.mrp | inr }}</span>
           }
@@ -65,6 +69,8 @@ import { InrPipe, initialOf } from '../core/catalog/format';
   styles: `
     :host { display: block; }
     .pcard { height: 100%; }
+    .see { font-size: 16px; }
+    .from { font-size: 13px; font-weight: 600; color: var(--muted); }
     .prices { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .ph {
       display: flex; width: 100%; height: 100%; align-items: center; justify-content: center;

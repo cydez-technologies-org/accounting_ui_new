@@ -86,7 +86,7 @@
 
           @if (variants().length) {
             <div class="rise stack" style="animation-delay: 0.25s">
-              <div class="opt-h">Choose an option@if (variant()) {: <span>{{ variant()!.name }}</span>}</div>
+              <div class="opt-h">Choose an option@if (variant()) {: <span>{{ labels().get(variant()!.id) }}</span>}</div>
               <div class="opts">
                 @for (v of variants(); track v.id) {
                   <button
@@ -97,7 +97,7 @@
                     [attr.aria-pressed]="variantId() === v.id"
                     (click)="variantId.set(v.id); qty.set(1)"
                   >
-                    {{ v.name }}
+                    {{ labels().get(v.id) }}
                     @if (v.price !== p.price) {
                       · {{ v.price | inr }}
                     }

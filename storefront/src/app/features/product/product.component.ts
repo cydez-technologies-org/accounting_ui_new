@@ -6,7 +6,7 @@ import { catchError, map, of, switchMap } from 'rxjs';
 import { CartService } from '../../core/cart/cart.service';
 import { CatalogItemDetail, CatalogVariant, DeliveryRule } from '../../core/catalog/catalog.models';
 import { CatalogService } from '../../core/catalog/catalog.service';
-import { InrPipe, initialOf } from '../../core/catalog/format';
+import { InrPipe, initialOf, variantLabels } from '../../core/catalog/format';
 import { ShopContextService } from '../../core/shop/shop-context.service';
 import { ProductCardComponent } from '../../shared/product-card.component';
 
@@ -63,6 +63,8 @@ export class ProductComponent {
   });
 
   protected readonly variants = computed(() => this.item()?.variants ?? []);
+  /** Variant names a shopper can tell apart (see `variantLabels`). */
+  protected readonly labels = computed(() => variantLabels(this.item()?.name ?? '', this.variants()));
   protected readonly variantId = signal<number | null>(null);
   protected readonly variant = computed<CatalogVariant | null>(() => this.variants().find((v) => v.id === this.variantId()) ?? null);
 
@@ -123,7 +125,7 @@ export class ProductComponent {
         itemId: item.id,
         variantId: v?.id ?? null,
         name: item.name,
-        variantName: v?.name ?? null,
+        variantName: v ? (this.labels().get(v.id) ?? v.name) : null,
         price: this.price(),
         mrp: this.mrp(),
         unitLabel: this.unit() || null,
