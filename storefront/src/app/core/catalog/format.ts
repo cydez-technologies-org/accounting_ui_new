@@ -27,3 +27,28 @@ export function clockTime(value: string | null | undefined): string {
 export function initialOf(name: string): string {
   return (name.trim()[0] ?? '?').toUpperCase();
 }
+
+/**
+ * Names a shopper can tell apart. A variant keeps its own name unless that name is empty,
+ * the same as the item's, or shared with another variant (shops sometimes save every
+ * variant as the item name); then it uses its unit label when that is unique, else "Option N".
+ */
+export function variantLabels(itemName: string, variants: { id: number; name: string; unitLabel: string | null }[]): Map<number, string> {
+  const norm = (s: string | null | undefined) => (s ?? '').trim().toLowerCase();
+  const count = (key: (v: (typeof variants)[number]) => string) => {
+    const m = new Map<string, number>();
+    for (const v of variants) m.set(key(v), (m.get(key(v)) ?? 0) + 1);
+    return m;
+  };
+  const names = count((v) => norm(v.name));
+  const units = count((v) => norm(v.unitLabel));
+  return new Map(
+    variants.map((v, i) => {
+      const n = norm(v.name);
+      if (n && n !== norm(itemName) && names.get(n) === 1) return [v.id, v.name.trim()];
+      const u = norm(v.unitLabel);
+      if (u && units.get(u) === 1) return [v.id, v.unitLabel!.trim()];
+      return [v.id, `Option ${i + 1}`];
+    }),
+  );
+}
