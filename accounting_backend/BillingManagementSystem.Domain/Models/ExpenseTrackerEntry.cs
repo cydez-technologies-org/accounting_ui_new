@@ -27,6 +27,19 @@ namespace BillingManagementSystem.Domain.Models
         [MaxLength(500)]
         public string? Note { get; set; }
 
+        /// <summary>"Cash" or "Bank"</summary>
+        [Required]
+        [MaxLength(20)]
+        public string PaymentMethod { get; set; } = "Cash";
+
+        /// <summary>
+        /// "Actual" or "Planned". Planned entries are listed but do not affect totals or balance
+        /// until they are changed to Actual.
+        /// </summary>
+        [Required]
+        [MaxLength(20)]
+        public string Status { get; set; } = "Actual";
+
         // Multi-tenant fields
         public int? StoreId { get; set; }
         public int? BranchId { get; set; }
