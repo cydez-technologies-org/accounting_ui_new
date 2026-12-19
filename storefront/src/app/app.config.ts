@@ -5,6 +5,7 @@ import { provideRouter, withInMemoryScrolling, withRouterConfig } from '@angular
 
 import { routes } from './app.routes';
 import { apiBaseUrlInterceptor } from './core/api/api-base-url';
+import { buyerAuthInterceptor } from './core/auth/auth.service';
 import { ShopContextService } from './core/shop/shop-context.service';
 
 export const appConfig: ApplicationConfig = {
@@ -17,7 +18,7 @@ export const appConfig: ApplicationConfig = {
       withRouterConfig({ onSameUrlNavigation: 'reload' }),
     ),
     provideClientHydration(withEventReplay()),
-    provideHttpClient(withFetch(), withInterceptors([apiBaseUrlInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([buyerAuthInterceptor, apiBaseUrlInterceptor])),
     // Resolve which shop this host belongs to before the first render.
     provideAppInitializer(() => inject(ShopContextService).load()),
   ],

@@ -3,6 +3,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, of, switchMap } from 'rxjs';
+import { AuthService } from './core/auth/auth.service';
 import { CartService } from './core/cart/cart.service';
 import { CatalogService } from './core/catalog/catalog.service';
 import { clockTime } from './core/catalog/format';
@@ -20,6 +21,8 @@ export class AppComponent {
   private readonly catalog = inject(CatalogService);
   private readonly router = inject(Router);
   protected readonly cart = inject(CartService);
+  protected readonly auth = inject(AuthService);
+  protected readonly accountOpen = signal(false);
 
   protected readonly state = this.context.state;
   protected readonly shop = this.context.shop;
@@ -53,6 +56,7 @@ export class AppComponent {
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => {
       this.branchMenuOpen.set(false);
       this.searchOpen.set(false);
+      this.accountOpen.set(false);
     });
 
     // Small bounce on the cart badge whenever something is added.
@@ -70,6 +74,21 @@ export class AppComponent {
     effect(() => {
       if (this.searchOpen()) setTimeout(() => this.searchInput()?.nativeElement.focus());
     });
+  }
+
+  /** Come back to this page after signing in from the header. */
+  protected currentUrl(): string {
+    const url = this.router.url;
+    return url.startsWith('/login') ? '/' : url;
+  }
+
+  protected signOut(): void {
+    this.auth.signOut();
+    this.accountOpen.set(false);
+  }
+
+  protected firstName(): string {
+    return (this.auth.session()?.fullName ?? '').trim().split(/\s+/)[0] || 'Account';
   }
 
   protected search(): void {

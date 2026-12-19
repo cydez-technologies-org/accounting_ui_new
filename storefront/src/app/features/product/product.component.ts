@@ -78,7 +78,12 @@ export class ProductComponent {
   protected readonly taxInclusive = computed(() => (this.variant() ? this.variant()!.taxInclusive : this.item()?.taxInclusive) ?? true);
   protected readonly mrp = computed(() => (this.variant() ? this.variant()!.mrp : this.item()?.mrp) ?? null);
   protected readonly stock = computed(() => this.variant()?.stock ?? this.item()?.stock ?? 0);
-  protected readonly unit = computed(() => this.variant()?.unitLabel || this.item()?.unitLabel || '');
+  protected readonly unit = computed(() => {
+    const v = this.variant();
+    // The app copies the variant name into its unit label; don't show "Per Medium".
+    const own = v?.unitLabel?.trim() && v.unitLabel.trim().toLowerCase() !== v.name.trim().toLowerCase() ? v.unitLabel.trim() : '';
+    return own || this.item()?.unitLabel || '';
+  });
   protected readonly discount = computed(() => {
     const mrp = this.mrp();
     return mrp && mrp > this.price() ? Math.round((1 - this.price() / mrp) * 100) : 0;
