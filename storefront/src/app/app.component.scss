@@ -58,8 +58,21 @@ main { flex: 1; }
   .hdr-branch { order: 5; flex: 1 1 100%; }
   .branch-btn { width: 100%; justify-content: center; }
   .branch-menu { left: 0; right: 0; width: auto; }
-  .cart-btn { padding: 0 14px; }
+  .hdr { gap: 8px; }
+  .cart-btn { height: 44px; padding: 0 10px 0 12px; gap: 6px; }
+  /* Shop name gives way (…) so search, account and cart stay on the first row. */
+  .brand { flex: 1 1 0; }
+  .grow { display: none; }
+  .hdr .icon-btn { width: 44px; height: 44px; }
+  .acct-btn { height: 44px; padding: 0 4px; }
+  .acct-av { width: 34px; height: 34px; }
 }
 .dev-pick { margin-top: 28px; display: flex; flex-direction: column; gap: 8px; text-align: left;
   a { padding: 12px 16px; border-radius: 14px; background: #fff; border: 1px solid var(--line); font-weight: 600; }
+}
+
+.acct-btn { padding: 0 16px 0 6px; }
+.acct-av { width: 36px; height: 36px; border-radius: 999px; background: var(--soft); color: var(--blue); display: flex; align-items: center; justify-content: center; font-weight: 800; }
+.acct-out { margin-top: 8px; height: 42px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font: inherit; font-weight: 700; color: #c62a2f; cursor: pointer;
+  &:hover { background: #fff1f1; }
 }

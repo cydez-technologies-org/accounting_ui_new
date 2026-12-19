@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, afterNextRender, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
 import { catchError, forkJoin, of } from 'rxjs';
 import { CartLine, CartService, lineKey } from '../../core/cart/cart.service';
 import { CatalogItemDetail } from '../../core/catalog/catalog.models';
@@ -20,6 +21,10 @@ export class CartComponent {
   protected readonly cart = inject(CartService);
   protected readonly context = inject(ShopContextService);
   private readonly catalog = inject(CatalogService);
+  private readonly router = inject(Router);
+  protected readonly auth = inject(AuthService);
+  /** Turn on when the delivery details page (step 3) is built. */
+  protected readonly nextStepReady = false;
   private readonly branchId = this.context.branch()!.branchId;
 
   protected readonly info = toSignal(this.catalog.branchInfo(this.branchId), { initialValue: null });
@@ -43,8 +48,24 @@ export class CartComponent {
     });
   }
 
+  /** Signed out: sign in first (phone + WhatsApp code), then come back here. */
+  protected continue(): void {
+    if (this.blocked() || this.short() > 0) return;
+    if (!this.auth.signedIn()) {
+      void this.router.navigate(['/login'], { queryParams: { next: '/cart' } });
+      return;
+    }
+    // Next: void this.router.navigate(['/checkout']);
+  }
+
   protected key(l: CartLine): string {
     return lineKey(l.itemId, l.variantId);
+  }
+
+  /** The unit, unless it only repeats the variant name (the app copies the name into it). */
+  protected unitOf(l: CartLine): string | null {
+    const unit = l.unitLabel?.trim();
+    return unit && unit.toLowerCase() !== l.variantName?.trim().toLowerCase() ? unit : null;
   }
 
   protected initial(name: string): string {
