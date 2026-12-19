@@ -69,6 +69,24 @@ namespace BillingManagementSystem.Api.Controllers
             }
         }
 
+        /// <summary>
+        /// Switch an entry between Planned and Actual. Only Actual entries affect totals and balance.
+        /// </summary>
+        [HttpPatch("{id:int}/status")]
+        public async Task<ActionResult<ExpenseTrackerEntryDto>> UpdateStatus(int id, UpdateExpenseTrackerStatusDto dto)
+        {
+            try
+            {
+                var updated = await service.UpdateStatusAsync(id, dto.Status);
+                if (updated == null) return NotFound();
+                return Ok(updated);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+        }
+
         [HttpDelete("{id:int}")]
         public async Task<ActionResult> Delete(int id)
         {

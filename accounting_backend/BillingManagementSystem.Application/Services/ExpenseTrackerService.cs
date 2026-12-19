@@ -13,6 +13,12 @@ namespace BillingManagementSystem.Application.Services
         private const string INCOME = "Income";
         private const string EXPENSE = "Expense";
 
+        private const string CASH = "Cash";
+        private const string BANK = "Bank";
+
+        private const string ACTUAL = "Actual";
+        private const string PLANNED = "Planned";
+
         private static string NormalizeType(string? type)
         {
             return type?.Trim().ToUpperInvariant() switch
@@ -20,6 +26,32 @@ namespace BillingManagementSystem.Application.Services
                 "INCOME" => INCOME,
                 "EXPENSE" => EXPENSE,
                 _ => throw new ArgumentException("Type must be 'income' or 'expense'.", nameof(type))
+            };
+        }
+
+        private static string NormalizePaymentMethod(string? paymentMethod)
+        {
+            if (string.IsNullOrWhiteSpace(paymentMethod))
+                return CASH;
+
+            return paymentMethod.Trim().ToUpperInvariant() switch
+            {
+                "CASH" => CASH,
+                "BANK" => BANK,
+                _ => throw new ArgumentException("PaymentMethod must be 'cash' or 'bank'.", nameof(paymentMethod))
+            };
+        }
+
+        private static string NormalizeStatus(string? status)
+        {
+            if (string.IsNullOrWhiteSpace(status))
+                return ACTUAL;
+
+            return status.Trim().ToUpperInvariant() switch
+            {
+                "ACTUAL" => ACTUAL,
+                "PLANNED" => PLANNED,
+                _ => throw new ArgumentException("Status must be 'actual' or 'planned'.", nameof(status))
             };
         }
 
@@ -48,8 +80,14 @@ namespace BillingManagementSystem.Application.Services
             Type = e.Type,
             Amount = e.Amount,
             Date = e.Date,
-            Note = e.Note
+            Note = e.Note,
+            PaymentMethod = e.PaymentMethod,
+            Status = e.Status
         };
+
+        /// <summary>Signed effect on the balance: +amount for income, -amount for expense.</summary>
+        private static decimal SignedAmount(ExpenseTrackerEntry e) =>
+            e.Type == INCOME ? e.Amount : -e.Amount;
 
         public async Task<ExpenseTrackerEntryDto> CreateAsync(SaveExpenseTrackerEntryDto dto)
         {
@@ -63,6 +101,8 @@ namespace BillingManagementSystem.Application.Services
                 Amount = dto.Amount,
                 Date = dto.Date.Date,
                 Note = dto.Note?.Trim(),
+                PaymentMethod = NormalizePaymentMethod(dto.PaymentMethod),
+                Status = NormalizeStatus(dto.Status),
                 StoreId = tenantService.GetCurrentStoreId(),
                 BranchId = tenantService.GetCurrentBranchId(),
                 CreatedBy = tenantService.GetCurrentUserId(),
@@ -92,14 +132,18 @@ namespace BillingManagementSystem.Application.Services
 
             var scoped = Scoped().AsNoTracking();
 
-            // Balance carried in from everything before fromDate
-            var openingIncome = await scoped
-                .Where(x => x.Date < from && x.Type == INCOME)
-                .SumAsync(x => (decimal?)x.Amount) ?? 0m;
-            var openingExpense = await scoped
-                .Where(x => x.Date < from && x.Type == EXPENSE)
-                .SumAsync(x => (decimal?)x.Amount) ?? 0m;
-            var openingBalance = openingIncome - openingExpense;
+            // Only Actual entries move money. Totals per type and payment method up to toDate.
+            var actualTotals = await scoped
+                .Where(x => x.Status == ACTUAL && x.Date <= to)
+                .GroupBy(x => new { BeforeRange = x.Date < from, x.Type, x.PaymentMethod })
+                .Select(g => new { g.Key.BeforeRange, g.Key.Type, g.Key.PaymentMethod, Total = g.Sum(x => x.Amount) })
+                .ToListAsync();
+
+            decimal Signed(string type, decimal total) => type == INCOME ? total : -total;
+
+            var openingBalance = actualTotals.Where(t => t.BeforeRange).Sum(t => Signed(t.Type, t.Total));
+            var cashBalance = actualTotals.Where(t => t.PaymentMethod == CASH).Sum(t => Signed(t.Type, t.Total));
+            var bankBalance = actualTotals.Where(t => t.PaymentMethod == BANK).Sum(t => Signed(t.Type, t.Total));
 
             var entries = await scoped
                 .Where(x => x.Date >= from && x.Date <= to)
@@ -111,24 +155,42 @@ namespace BillingManagementSystem.Application.Services
             {
                 FromDate = from,
                 ToDate = to,
-                OpeningBalance = openingBalance
+                OpeningBalance = openingBalance,
+                CashBalance = cashBalance,
+                BankBalance = bankBalance
             };
 
             var balance = openingBalance;
             foreach (var e in entries)
             {
-                var income = e.Type == INCOME ? e.Amount : 0m;
-                var expense = e.Type == EXPENSE ? e.Amount : 0m;
-                balance += income - expense;
+                var isActual = e.Status == ACTUAL;
+                var income = isActual && e.Type == INCOME ? e.Amount : 0m;
+                var expense = isActual && e.Type == EXPENSE ? e.Amount : 0m;
 
-                report.TotalIncome += income;
-                report.TotalExpense += expense;
+                if (isActual)
+                {
+                    balance += SignedAmount(e);
+                    report.TotalIncome += income;
+                    report.TotalExpense += expense;
+                }
+                else if (e.Type == INCOME)
+                {
+                    report.PlannedIncome += e.Amount;
+                }
+                else
+                {
+                    report.PlannedExpense += e.Amount;
+                }
+
                 report.Entries.Add(new ExpenseTrackerReportRowDto
                 {
                     Id = e.Id,
                     Date = e.Date,
                     Type = e.Type,
                     Note = e.Note,
+                    PaymentMethod = e.PaymentMethod,
+                    Status = e.Status,
+                    Amount = e.Amount,
                     Income = income,
                     Expense = expense,
                     Balance = balance
@@ -151,6 +213,23 @@ namespace BillingManagementSystem.Application.Services
             entity.Amount = dto.Amount;
             entity.Date = dto.Date.Date;
             entity.Note = dto.Note?.Trim();
+            // Omitted fields keep their current value
+            if (!string.IsNullOrWhiteSpace(dto.PaymentMethod))
+                entity.PaymentMethod = NormalizePaymentMethod(dto.PaymentMethod);
+            if (!string.IsNullOrWhiteSpace(dto.Status))
+                entity.Status = NormalizeStatus(dto.Status);
+            entity.UpdatedAt = DateTimeHelper.Now(tenantService.GetCountryCode());
+
+            await db.SaveChangesAsync();
+            return ToDto(entity);
+        }
+
+        public async Task<ExpenseTrackerEntryDto?> UpdateStatusAsync(int id, string status)
+        {
+            var entity = await Scoped().FirstOrDefaultAsync(x => x.Id == id);
+            if (entity == null) return null;
+
+            entity.Status = NormalizeStatus(status);
             entity.UpdatedAt = DateTimeHelper.Now(tenantService.GetCountryCode());
 
             await db.SaveChangesAsync();
