@@ -34,7 +34,7 @@
 .fine { margin: 8px 0 0; padding-top: 14px; border-top: 1px dashed var(--line-2); font-size: 13px; color: var(--muted); text-align: center; }
 
 @media (max-width: 620px) {
-  .steps { font-size: 12px; gap: 6px; .bar { width: 14px; } }
+  .steps { font-size: 12px; gap: 5px; .bar { width: 10px; } li span { width: 26px; height: 26px; } }
   .box { padding: 24px 20px; }
   .title { font-size: 26px; }
 }
