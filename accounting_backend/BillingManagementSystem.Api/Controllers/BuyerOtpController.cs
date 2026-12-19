@@ -104,7 +104,8 @@ namespace BillingManagementSystem.Api.Controllers
             });
             await context.SaveChangesAsync();
 
-            var sent = await whatsAppSender.SendOtpAsync(phone, user?.FullName ?? "Customer", otp);
+            // Pass "91…": the shared sender treats a bare number starting with 60, 61, 65, 971, 966, … as foreign.
+            var sent = await whatsAppSender.SendOtpAsync("91" + phone, user?.FullName ?? "Customer", otp);
             if (!sent)
                 return StatusCode(502, new { Message = "Couldn't send the code on WhatsApp. Please try again." });
 
