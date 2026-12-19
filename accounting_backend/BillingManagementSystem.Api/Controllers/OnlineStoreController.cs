@@ -680,6 +680,100 @@ namespace BillingManagementSystem.Api.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Checkout (storefront "Delivery details" step): how this branch can get an order to the shopper.
+        /// Delivery: for each method (local delivery, courier) the cheapest active rule that covers the address
+        /// (state and/or location), with its charge and time. Pickup: when the branch allows store pickup.
+        /// subtotal: the cart value, to report each rule's minimum order. 404 when the branch's online store is off.
+        /// </summary>
+        [AllowAnonymous]
+        [HttpGet("public/delivery-options/{branchId}")]
+        public async Task<IActionResult> GetDeliveryOptions(
+            int branchId,
+            [FromQuery] string? state = null,
+            [FromQuery] double? lat = null,
+            [FromQuery] double? lng = null,
+            [FromQuery] decimal? subtotal = null)
+        {
+            var settings = await context.OnlineStoreSettings
+                .FirstOrDefaultAsync(s => s.BranchId == branchId && s.IsOnlineStoreEnabled);
+            if (settings == null)
+                return NotFound(new { Message = "This branch is not taking online orders." });
+
+            if (lat is < -90 or > 90 || lng is < -180 or > 180)
+                return BadRequest(new { Message = "Invalid location." });
+
+            var rules = await context.DeliveryAreas
+                .Where(a => a.BranchId == branchId && a.IsActive)
+                .ToListAsync();
+
+            static decimal Fee(DeliveryArea a) => a.DeliveryCharge + (a.HandlingFee ?? 0);
+            bool Usable(DeliveryArea a) => subtotal == null || subtotal >= a.MinimumOrderAmount;
+
+            var covering = rules.Where(a => DeliveryRules.Covers(a, state, lat, lng)).ToList();
+
+            // A rule is not worth showing when another usable rule of the same method is no dearer and no slower
+            // (and is strictly better, or `a` can't be used, or it's an exact tie and `b` came first).
+            bool BeatenBy(DeliveryArea a, DeliveryArea b)
+            {
+                if (b.Id == a.Id || b.DeliveryMethod != a.DeliveryMethod || !Usable(b)) return false;
+                if (Fee(b) > Fee(a) || b.EstimatedDeliveryMinutes > a.EstimatedDeliveryMinutes) return false;
+                var strictlyBetter = Fee(b) < Fee(a) || b.EstimatedDeliveryMinutes < a.EstimatedDeliveryMinutes;
+                return strictlyBetter || !Usable(a) || b.Id < a.Id;
+            }
+
+            var delivery = covering
+                .Where(a => !covering.Any(b => BeatenBy(a, b)))
+                .OrderBy(a => a.DeliveryMethod == DeliveryMethods.LocalDelivery ? 0 : 1)
+                .ThenBy(a => Usable(a) ? 0 : 1)
+                .ThenBy(Fee)
+                .ThenBy(a => a.EstimatedDeliveryMinutes)
+                .Select(a => new
+                {
+                    RuleId = a.Id,
+                    a.DeliveryMethod,
+                    a.AreaName,
+                    a.DeliveryCharge,
+                    HandlingFee = a.HandlingFee ?? 0,
+                    DeliveryTimeText = DeliveryRules.TimeText(a),
+                    a.MinimumOrderAmount,
+                    MeetsMinimum = Usable(a)
+                })
+                .ToList();
+
+            // The branch has "within N km" rules, but the address has no location to check them against.
+            var needsLocation = (lat == null || lng == null)
+                && rules.Any(a => a.CoverageType == DeliveryCoverageTypes.Radius && a.Latitude.HasValue && a.Longitude.HasValue);
+
+            object? pickup = null;
+            if (settings.AllowStorePickup)
+            {
+                var branch = await context.Branches.Where(b => b.Id == branchId)
+                    .Select(b => new { b.BranchName, b.Address, b.City, b.State, b.Pincode })
+                    .FirstOrDefaultAsync();
+                var parts = new[] { branch?.Address, branch?.City, branch?.State, branch?.Pincode }
+                    .Where(p => !string.IsNullOrWhiteSpace(p));
+                pickup = new
+                {
+                    BranchName = branch?.BranchName,
+                    Address = string.Join(", ", parts),
+                    ReadyText = settings.PickupReadyMinutes is int m && m > 0
+                        ? "Ready in " + (m >= 60 && m % 60 == 0
+                            ? DeliveryRules.TimeText(m / 60, null, DeliveryTimeUnits.Hours)
+                            : DeliveryRules.TimeText(m, null, DeliveryTimeUnits.Minutes))
+                        : null
+                };
+            }
+
+            return Ok(new
+            {
+                Delivery = delivery,
+                Pickup = pickup,
+                NeedsLocation = needsLocation,
+                HasDeliveryRules = rules.Count > 0
+            });
+        }
+
         // ════════════════════════════════════════════
         //  HELPER: Haversine Distance Formula
         // ════════════════════════════════════════════

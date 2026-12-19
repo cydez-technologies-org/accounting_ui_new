@@ -23,8 +23,6 @@ export class CartComponent {
   private readonly catalog = inject(CatalogService);
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthService);
-  /** Turn on when the delivery details page (step 3) is built. */
-  protected readonly nextStepReady = false;
   private readonly branchId = this.context.branch()!.branchId;
 
   protected readonly info = toSignal(this.catalog.branchInfo(this.branchId), { initialValue: null });
@@ -52,10 +50,10 @@ export class CartComponent {
   protected continue(): void {
     if (this.blocked() || this.short() > 0) return;
     if (!this.auth.signedIn()) {
-      void this.router.navigate(['/login'], { queryParams: { next: '/cart' } });
+      void this.router.navigate(['/login'], { queryParams: { next: '/checkout' } });
       return;
     }
-    // Next: void this.router.navigate(['/checkout']);
+    void this.router.navigate(['/checkout']);
   }
 
   protected key(l: CartLine): string {

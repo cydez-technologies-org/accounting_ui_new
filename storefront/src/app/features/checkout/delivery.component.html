@@ -1,0 +1,293 @@
+<section class="wrap top">
+  <div class="rise">
+    <a routerLink="/cart" class="back">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+      Back to cart
+    </a>
+    <h1 class="sec-title page-h">Delivery details</h1>
+  </div>
+  <ol class="rise steps" aria-label="Checkout steps" style="animation-delay: 0.1s">
+    <li class="done"><span>✓</span>Cart</li>
+    <li aria-hidden="true" class="bar on"></li>
+    <li class="done"><span>✓</span>Sign in</li>
+    <li aria-hidden="true" class="bar on"></li>
+    <li class="on"><span>3</span>Delivery</li>
+    <li aria-hidden="true" class="bar"></li>
+    <li><span>4</span>Review</li>
+  </ol>
+</section>
+
+@if (!ready()) {
+  <section class="wrap layout">
+    <div class="main"><div class="skeleton" style="height: 320px"></div></div>
+    <div class="side"><div class="skeleton" style="height: 320px"></div></div>
+  </section>
+} @else if (loadError()) {
+  <section class="wrap">
+    <div class="empty-state rise">
+      <h2>Something went wrong</h2>
+      <p>{{ loadError() }}</p>
+    </div>
+  </section>
+} @else if (!pickupOffered() && !deliveryOffered()) {
+  <section class="wrap">
+    <div class="empty-state rise">
+      <h2>Online orders can't be delivered yet</h2>
+      <p>{{ context.shop()!.storeName }} hasn't set up delivery or store pickup for this branch yet.
+        @if (context.shop()!.contactPhone) { Please call <a [href]="'tel:' + context.shop()!.contactPhone">{{ context.shop()!.contactPhone }}</a> to order. }</p>
+    </div>
+  </section>
+} @else {
+  <section class="wrap layout">
+    <div class="main">
+      <!-- 1. Delivery or pickup -->
+      @if (pickupOffered() && deliveryOffered()) {
+        <div class="rise block" style="animation-delay: 0.1s">
+          <h2 class="d block-h">How do you want to get your order?</h2>
+          <div class="modes" role="radiogroup" aria-label="Delivery or pickup">
+            <button type="button" role="radio" class="mode" [class.on]="mode() === 'delivery'" [attr.aria-checked]="mode() === 'delivery'" (click)="setMode('delivery')">
+              <span class="m-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" /></svg></span>
+              <span class="m-txt"><b>Deliver to me</b><small>To your address</small></span>
+              <span class="dot" aria-hidden="true"></span>
+            </button>
+            <button type="button" role="radio" class="mode" [class.on]="mode() === 'pickup'" [attr.aria-checked]="mode() === 'pickup'" (click)="setMode('pickup')">
+              <span class="m-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l1.5-5h13L20 10M4 10v10h16V10M4 10h16M9 20v-5h6v5" /></svg></span>
+              <span class="m-txt"><b>Pick up at the shop</b><small>Free · {{ base()!.pickup!.readyText || 'Collect when ready' }}</small></span>
+              <span class="dot" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (mode() === 'pickup') {
+        <!-- Pickup -->
+        <div class="rise block" style="animation-delay: 0.15s">
+          <h2 class="d block-h">Pick up from</h2>
+          <div class="card-box pickup">
+            <span class="m-ico big" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></span>
+            <div>
+              <b class="d">{{ context.shop()!.storeName }}, {{ base()!.pickup!.branchName || context.branch()!.branchName }}</b>
+              @if (base()!.pickup!.address) {
+                <p>{{ base()!.pickup!.address }}</p>
+              }
+              <p class="ok">{{ base()!.pickup!.readyText || 'The shop will tell you when it is ready.' }} We'll show it on your order page once the shop accepts the order.</p>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <!-- 2. Address -->
+        <div class="rise block" style="animation-delay: 0.15s">
+          <div class="block-top">
+            <h2 class="d block-h">Deliver to</h2>
+            @if (addresses().length && !editing()) {
+              <button type="button" class="link" (click)="addNew()">+ Add a new address</button>
+            }
+          </div>
+
+          @if (!editing()) {
+            <div class="addr-list" role="radiogroup" aria-label="Saved addresses">
+              @for (a of addresses(); track a.id) {
+                <div class="addr" [class.on]="a.id === selectedId()" role="radio" tabindex="0" [attr.aria-checked]="a.id === selectedId()" (click)="select(a)" (keydown.enter)="select(a)" (keydown.space)="select(a); $event.preventDefault()">
+                  <span class="dot" aria-hidden="true"></span>
+                  <div class="addr-main">
+                    <div class="addr-top">
+                      <span class="pill pill-soft tag">{{ a.saveAs || 'Address' }}</span>
+                      <b>{{ a.receiverName }}</b>
+                      <span class="muted">· +91 {{ a.receiverPhone }}</span>
+                    </div>
+                    <p>{{ oneLine(a) }}</p>
+                    @if (a.deliveryInstructions) {
+                      <p class="muted small">Note: {{ a.deliveryInstructions }}</p>
+                    }
+                  </div>
+                  <button type="button" class="link edit" (click)="edit(a, $event)">Edit</button>
+                </div>
+              }
+            </div>
+          } @else {
+            <!-- Address form -->
+            <form class="card-box addr-form" (ngSubmit)="saveAddress()" novalidate>
+              <div class="d form-h">{{ editing()!.id ? 'Edit address' : 'New address' }}</div>
+              <div class="grid2">
+                <label class="fld">
+                  <span>Name of the person receiving</span>
+                  <input class="field" name="receiverName" [(ngModel)]="form.receiverName" autocomplete="name" maxlength="200" [class.bad]="tried() && !form.receiverName.trim()" />
+                </label>
+                <label class="fld">
+                  <span>Their phone number</span>
+                  <div class="phone" [class.bad]="tried() && !phoneOk()">
+                    <span class="cc">+91</span>
+                    <input name="receiverPhone" [(ngModel)]="form.receiverPhone" inputmode="numeric" autocomplete="tel-national" maxlength="14" />
+                  </div>
+                </label>
+                <label class="fld wide">
+                  <span>House / flat no., floor</span>
+                  <input class="field" name="houseFlatFloor" [(ngModel)]="form.houseFlatFloor" autocomplete="address-line1" maxlength="300" [class.bad]="tried() && !form.houseFlatFloor.trim()" />
+                </label>
+                <label class="fld wide">
+                  <span>Building, street <small>(optional)</small></span>
+                  <input class="field" name="buildingStreet" [(ngModel)]="form.buildingStreet" autocomplete="address-line2" maxlength="300" />
+                </label>
+                <label class="fld wide">
+                  <span>Area / locality / landmark</span>
+                  <input class="field" name="areaLocality" [(ngModel)]="form.areaLocality" maxlength="300" [class.bad]="tried() && !form.areaLocality.trim()" />
+                </label>
+                <label class="fld">
+                  <span>City / town</span>
+                  <input class="field" name="city" [(ngModel)]="form.city" autocomplete="address-level2" maxlength="100" [class.bad]="tried() && !form.city.trim()" />
+                </label>
+                <label class="fld">
+                  <span>Pincode</span>
+                  <input class="field" name="pincode" [(ngModel)]="form.pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6" [class.bad]="tried() && !pinOk()" />
+                </label>
+                <label class="fld wide">
+                  <span>State</span>
+                  <select class="field" name="state" [(ngModel)]="form.state" autocomplete="address-level1" [class.bad]="tried() && !form.state">
+                    <option value="" disabled>Choose your state</option>
+                    @for (s of states; track s) {
+                      <option [value]="s">{{ s }}</option>
+                    }
+                  </select>
+                </label>
+              </div>
+
+              <div class="loc">
+                @if (form.latitude != null) {
+                  <span class="loc-ok">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+                    Location added
+                  </span>
+                  <button type="button" class="link" (click)="clearLocation()">Remove</button>
+                } @else {
+                  <button type="button" class="btn btn-outline btn-sm" [disabled]="locating()" (click)="useLocation()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="8" /></svg>
+                    {{ locating() ? 'Finding you…' : 'Use my current location' }}
+                  </button>
+                  <span class="muted small">Helps the shop check nearby delivery. Use it only when you're at this address.</span>
+                }
+              </div>
+              @if (locateError(); as le) {
+                <p class="err">{{ le }}</p>
+              }
+
+              <div class="fld">
+                <span>Save as</span>
+                <div class="chips" role="radiogroup" aria-label="Save as">
+                  @for (c of saveAsChoices; track c) {
+                    <button type="button" role="radio" class="chip" [class.on]="form.saveAs === c" [attr.aria-checked]="form.saveAs === c" (click)="form.saveAs = c">{{ c }}</button>
+                  }
+                </div>
+              </div>
+              <label class="fld">
+                <span>Instructions for delivery <small>(optional)</small></span>
+                <textarea class="field" name="deliveryInstructions" rows="2" maxlength="500" placeholder="E.g. ring the bell twice, leave with the security" [(ngModel)]="form.deliveryInstructions"></textarea>
+              </label>
+
+              @if (tried() && (!form.receiverName.trim() || !phoneOk() || !form.houseFlatFloor.trim() || !form.areaLocality.trim() || !form.city.trim() || !form.state || !pinOk())) {
+                <p class="err">Please fill the marked fields. Phone must be a 10-digit mobile number and pincode 6 digits.</p>
+              }
+              @if (formError(); as fe) {
+                <p class="err">{{ fe }}</p>
+              }
+              <div class="form-btns">
+                <button type="submit" class="btn btn-blue" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save and deliver here' }}</button>
+                @if (addresses().length) {
+                  <button type="button" class="btn btn-white" (click)="cancelEdit()">Cancel</button>
+                }
+                @if (editing()!.id) {
+                  <button type="button" class="link danger" [disabled]="saving()" (click)="deleteAddress()">Remove this address</button>
+                }
+              </div>
+            </form>
+          }
+        </div>
+
+        <!-- 3. Delivery method for the chosen address -->
+        @if (!editing() && selected(); as a) {
+          <div class="rise block" style="animation-delay: 0.2s">
+            <h2 class="d block-h">Delivery option</h2>
+            @if (optionsLoading()) {
+              <div class="skeleton" style="height: 88px"></div>
+            } @else if (options()) {
+              @let o = options()!;
+              @if (o.delivery.length) {
+                <div class="opts" role="radiogroup" aria-label="Delivery option">
+                  @for (d of o.delivery; track d.ruleId) {
+                    <button type="button" role="radio" class="opt" [class.on]="d.ruleId === ruleId()" [attr.aria-checked]="d.ruleId === ruleId()" [disabled]="!d.meetsMinimum" (click)="pickRule(d)">
+                      <span class="dot" aria-hidden="true"></span>
+                      <span class="opt-main">
+                        <b>{{ methodName(d.deliveryMethod) }}</b>
+                        <small>
+                          @if (d.deliveryTimeText) { Arrives in {{ d.deliveryTimeText }} after the shop accepts }
+                          @if (!d.meetsMinimum) { · Needs an order of {{ d.minimumOrderAmount | inr }} or more }
+                        </small>
+                      </span>
+                      <span class="d opt-fee">
+                        @if (d.deliveryCharge + d.handlingFee > 0) { {{ d.deliveryCharge + d.handlingFee | inr }} } @else { Free }
+                      </span>
+                    </button>
+                  }
+                </div>
+                @if (o.needsLocation && !hasLocal(o)) {
+                  <p class="hint">Near the shop? <button type="button" class="link" (click)="edit(a)">Add your location</button> to this address to see delivery by the shop.</p>
+                }
+              } @else {
+                <div class="nope">
+                  <b>{{ context.shop()!.storeName }} doesn't deliver to this address yet.</b>
+                  @if (o.needsLocation) {
+                    <p>The shop delivers to places near it. Add your location to this address so we can check: tap <button type="button" class="link" (click)="edit(a)">Edit</button> and use "Use my current location".</p>
+                  } @else {
+                    <p>Try another address{{ pickupOffered() ? ', or pick up the order at the shop' : '' }}.</p>
+                  }
+                  @if (pickupOffered()) {
+                    <button type="button" class="btn btn-white btn-sm" (click)="setMode('pickup')">Pick up at the shop instead</button>
+                  }
+                </div>
+              }
+            }
+          </div>
+        }
+      }
+    </div>
+
+    <!-- Summary -->
+    <aside class="rise side" style="animation-delay: 0.2s">
+      <div class="card-box sum-box">
+        <div class="d sum-h">Order summary</div>
+        <dl>
+          <dt>Items ({{ cart.count() }})</dt>
+          <dd>{{ cart.subtotal() | inr }}</dd>
+          @if (cart.savings()) {
+            <dt class="save">You save</dt>
+            <dd class="save">{{ cart.savings() | inr }}</dd>
+          }
+          @if (cart.taxAdded()) {
+            <dt>GST{{ taxRates().length === 1 ? ' ' + taxRates()[0] + '%' : '' }} <small>(added)</small></dt>
+            <dd>+{{ cart.taxAdded() | inr }}</dd>
+          }
+          @if (cart.taxIncluded()) {
+            <dt>GST <small>(included)</small></dt>
+            <dd class="muted">{{ cart.taxIncluded() | inr }}</dd>
+          }
+          <dt>{{ mode() === 'pickup' ? 'Pickup' : 'Delivery' }}</dt>
+          <dd [class.muted]="fee() === null">
+            @if (fee() === null) { Choose above } @else if (fee() === 0) { <span class="free">Free</span> } @else { +{{ fee()! | inr }} }
+          </dd>
+        </dl>
+        <div class="total">
+          <span class="d">Total</span>
+          <span class="d total-v">{{ total() | inr }}</span>
+        </div>
+        <button type="button" class="btn btn-blue continue" [disabled]="!complete() || !nextStepReady" (click)="continue()">
+          Review order
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+        @if (complete() && !nextStepReady) {
+          <p class="soon">Your choice is saved. The review and place order step is coming next.</p>
+        } @else if (!complete()) {
+          <p class="soon">{{ mode() === 'pickup' ? '' : editing() ? 'Save the address to continue.' : 'Choose an address and a delivery option.' }}</p>
+        }
+      </div>
+    </aside>
+  </section>
+}
