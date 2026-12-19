@@ -152,6 +152,37 @@ namespace BillingManagementSystem.Api.Services
             return max != null && max != min ? $"{min}–{max} {word}" : $"{min} {word}";
         }
 
+        /// <summary>
+        /// Whether a rule delivers to an address: India always; State when the address's state is listed;
+        /// Radius when the address has a location inside the circle (no location: not covered).
+        /// </summary>
+        public static bool Covers(DeliveryArea area, string? state, double? lat, double? lng)
+        {
+            switch (area.CoverageType)
+            {
+                case DeliveryCoverageTypes.India:
+                    return true;
+                case DeliveryCoverageTypes.State:
+                    var s = state?.Trim();
+                    return !string.IsNullOrEmpty(s)
+                        && SplitStates(area.States).Any(x => string.Equals(x, s, StringComparison.OrdinalIgnoreCase));
+                default:
+                    return lat.HasValue && lng.HasValue && area.Latitude.HasValue && area.Longitude.HasValue
+                        && DistanceKm(lat.Value, lng.Value, area.Latitude.Value, area.Longitude.Value) <= area.RadiusKm;
+            }
+        }
+
+        /// <summary>Great-circle distance in km (Haversine).</summary>
+        public static double DistanceKm(double lat1, double lng1, double lat2, double lng2)
+        {
+            static double Rad(double d) => d * Math.PI / 180.0;
+            var dLat = Rad(lat2 - lat1);
+            var dLng = Rad(lng2 - lng1);
+            var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2)
+                  + Math.Cos(Rad(lat1)) * Math.Cos(Rad(lat2)) * Math.Sin(dLng / 2) * Math.Sin(dLng / 2);
+            return 6371.0 * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+        }
+
         public static List<string> SplitStates(string? states) =>
             string.IsNullOrWhiteSpace(states)
                 ? new List<string>()

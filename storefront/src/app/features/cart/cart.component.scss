@@ -55,7 +55,7 @@ dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 12px; font-
 
 @media (max-width: 1060px) { .summary { position: static; } }
 @media (max-width: 620px) {
-  .steps { font-size: 12px; gap: 6px; .bar { width: 14px; } }
+  .steps { font-size: 12px; gap: 5px; .bar { width: 10px; } li span { width: 26px; height: 26px; } }
   .row { gap: 14px; padding: 12px; }
   .row-img { width: 84px; height: 84px; }
   .row-end { flex: 1 1 100%; flex-direction: row; align-items: center; justify-content: space-between; }
