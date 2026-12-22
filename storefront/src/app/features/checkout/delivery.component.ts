@@ -48,8 +48,6 @@ export class DeliveryComponent {
   private readonly router = inject(Router);
   private readonly branchId = this.context.branch()!.branchId;
 
-  /** Turn on when the review & place order page (step 4) is built. */
-  protected readonly nextStepReady = false;
   protected readonly states = INDIAN_STATES;
   protected readonly saveAsChoices = ['Home', 'Work', 'Other'];
 
@@ -275,9 +273,9 @@ export class DeliveryComponent {
   // ── Next step ───────────────────────────────────────
 
   protected continue(): void {
-    if (!this.complete() || !this.nextStepReady) return;
+    if (!this.complete()) return;
     this.saveChoice();
-    // Next: void this.router.navigate(['/checkout/review']);
+    void this.router.navigate(['/checkout/review']);
   }
 
   // ── Loading ─────────────────────────────────────────

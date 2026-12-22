@@ -25,6 +25,8 @@ namespace BillingManagementSystem.Application.Dtos.OnlineStore
         public decimal UnitPrice { get; set; }
         public int Quantity { get; set; }
         public decimal LineTotal { get; set; }
+        public decimal TaxPercent { get; set; }
+        public bool TaxInclusive { get; set; }
     }
 
     public class BuyerOrderResponseDto
@@ -37,6 +39,15 @@ namespace BillingManagementSystem.Application.Dtos.OnlineStore
         public decimal DeliveryFee { get; set; }
         public decimal HandlingFee { get; set; }
         public decimal TotalAmount { get; set; }
+        /// <summary>GST added on top of the prices (part of TotalAmount).</summary>
+        public decimal TaxAmount { get; set; }
+        /// <summary>GST already inside the prices.</summary>
+        public decimal TaxIncludedAmount { get; set; }
+        /// <summary>"Delivery" or "Pickup".</summary>
+        public string Fulfilment { get; set; } = "Delivery";
+        /// <summary>LocalDelivery or Courier (delivery orders).</summary>
+        public string? DeliveryMethod { get; set; }
+        public string? DeliveryTimeText { get; set; }
         public string? StoreName { get; set; }
         public string? BranchName { get; set; }
         public string? StorePhoneNumber { get; set; }
@@ -80,6 +91,10 @@ namespace BillingManagementSystem.Application.Dtos.OnlineStore
         public double? DeliveryLatitude { get; set; }
         public double? DeliveryLongitude { get; set; }
         public string? DeliveryAddress { get; set; }
+        /// <summary>"Delivery" or "Pickup".</summary>
+        public string Fulfilment { get; set; } = "Delivery";
+        /// <summary>LocalDelivery or Courier (delivery orders).</summary>
+        public string? DeliveryMethod { get; set; }
     }
 
     public class UpdateOrderStatusDto

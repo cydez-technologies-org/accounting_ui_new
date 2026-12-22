@@ -83,7 +83,9 @@ namespace BillingManagementSystem.Api.Controllers
                     PlacedAt = o.PlacedAt,
                     DeliveryLatitude = o.Latitude,
                     DeliveryLongitude = o.Longitude,
-                    DeliveryAddress = (o.HouseFlatFloor + ", " + o.BuildingStreet + ", " + o.AreaLocality + ", " + o.City + " " + o.Pincode).Trim()
+                    DeliveryAddress = (o.HouseFlatFloor + ", " + o.BuildingStreet + ", " + o.AreaLocality + ", " + o.City + " " + o.Pincode).Trim(),
+                    Fulfilment = o.Fulfilment,
+                    DeliveryMethod = o.DeliveryMethod
                 })
                 .ToListAsync();
 
@@ -128,6 +130,11 @@ namespace BillingManagementSystem.Api.Controllers
                 DeliveryFee = order.DeliveryFee,
                 HandlingFee = order.HandlingFee,
                 TotalAmount = order.TotalAmount,
+                TaxAmount = order.TaxAmount,
+                TaxIncludedAmount = order.TaxIncludedAmount,
+                Fulfilment = order.Fulfilment,
+                DeliveryMethod = order.DeliveryMethod,
+                DeliveryTimeText = order.DeliveryTimeText,
                 ReceiverName = order.ReceiverName,
                 ReceiverPhone = order.ReceiverPhone,
                 DeliveryAddress = string.Join(", ", addressParts),
@@ -145,7 +152,9 @@ namespace BillingManagementSystem.Api.Controllers
                     UnitLabel = i.UnitLabel,
                     UnitPrice = i.UnitPrice,
                     Quantity = i.Quantity,
-                    LineTotal = i.LineTotal
+                    LineTotal = i.LineTotal,
+                    TaxPercent = i.TaxPercent,
+                    TaxInclusive = i.TaxInclusive
                 }).ToList()
             });
         }

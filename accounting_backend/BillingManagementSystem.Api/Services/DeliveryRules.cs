@@ -183,6 +183,16 @@ namespace BillingManagementSystem.Api.Services
             return 6371.0 * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
         }
 
+        /// <summary>"Ready in 2 hours" / "Ready in 45 minutes"; null when the shop set no time.</summary>
+        public static string? PickupReadyText(int? minutes)
+        {
+            if (minutes is not int m || m <= 0) return null;
+            var text = m >= 60 && m % 60 == 0
+                ? TimeText(m / 60, null, DeliveryTimeUnits.Hours)
+                : TimeText(m, null, DeliveryTimeUnits.Minutes);
+            return "Ready in " + text;
+        }
+
         public static List<string> SplitStates(string? states) =>
             string.IsNullOrWhiteSpace(states)
                 ? new List<string>()

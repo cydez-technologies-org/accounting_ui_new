@@ -61,3 +61,60 @@ export const INDIAN_STATES = [
   'Andaman and Nicobar Islands', 'Chandigarh', 'Dadra and Nagar Haveli and Daman and Diu',
   'Delhi', 'Jammu and Kashmir', 'Ladakh', 'Lakshadweep', 'Puducherry',
 ];
+
+/** `POST /api/StorefrontCheckout/quote`: the order as the server would price it now. */
+export interface CheckoutQuote {
+  lines: QuoteLine[];
+  itemCount: number;
+  mrpTotal: number;
+  subTotal: number;
+  savings: number;
+  /** GST added on top of tax-exclusive prices (part of the total). */
+  taxAmount: number;
+  /** GST already inside tax-inclusive prices. */
+  taxIncludedAmount: number;
+  deliveryFee: number;
+  handlingFee: number;
+  totalAmount: number;
+  fulfilment: 'Delivery' | 'Pickup';
+  deliveryAreaId: number | null;
+  deliveryMethod: string | null;
+  deliveryTimeText: string | null;
+  address: BuyerAddress | null;
+  pickup: PickupOption | null;
+  minimumOrderAmount: number;
+  acceptCOD: boolean;
+  acceptOnlinePayment: boolean;
+  problems: string[];
+  isValid: boolean;
+}
+
+export interface QuoteLine {
+  catalogItemId: number;
+  variantId: number | null;
+  name: string;
+  variantLabel: string | null;
+  unitLabel: string | null;
+  imageUrl: string | null;
+  unitPrice: number;
+  mrp: number | null;
+  quantity: number;
+  lineTotal: number;
+  taxPercent: number;
+  taxInclusive: boolean;
+  stock: number;
+  problem: string | null;
+  /**
+   * Null when the line can be ordered. Unavailable / ChooseOption / NoPrice: price and stock aren't known.
+   * OutOfStock / LowStock / TooMany: price and stock are current.
+   */
+  problemCode: 'Unavailable' | 'ChooseOption' | 'NoPrice' | 'OutOfStock' | 'LowStock' | 'TooMany' | null;
+}
+
+export interface QuoteRequest {
+  branchId: number;
+  fulfilment: 'Delivery' | 'Pickup';
+  addressId: number | null;
+  deliveryAreaId: number | null;
+  lines: { catalogItemId: number; variantId: number | null; quantity: number }[];
+}

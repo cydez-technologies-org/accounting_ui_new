@@ -21,7 +21,7 @@ export interface OtpRequestResult {
 const STORAGE_KEY = 'i360-buyer';
 
 /** Shopper endpoints that need the sign-in token (the public catalog ones don't). */
-const AUTH_PREFIXES = ['/api/Buyer/profile', '/api/BuyerCart', '/api/BuyerAddress', '/api/BuyerCheckout'];
+const AUTH_PREFIXES = ['/api/Buyer/profile', '/api/BuyerCart', '/api/BuyerAddress', '/api/BuyerCheckout', '/api/StorefrontCheckout'];
 
 /**
  * Shopper sign-in with phone number + WhatsApp code (`/api/Buyer/otp/*`).

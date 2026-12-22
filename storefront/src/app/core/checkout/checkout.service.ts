@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable } from 'rxjs';
-import { BuyerAddress, BuyerAddressInput, CheckoutChoice, DeliveryOptions } from './checkout.models';
+import { BuyerAddress, BuyerAddressInput, CheckoutChoice, CheckoutQuote, DeliveryOptions, QuoteRequest } from './checkout.models';
 
 /** Checkout calls: the shopper's saved addresses, a branch's delivery options, and the choice made on the delivery step. */
 @Injectable({ providedIn: 'root' })
@@ -32,6 +32,30 @@ export class CheckoutService {
     if (q.lat != null && q.lng != null) params = params.set('lat', q.lat).set('lng', q.lng);
     if (q.subtotal != null) params = params.set('subtotal', q.subtotal);
     return this.http.get<DeliveryOptions>(`/api/OnlineStore/public/delivery-options/${branchId}`, { params });
+  }
+
+  /** Prices the browser cart on the server: lines, GST, delivery charge, total and anything blocking the order. */
+  quote(req: QuoteRequest): Observable<CheckoutQuote> {
+    return this.http.post<CheckoutQuote>('/api/StorefrontCheckout/quote', req);
+  }
+
+  /** The shopper's note for the shop, kept for this tab until the order is placed. */
+  note(branchId: number): string {
+    if (!this.browser) return '';
+    try {
+      return sessionStorage.getItem(`i360-note-${branchId}`) ?? '';
+    } catch {
+      return '';
+    }
+  }
+
+  saveNote(branchId: number, note: string): void {
+    if (!this.browser) return;
+    try {
+      sessionStorage.setItem(`i360-note-${branchId}`, note);
+    } catch {
+      /* storage blocked */
+    }
   }
 
   saveChoice(branchId: number, choice: CheckoutChoice): void {
