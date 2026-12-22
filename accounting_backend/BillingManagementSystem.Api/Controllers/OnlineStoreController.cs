@@ -1,3 +1,4 @@
+using BillingManagementSystem.Api.Services;
 using BillingManagementSystem.Application.Dtos.OnlineStore;
 using BillingManagementSystem.Domain.Helpers;
 using BillingManagementSystem.Domain.Interfaces;
@@ -12,7 +13,7 @@ namespace BillingManagementSystem.Api.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize(Roles = "SuperAdmin,Administrator,Manager")]
-    public class OnlineStoreController(ApplicationDbContext context, IWebHostEnvironment env, ITenantService tenantService) : ControllerBase
+    public class OnlineStoreController(ApplicationDbContext context, IWebHostEnvironment env, ITenantService tenantService, StorefrontDomainService storefront) : ControllerBase
     {
         private int? GetStoreId() =>
             int.TryParse(User.FindFirst("StoreId")?.Value, out var id) ? id : null;
@@ -47,7 +48,8 @@ namespace BillingManagementSystem.Api.Controllers
                     AcceptCOD = true,
                     AcceptOnlinePayment =  false,
                     EstimatedDeliveryMinutes = 30,
-                    AutoAcceptOrders = false
+                    AutoAcceptOrders = false,
+                    AllowStorePickup = false
                 });
 
             return Ok(new OnlineStoreSettingsDto
@@ -63,6 +65,8 @@ namespace BillingManagementSystem.Api.Controllers
                 StoreCloseTime = settings.StoreCloseTime,
                 EstimatedDeliveryMinutes = settings.EstimatedDeliveryMinutes,
                 AutoAcceptOrders = settings.AutoAcceptOrders,
+                AllowStorePickup = settings.AllowStorePickup,
+                PickupReadyMinutes = settings.PickupReadyMinutes,
                 StoreDescription = settings.StoreDescription,
                 BannerImageUrl = settings.BannerImageUrl,
                 ContactPhoneNumber = settings.ContactPhoneNumber
@@ -99,6 +103,8 @@ namespace BillingManagementSystem.Api.Controllers
                     StoreCloseTime = dto.StoreCloseTime,
                     EstimatedDeliveryMinutes = dto.EstimatedDeliveryMinutes,
                     AutoAcceptOrders = dto.AutoAcceptOrders,
+                    AllowStorePickup = dto.AllowStorePickup ?? false,
+                    PickupReadyMinutes = dto.PickupReadyMinutes,
                     StoreDescription = dto.StoreDescription,
                     ContactPhoneNumber = dto.ContactPhoneNumber,
                     CreatedAt = DateTimeHelper.Now(tenantService.GetCountryCode()),
@@ -116,12 +122,16 @@ namespace BillingManagementSystem.Api.Controllers
                 settings.StoreCloseTime = dto.StoreCloseTime;
                 settings.EstimatedDeliveryMinutes = dto.EstimatedDeliveryMinutes;
                 settings.AutoAcceptOrders = dto.AutoAcceptOrders;
+                // Older app versions don't send the pickup fields: keep the saved values.
+                if (dto.AllowStorePickup.HasValue) settings.AllowStorePickup = dto.AllowStorePickup.Value;
+                if (dto.PickupReadyMinutes.HasValue) settings.PickupReadyMinutes = dto.PickupReadyMinutes;
                 settings.StoreDescription = dto.StoreDescription;
                 settings.ContactPhoneNumber = dto.ContactPhoneNumber;
                 settings.UpdatedAt = DateTimeHelper.Now(tenantService.GetCountryCode());
             }
 
             await context.SaveChangesAsync();
+            await storefront.InvalidateStoreAsync(storeId.Value);
             return Ok(new { Message = "Online store settings updated successfully." });
         }
 
@@ -169,6 +179,7 @@ namespace BillingManagementSystem.Api.Controllers
             settings.BannerImageUrl = $"/uploads/banners/{uniqueName}";
             settings.UpdatedAt = DateTimeHelper.Now(tenantService.GetCountryCode());
             await context.SaveChangesAsync();
+            await storefront.InvalidateStoreAsync(storeId.Value);
 
             return Ok(new { Message = "Banner uploaded successfully.", bannerImageUrl = settings.BannerImageUrl });
         }
@@ -205,35 +216,8 @@ namespace BillingManagementSystem.Api.Controllers
 
             var areas = (await context.DeliveryAreas
                 .Where(a => a.StoreId == storeId && a.BranchId == branchId)
-                .Select(a => new
-                {
-                    a.Id,
-                    a.AreaName,
-                    a.Latitude,
-                    a.Longitude,
-                    a.RadiusKm,
-                    a.DeliveryCharge,
-                    a.HandlingFee,
-                    a.EstimatedDeliveryMinutes,
-                    a.MinimumOrderAmount,
-                    a.IsActive,
-                    a.DeliveryTypes
-                })
                 .ToListAsync())
-                .Select(a => new
-                {
-                    a.Id,
-                    a.AreaName,
-                    a.Latitude,
-                    a.Longitude,
-                    a.RadiusKm,
-                    a.DeliveryCharge,
-                    a.HandlingFee,
-                    a.EstimatedDeliveryMinutes,
-                    a.MinimumOrderAmount,
-                    a.IsActive,
-                    DeliveryTypes = a.DeliveryTypes.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
-                })
+                .Select(DeliveryRules.ToDto)
                 .ToList();
 
             return Ok(new
@@ -263,23 +247,7 @@ namespace BillingManagementSystem.Api.Controllers
             var areas = (await context.DeliveryAreas
                 .Where(a => a.StoreId == storeId && a.BranchId == branchId)
                 .ToListAsync())
-                .Select(a => new DeliveryAreaDto
-                {
-                    Id = a.Id,
-                    StoreId = a.StoreId,
-                    BranchId = a.BranchId,
-                    CustomerAreaId = a.CustomerAreaId,
-                    AreaName = a.AreaName,
-                    DeliveryCharge = a.DeliveryCharge,
-                    HandlingFee = a.HandlingFee,
-                    EstimatedDeliveryMinutes = a.EstimatedDeliveryMinutes,
-                    MinimumOrderAmount = a.MinimumOrderAmount,
-                    IsActive = a.IsActive,
-                    Latitude = a.Latitude,
-                    Longitude = a.Longitude,
-                    RadiusKm = a.RadiusKm,
-                    DeliveryTypes = a.DeliveryTypes.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
-                })
+                .Select(DeliveryRules.ToDto)
                 .ToList();
 
             return Ok(areas);
@@ -298,6 +266,16 @@ namespace BillingManagementSystem.Api.Controllers
             if (storeId == null)
                 return Unauthorized(new { Message = "Store not found in token." });
 
+            if (!await context.Branches.AnyAsync(b => b.Id == branchId && b.StoreId == storeId))
+                return NotFound(new { Message = "Branch not found." });
+
+            var (ruleError, rule) = DeliveryRules.Normalize(
+                dto.CoverageType, dto.States, dto.DeliveryMethod,
+                dto.DeliveryTimeMin, dto.DeliveryTimeMax, dto.DeliveryTimeUnit,
+                dto.EstimatedDeliveryMinutes, dto.DeliveryTypes);
+            if (ruleError != null)
+                return BadRequest(new { Message = ruleError });
+
             var area = new DeliveryArea
             {
                 StoreId = storeId.Value,
@@ -306,36 +284,19 @@ namespace BillingManagementSystem.Api.Controllers
                 AreaName = dto.AreaName,
                 DeliveryCharge = dto.DeliveryCharge,
                 HandlingFee = dto.HandlingFee,
-                EstimatedDeliveryMinutes = dto.EstimatedDeliveryMinutes,
                 MinimumOrderAmount = dto.MinimumOrderAmount,
                 IsActive = dto.IsActive,
                 Latitude = dto.Latitude,
                 Longitude = dto.Longitude,
                 RadiusKm = dto.RadiusKm,
-                DeliveryTypes = string.Join(",", dto.DeliveryTypes),
                 CreatedAt = DateTimeHelper.Now(tenantService.GetCountryCode())
             };
+            ApplyRule(area, rule!);
 
             context.DeliveryAreas.Add(area);
             await context.SaveChangesAsync();
 
-            return Ok(new DeliveryAreaDto
-            {
-                Id = area.Id,
-                StoreId = area.StoreId,
-                BranchId = area.BranchId,
-                CustomerAreaId = area.CustomerAreaId,
-                AreaName = area.AreaName,
-                DeliveryCharge = area.DeliveryCharge,
-                HandlingFee = area.HandlingFee,
-                EstimatedDeliveryMinutes = area.EstimatedDeliveryMinutes,
-                MinimumOrderAmount = area.MinimumOrderAmount,
-                IsActive = area.IsActive,
-                Latitude = area.Latitude,
-                Longitude = area.Longitude,
-                RadiusKm = area.RadiusKm,
-                DeliveryTypes = area.DeliveryTypes.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
-            });
+            return Ok(DeliveryRules.ToDto(area));
         }
 
         /// <summary>
@@ -357,19 +318,37 @@ namespace BillingManagementSystem.Api.Controllers
             if (area == null)
                 return NotFound(new { Message = "Delivery area not found." });
 
+            var (ruleError, rule) = DeliveryRules.Normalize(
+                dto.CoverageType, dto.States, dto.DeliveryMethod,
+                dto.DeliveryTimeMin, dto.DeliveryTimeMax, dto.DeliveryTimeUnit,
+                dto.EstimatedDeliveryMinutes, dto.DeliveryTypes, existing: area);
+            if (ruleError != null)
+                return BadRequest(new { Message = ruleError });
+
             area.AreaName = dto.AreaName;
             area.DeliveryCharge = dto.DeliveryCharge;
             area.HandlingFee = dto.HandlingFee;
-            area.EstimatedDeliveryMinutes = dto.EstimatedDeliveryMinutes;
             area.MinimumOrderAmount = dto.MinimumOrderAmount;
             area.IsActive = dto.IsActive;
             area.Latitude = dto.Latitude;
             area.Longitude = dto.Longitude;
             area.RadiusKm = dto.RadiusKm;
-            area.DeliveryTypes = string.Join(",", dto.DeliveryTypes);
+            ApplyRule(area, rule!);
 
             await context.SaveChangesAsync();
-            return Ok(new { Message = "Delivery area updated successfully." });
+            return Ok(new { Message = "Delivery area updated successfully.", Area = DeliveryRules.ToDto(area) });
+        }
+
+        private static void ApplyRule(DeliveryArea area, DeliveryRules.Normalized rule)
+        {
+            area.CoverageType = rule.CoverageType;
+            area.States = rule.States;
+            area.DeliveryMethod = rule.DeliveryMethod;
+            area.DeliveryTimeMin = rule.DeliveryTimeMin;
+            area.DeliveryTimeMax = rule.DeliveryTimeMax;
+            area.DeliveryTimeUnit = rule.DeliveryTimeUnit;
+            area.EstimatedDeliveryMinutes = rule.EstimatedDeliveryMinutes;
+            area.DeliveryTypes = rule.DeliveryTypes;
         }
 
         /// <summary>
@@ -394,8 +373,110 @@ namespace BillingManagementSystem.Api.Controllers
         }
 
         // ════════════════════════════════════════════
+        //  WEBSITE ADDRESSES (storefront subdomains)
+        // ════════════════════════════════════════════
+
+        /// <summary>
+        /// The store's website address (branch picker) and each branch's address,
+        /// with a suggested subdomain where none is set yet.
+        /// </summary>
+        [HttpGet("website-address")]
+        public async Task<IActionResult> GetWebsiteAddresses()
+        {
+            var storeId = GetStoreId();
+            if (storeId == null)
+                return Unauthorized(new { Message = "Store not found in token." });
+
+            var addresses = await storefront.GetAddressesAsync(storeId.Value);
+            return addresses == null ? NotFound(new { Message = "Store not found." }) : Ok(addresses);
+        }
+
+        /// <summary>
+        /// Check whether a subdomain can be used. Pass branchId to check for a branch; omit it for the store address.
+        /// </summary>
+        [HttpGet("website-address/check")]
+        public async Task<IActionResult> CheckWebsiteAddress([FromQuery] string subdomain, [FromQuery] int? branchId = null)
+        {
+            var storeId = GetStoreId();
+            if (storeId == null)
+                return Unauthorized(new { Message = "Store not found in token." });
+            if (branchId != null && !await BranchBelongsToStore(branchId.Value, storeId.Value))
+                return NotFound(new { Message = "Branch not found." });
+
+            return Ok(await storefront.CheckAvailabilityAsync(subdomain, storeId.Value, branchId));
+        }
+
+        /// <summary>Set or change the store's address, e.g. "kumarbakery" → kumarbakery.interface360.in.</summary>
+        [HttpPut("website-address/store")]
+        public Task<IActionResult> SetStoreWebsiteAddress([FromBody] SetStorefrontSubdomainDto dto) =>
+            SetWebsiteAddress(null, dto);
+
+        /// <summary>Set or change a branch's address, e.g. "kumarbakery-thrissur" → kumarbakery-thrissur.interface360.in.</summary>
+        [HttpPut("website-address/branch/{branchId}")]
+        public Task<IActionResult> SetBranchWebsiteAddress(int branchId, [FromBody] SetStorefrontSubdomainDto dto) =>
+            SetWebsiteAddress(branchId, dto);
+
+        /// <summary>Remove the store's address.</summary>
+        [HttpDelete("website-address/store")]
+        public Task<IActionResult> RemoveStoreWebsiteAddress() => RemoveWebsiteAddress(null);
+
+        /// <summary>Remove a branch's address.</summary>
+        [HttpDelete("website-address/branch/{branchId}")]
+        public Task<IActionResult> RemoveBranchWebsiteAddress(int branchId) => RemoveWebsiteAddress(branchId);
+
+        private async Task<IActionResult> SetWebsiteAddress(int? branchId, SetStorefrontSubdomainDto dto)
+        {
+            var storeId = GetStoreId();
+            if (storeId == null)
+                return Unauthorized(new { Message = "Store not found in token." });
+            if (branchId != null && !await BranchBelongsToStore(branchId.Value, storeId.Value))
+                return NotFound(new { Message = "Branch not found." });
+
+            var (error, host) = await storefront.SetSubdomainAsync(storeId.Value, branchId, dto?.Subdomain);
+            if (error != null)
+                return BadRequest(new { Message = error });
+
+            return Ok(new { Message = "Website address saved.", host, url = $"https://{host}/" });
+        }
+
+        private async Task<IActionResult> RemoveWebsiteAddress(int? branchId)
+        {
+            var storeId = GetStoreId();
+            if (storeId == null)
+                return Unauthorized(new { Message = "Store not found in token." });
+            if (branchId != null && !await BranchBelongsToStore(branchId.Value, storeId.Value))
+                return NotFound(new { Message = "Branch not found." });
+
+            var removed = await storefront.RemoveSubdomainAsync(storeId.Value, branchId);
+            return removed
+                ? Ok(new { Message = "Website address removed." })
+                : NotFound(new { Message = "No website address is set." });
+        }
+
+        private Task<bool> BranchBelongsToStore(int branchId, int storeId) =>
+            context.Branches.AnyAsync(b => b.Id == branchId && b.StoreId == storeId);
+
+        // ════════════════════════════════════════════
         //  PUBLIC ENDPOINTS (for Buyers)
         // ════════════════════════════════════════════
+
+        /// <summary>
+        /// Which shop a storefront host belongs to (used by the storefront website on every page load).
+        /// host = the full host, e.g. kumarbakery-thrissur.interface360.in (branch site)
+        /// or kumarbakery.interface360.in (store site, which shows the branch picker).
+        /// 404 when the host is unknown, or the store or branch is not taking online orders.
+        /// </summary>
+        [AllowAnonymous]
+        [HttpGet("public/resolve")]
+        public async Task<IActionResult> ResolveStorefront([FromQuery] string host)
+        {
+            var shop = await storefront.ResolveAsync(host);
+            if (shop == null)
+                return NotFound(new { Message = "No online store at this address." });
+
+            Response.Headers.CacheControl = "public, max-age=60";
+            return Ok(shop);
+        }
 
         /// <summary>
         /// Get stores with online store enabled (public - for buyers to browse).
@@ -540,6 +621,8 @@ namespace BillingManagementSystem.Api.Controllers
                         nearest.Area.AreaName,
                         nearest.Area.DeliveryCharge,
                         nearest.Area.EstimatedDeliveryMinutes,
+                        DeliveryTimeText = DeliveryRules.TimeText(nearest.Area),
+                        nearest.Area.DeliveryMethod,
                         nearest.Area.MinimumOrderAmount,
                         DeliveryTypes = g.SelectMany(x => x.Area.DeliveryTypes.Split(',', StringSplitOptions.RemoveEmptyEntries)).Distinct().ToList(),
                         DistanceKm = Math.Round(nearest.DistanceKm, 2)
@@ -586,11 +669,105 @@ namespace BillingManagementSystem.Api.Controllers
                     a.MinimumOrderAmount,
                     DeliveryTypes = a.DeliveryTypes.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList(),
                     DistanceKm = distanceKm,
-                    IsInRange = isInRange
+                    IsInRange = isInRange,
+                    a.CoverageType,
+                    States = DeliveryRules.SplitStates(a.States),
+                    a.DeliveryMethod,
+                    DeliveryTimeText = DeliveryRules.TimeText(a)
                 };
             });
 
             return Ok(result);
+        }
+
+        /// <summary>
+        /// Checkout (storefront "Delivery details" step): how this branch can get an order to the shopper.
+        /// Delivery: for each method (local delivery, courier) the cheapest active rule that covers the address
+        /// (state and/or location), with its charge and time. Pickup: when the branch allows store pickup.
+        /// subtotal: the cart value, to report each rule's minimum order. 404 when the branch's online store is off.
+        /// </summary>
+        [AllowAnonymous]
+        [HttpGet("public/delivery-options/{branchId}")]
+        public async Task<IActionResult> GetDeliveryOptions(
+            int branchId,
+            [FromQuery] string? state = null,
+            [FromQuery] double? lat = null,
+            [FromQuery] double? lng = null,
+            [FromQuery] decimal? subtotal = null)
+        {
+            var settings = await context.OnlineStoreSettings
+                .FirstOrDefaultAsync(s => s.BranchId == branchId && s.IsOnlineStoreEnabled);
+            if (settings == null)
+                return NotFound(new { Message = "This branch is not taking online orders." });
+
+            if (lat is < -90 or > 90 || lng is < -180 or > 180)
+                return BadRequest(new { Message = "Invalid location." });
+
+            var rules = await context.DeliveryAreas
+                .Where(a => a.BranchId == branchId && a.IsActive)
+                .ToListAsync();
+
+            static decimal Fee(DeliveryArea a) => a.DeliveryCharge + (a.HandlingFee ?? 0);
+            bool Usable(DeliveryArea a) => subtotal == null || subtotal >= a.MinimumOrderAmount;
+
+            var covering = rules.Where(a => DeliveryRules.Covers(a, state, lat, lng)).ToList();
+
+            // A rule is not worth showing when another usable rule of the same method is no dearer and no slower
+            // (and is strictly better, or `a` can't be used, or it's an exact tie and `b` came first).
+            bool BeatenBy(DeliveryArea a, DeliveryArea b)
+            {
+                if (b.Id == a.Id || b.DeliveryMethod != a.DeliveryMethod || !Usable(b)) return false;
+                if (Fee(b) > Fee(a) || b.EstimatedDeliveryMinutes > a.EstimatedDeliveryMinutes) return false;
+                var strictlyBetter = Fee(b) < Fee(a) || b.EstimatedDeliveryMinutes < a.EstimatedDeliveryMinutes;
+                return strictlyBetter || !Usable(a) || b.Id < a.Id;
+            }
+
+            var delivery = covering
+                .Where(a => !covering.Any(b => BeatenBy(a, b)))
+                .OrderBy(a => a.DeliveryMethod == DeliveryMethods.LocalDelivery ? 0 : 1)
+                .ThenBy(a => Usable(a) ? 0 : 1)
+                .ThenBy(Fee)
+                .ThenBy(a => a.EstimatedDeliveryMinutes)
+                .Select(a => new
+                {
+                    RuleId = a.Id,
+                    a.DeliveryMethod,
+                    a.AreaName,
+                    a.DeliveryCharge,
+                    HandlingFee = a.HandlingFee ?? 0,
+                    DeliveryTimeText = DeliveryRules.TimeText(a),
+                    a.MinimumOrderAmount,
+                    MeetsMinimum = Usable(a)
+                })
+                .ToList();
+
+            // The branch has "within N km" rules, but the address has no location to check them against.
+            var needsLocation = (lat == null || lng == null)
+                && rules.Any(a => a.CoverageType == DeliveryCoverageTypes.Radius && a.Latitude.HasValue && a.Longitude.HasValue);
+
+            object? pickup = null;
+            if (settings.AllowStorePickup)
+            {
+                var branch = await context.Branches.Where(b => b.Id == branchId)
+                    .Select(b => new { b.BranchName, b.Address, b.City, b.State, b.Pincode })
+                    .FirstOrDefaultAsync();
+                var parts = new[] { branch?.Address, branch?.City, branch?.State, branch?.Pincode }
+                    .Where(p => !string.IsNullOrWhiteSpace(p));
+                pickup = new
+                {
+                    BranchName = branch?.BranchName,
+                    Address = string.Join(", ", parts),
+                    ReadyText = DeliveryRules.PickupReadyText(settings.PickupReadyMinutes)
+                };
+            }
+
+            return Ok(new
+            {
+                Delivery = delivery,
+                Pickup = pickup,
+                NeedsLocation = needsLocation,
+                HasDeliveryRules = rules.Count > 0
+            });
         }
 
         // ════════════════════════════════════════════

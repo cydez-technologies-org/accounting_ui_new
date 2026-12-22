@@ -190,6 +190,10 @@ namespace BillingManagementSystem.Application.Dtos.OnlineStore
         public bool HasVariants { get; set; }
         public int? DiscountPercent { get; set; }
         public decimal Stock { get; set; }
+        /// <summary>GST % for the item (the variant's own rate when it has one).</summary>
+        public decimal TaxPercent { get; set; }
+        /// <summary>True when Price already includes GST (the item's "sales rate inclusive" setting).</summary>
+        public bool TaxInclusive { get; set; }
     }
 
     public class PublicCatalogItemDetailDto
@@ -203,6 +207,10 @@ namespace BillingManagementSystem.Application.Dtos.OnlineStore
         public string? UnitLabel { get; set; }
         public int? DiscountPercent { get; set; }
         public decimal Stock { get; set; }
+        /// <summary>GST % for the item (the variant's own rate when it has one).</summary>
+        public decimal TaxPercent { get; set; }
+        /// <summary>True when Price already includes GST (the item's "sales rate inclusive" setting).</summary>
+        public bool TaxInclusive { get; set; }
         public List<OnlineCatalogItemImageDto> Images { get; set; } = new();
         public List<OnlineCatalogItemHighlightDto> Highlights { get; set; } = new();
         public List<PublicCatalogVariantDto> Variants { get; set; } = new();
@@ -218,6 +226,10 @@ namespace BillingManagementSystem.Application.Dtos.OnlineStore
         public int? DiscountPercent { get; set; }
         public bool IsAvailable { get; set; }
         public decimal Stock { get; set; }
+        /// <summary>GST % for the item (the variant's own rate when it has one).</summary>
+        public decimal TaxPercent { get; set; }
+        /// <summary>True when Price already includes GST (the item's "sales rate inclusive" setting).</summary>
+        public bool TaxInclusive { get; set; }
     }
 
     public class PublicCategoryDto

@@ -1,0 +1,12 @@
+{
+  "/api": {
+    "target": "https://billingapi.cydeztechnologies.com",
+    "secure": true,
+    "changeOrigin": true
+  },
+  "/uploads": {
+    "target": "https://billingapi.cydeztechnologies.com",
+    "secure": true,
+    "changeOrigin": true
+  }
+}

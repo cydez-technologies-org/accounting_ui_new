@@ -111,6 +111,7 @@ namespace BillingManagementSystem.Infrastructure
         public DbSet<ItemOrderTypePrice> ItemOrderTypePrices { get; set; }
         public DbSet<OnlineStoreSettings> OnlineStoreSettings { get; set; }
         public DbSet<DeliveryArea> DeliveryAreas { get; set; }
+        public DbSet<StorefrontDomain> StorefrontDomains { get; set; }
         public DbSet<OnlineCatalogItem> OnlineCatalogItems { get; set; }
         public DbSet<OnlineCatalogItemImage> OnlineCatalogItemImages { get; set; }
         public DbSet<OnlineCatalogItemHighlight> OnlineCatalogItemHighlights { get; set; }
@@ -180,6 +181,7 @@ namespace BillingManagementSystem.Infrastructure
         public DbSet<CustomerSupportAsset> CustomerSupportAssets { get; set; }
         public DbSet<UserSalaryInfo> UserSalaryInfos { get; set; }
         public DbSet<UserAttendance> UserAttendances { get; set; }
+        public DbSet<ExpenseTrackerEntry> ExpenseTrackerEntries { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<CrmProposal>()
@@ -638,6 +640,31 @@ namespace BillingManagementSystem.Infrastructure
                 .WithMany()
                 .HasForeignKey(dua => dua.DealerId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // ============================================
+            // DeliveryArea rule fields - database defaults so existing rows become
+            // radius / local delivery / minutes rules when the columns are added
+            // ============================================
+            modelBuilder.Entity<DeliveryArea>(e =>
+            {
+                e.Property(a => a.CoverageType).HasDefaultValue(DeliveryCoverageTypes.Radius);
+                e.Property(a => a.DeliveryMethod).HasDefaultValue(DeliveryMethods.LocalDelivery);
+                e.Property(a => a.DeliveryTimeUnit).HasDefaultValue(DeliveryTimeUnits.Minutes);
+            });
+
+            // ============================================
+            // StorefrontDomain - one row per storefront host, matched exactly
+            // ============================================
+            modelBuilder.Entity<StorefrontDomain>(e =>
+            {
+                e.HasIndex(d => d.Host).IsUnique();
+                // At most one platform subdomain per store (BranchId null) and per branch.
+                e.HasIndex(d => new { d.StoreId, d.BranchId, d.DomainType })
+                    .IsUnique()
+                    .HasFilter("[DomainType] = 'Subdomain'");
+                e.HasOne(d => d.Store).WithMany().HasForeignKey(d => d.StoreId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(d => d.Branch).WithMany().HasForeignKey(d => d.BranchId).OnDelete(DeleteBehavior.Cascade);
+            });
 
             base.OnModelCreating(modelBuilder);
 

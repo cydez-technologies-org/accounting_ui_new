@@ -1,0 +1,20 @@
+# systemd unit for the storefront website on the DEV server.
+# Install: sudo cp storefront-dev.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now storefront-dev
+[Unit]
+Description=Interface360 storefront (DEV, Angular SSR)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/var/www/CYDEZ_BILLING/storefront_publish
+ExecStart=/usr/bin/node server/server.mjs
+Environment=NODE_ENV=production
+Environment=PORT=4000
+# Server-side rendering calls the DEV API at its public address.
+Environment=API_INTERNAL_URL=https://billingapi.cydeztechnologies.com
+Restart=always
+RestartSec=5
+User=www-data
+
+[Install]
+WantedBy=multi-user.target

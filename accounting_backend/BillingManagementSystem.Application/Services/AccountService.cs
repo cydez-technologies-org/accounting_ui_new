@@ -523,8 +523,8 @@ namespace BillingManagementSystem.Application.Services
                 distributorId = await ResolveDistributorIdForUserAsync(user);
             }
 
-            // Generate access token with claims
-            var accessToken = _jwtTokenService.GenerateAccessToken(user, roles, storeId, branchId, dealerId, distributorId);
+            // Generate access token with claims (DeviceId claim ties it to this device's session)
+            var accessToken = _jwtTokenService.GenerateAccessToken(user, roles, storeId, branchId, dealerId, distributorId, dto.DeviceId);
             
             // Generate refresh token
             var refreshToken = _jwtTokenService.GenerateRefreshToken();
@@ -711,8 +711,8 @@ namespace BillingManagementSystem.Application.Services
                 distributorId = await ResolveDistributorIdForUserAsync(user);
             }
 
-            // Generate new access token
-            var accessToken = _jwtTokenService.GenerateAccessToken(user, roles, storeId, branchId, dealerId, distributorId);
+            // Generate new access token (keep it tied to the same device session)
+            var accessToken = _jwtTokenService.GenerateAccessToken(user, roles, storeId, branchId, dealerId, distributorId, refreshToken.DeviceId);
 
             // Generate new refresh token
             var newRefreshToken = _jwtTokenService.GenerateRefreshToken();
@@ -1454,6 +1454,8 @@ namespace BillingManagementSystem.Application.Services
             if (user == null)
                 return false;
 
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
             // Remove StoreUser entry
             _context.StoreUsers.Remove(storeUser);
 
@@ -1465,9 +1467,44 @@ namespace BillingManagementSystem.Application.Services
 
             await _context.SaveChangesAsync();
 
-            // Delete the user
-            var result = await _userManager.DeleteAsync(user);
-            return result.Succeeded;
+            // Try a hard delete. It fails when the user is referenced by business records
+            // (sales, purchases, KOTs, ...), which must be kept.
+            await transaction.CreateSavepointAsync("BeforeUserDelete");
+            var hardDeleted = false;
+            try
+            {
+                var result = await _userManager.DeleteAsync(user);
+                hardDeleted = result.Succeeded;
+            }
+            catch (DbUpdateException)
+            {
+                hardDeleted = false;
+            }
+
+            if (!hardDeleted)
+            {
+                // Undo the failed delete and fall back to deactivating the user.
+                // Email and phone are freed so they can be registered again; history stays intact.
+                await transaction.RollbackToSavepointAsync("BeforeUserDelete");
+                await _context.Entry(user).ReloadAsync();
+
+                var freeEmail = $"deleted_{user.Id}@inactive.local";
+                user.IsActive = false;
+                user.DeactivatedEmail = user.Email;
+                user.Email = freeEmail;
+                user.UserName = freeEmail;
+                user.NormalizedEmail = freeEmail.ToUpperInvariant();
+                user.NormalizedUserName = freeEmail.ToUpperInvariant();
+                user.PhoneNumber = null;
+                user.LockoutEnabled = true;
+                user.LockoutEnd = DateTimeOffset.MaxValue;
+                user.SecurityStamp = Guid.NewGuid().ToString();
+
+                await _context.SaveChangesAsync();
+            }
+
+            await transaction.CommitAsync();
+            return true;
         }
 
         /// <summary>

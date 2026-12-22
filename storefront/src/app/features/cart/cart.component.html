@@ -1,0 +1,156 @@
+<section class="wrap top">
+  <div class="rise">
+    <a routerLink="/shop" class="back">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+      Continue shopping
+    </a>
+    <h1 class="sec-title cart-h">Your cart @if (cart.count()) {<span class="hl">· {{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }}</span>}</h1>
+  </div>
+  <ol class="rise steps" aria-label="Checkout steps" style="animation-delay: 0.1s">
+    <li class="on"><span>1</span>Cart</li>
+    <li aria-hidden="true" class="bar"></li>
+    <li><span>2</span>Sign in</li>
+    <li aria-hidden="true" class="bar"></li>
+    <li><span>3</span>Delivery</li>
+    <li aria-hidden="true" class="bar"></li>
+    <li><span>4</span>Review</li>
+  </ol>
+</section>
+
+@if (!ready()) {
+  <section class="wrap"><div class="skeleton" style="height: 260px"></div></section>
+} @else if (!lines().length) {
+  <section class="wrap">
+    <div class="empty-state rise">
+      <h2>Your cart is empty</h2>
+      <p>Add products from {{ context.shop()!.storeName }} and they'll show up here.</p>
+      <a routerLink="/shop" class="btn btn-blue cta" style="margin-top: 16px">Start shopping</a>
+    </div>
+  </section>
+} @else {
+  <section class="wrap layout">
+    <div class="items">
+      <div class="rise where" style="animation-delay: 0.1s">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l1.5-5h13L20 10M4 10v10h16V10M4 10h16" /></svg>
+        <span>Ordering from <b>{{ context.shop()!.storeName }}, {{ context.branch()!.branchName }}</b>. Prices and stock are for this branch.</span>
+      </div>
+
+      @for (l of lines(); track key(l); let i = $index) {
+        <article class="rise row" [style.animation-delay]="0.15 + i * 0.05 + 's'">
+          <a class="row-img" [routerLink]="['/p', l.itemId]">
+            @if (l.imageUrl) {
+              <img [src]="l.imageUrl" [alt]="l.name" />
+            } @else {
+              <span class="d">{{ initial(l.name) }}</span>
+            }
+          </a>
+          <div class="row-main">
+            <a class="d row-name" [routerLink]="['/p', l.itemId]">{{ l.name }}</a>
+            <div class="row-sub">
+              @if (l.variantName) {
+                {{ l.variantName }}
+              }
+              @if (unitOf(l); as unit) {
+                @if (l.variantName) {
+                  ·
+                }
+                {{ unit }}
+              }
+            </div>
+            <div class="row-price">
+              {{ l.price | inr }} each
+              @if (l.mrp && l.mrp > l.price) {
+                <s>{{ l.mrp | inr }}</s>
+              }
+              @if (l.taxPercent) {
+                <span class="tax">&nbsp;· GST {{ l.taxPercent }}% {{ l.taxInclusive ? 'incl.' : 'extra' }}</span>
+              }
+            </div>
+            @if (l.stock <= 0) {
+              <div class="warn">Out of stock now. Please remove it to continue.</div>
+            } @else if (l.qty > l.stock) {
+              <div class="warn">Only {{ l.stock }} left. Please lower the quantity.</div>
+            } @else if (changed().has(key(l))) {
+              <div class="note">The shop has updated this price.</div>
+            }
+          </div>
+          <div class="row-end">
+            <div class="d row-total">{{ l.price * l.qty | inr }}</div>
+            <div class="stepper" role="group" [attr.aria-label]="'Quantity of ' + l.name">
+              <button type="button" aria-label="One less" (click)="setQty(l, l.qty - 1)">−</button>
+              <span aria-live="polite">{{ l.qty }}</span>
+              <button type="button" aria-label="One more" [disabled]="l.qty >= l.stock" (click)="setQty(l, l.qty + 1)">+</button>
+            </div>
+            <button type="button" class="remove" (click)="cart.remove(l.itemId, l.variantId)">Remove</button>
+          </div>
+        </article>
+      }
+    </div>
+
+    <!-- Summary -->
+    <aside class="rise summary" style="animation-delay: 0.2s">
+      <div class="card-box sum-box">
+        <div class="d sum-h">Order summary</div>
+        <dl>
+          <dt>MRP total ({{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }})</dt>
+          <dd>{{ cart.mrpTotal() | inr }}</dd>
+          @if (cart.savings()) {
+            <dt class="save">Discount</dt>
+            <dd class="save">−{{ cart.savings() | inr }}</dd>
+          }
+          <dt class="strong">Subtotal</dt>
+          <dd class="strong">{{ cart.subtotal() | inr }}</dd>
+          @if (cart.taxKnown()) {
+            @if (cart.taxAdded()) {
+              <dt>GST{{ taxRates().length === 1 ? ' ' + taxRates()[0] + '%' : '' }} <small>(added)</small></dt>
+              <dd>+{{ cart.taxAdded() | inr }}</dd>
+            }
+            @if (cart.taxIncluded()) {
+              <dt>GST{{ taxRates().length === 1 ? ' ' + taxRates()[0] + '%' : '' }} <small>(included)</small></dt>
+              <dd class="muted">{{ cart.taxIncluded() | inr }}</dd>
+            }
+            @if (!cart.taxAdded() && !cart.taxIncluded()) {
+              <dt>GST</dt>
+              <dd class="muted">{{ 0 | inr }}</dd>
+            }
+          }
+          <dt>Delivery</dt>
+          <dd class="muted">At checkout</dd>
+        </dl>
+        <div class="total">
+          <span class="d">Total</span>
+          <span class="d total-v">{{ cart.total() | inr }}</span>
+        </div>
+        @if (cart.savings()) {
+          <div class="saved">You save {{ cart.savings() | inr }} on this order</div>
+        }
+        @if (short()) {
+          <div class="warn box">Add {{ short() | inr }} more to reach the minimum order of {{ minOrder() | inr }}.</div>
+        }
+        @if (auth.session(); as s) {
+          <div class="who">
+            <span class="who-av" aria-hidden="true">{{ (s.fullName || 'C').charAt(0).toUpperCase() }}</span>
+            <span>Ordering as <b>{{ s.fullName || 'Customer' }}</b> · +91 {{ s.mobileNumber }}</span>
+          </div>
+        }
+        <button type="button" class="btn btn-blue continue" [disabled]="blocked() || short() > 0" (click)="continue()">
+          @if (auth.signedIn()) { Continue } @else { Sign in to continue }
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+        @if (blocked()) {
+          <p class="soon">Please fix the items marked above to continue.</p>
+        } @else if (!auth.signedIn()) {
+          <p class="soon">We'll send a code on WhatsApp to your number. No password needed.</p>
+        }
+      </div>
+
+      <div class="confirm">
+        <span class="c-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b1b3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10" /></svg></span>
+        <div>
+          <b>The shop confirms your order</b>
+          <p>After you place it, you'll see "Waiting for shop" until {{ context.shop()!.storeName }} accepts it. Then it shows "Confirmed".</p>
+        </div>
+      </div>
+    </aside>
+  </section>
+}

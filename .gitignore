@@ -25,6 +25,5 @@ TestResult*/
 # OS-specific
 .DS_Store
 Thumbs.db
-/accounting_backend/BillingManagementSystem.Infrastructure/Migrations
 /accounting_backend/BillingManagementSystem.Api/appsettings.json
 /local_print_service/publish

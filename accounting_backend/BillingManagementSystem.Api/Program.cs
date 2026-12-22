@@ -90,6 +90,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
 // JWT Authentication
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var secretKey = jwtSettings["SecretKey"] ?? throw new InvalidOperationException("JWT SecretKey is not configured");
+const string SessionRevokedReason = "SessionRevoked";
 
 builder.Services.AddAuthentication(options =>
 {
@@ -123,6 +124,25 @@ builder.Services.AddAuthentication(options =>
             }
             return Task.CompletedTask;
         },
+        OnTokenValidated = async context =>
+        {
+            // Tokens issued to a device (mobile app) are only valid while that device's
+            // session is active. A session ends when its refresh tokens are revoked:
+            // password change on another device, "log out device", or re-login.
+            // Tokens without a DeviceId claim (e.g. web) are not checked.
+            var deviceId = context.Principal?.FindFirst(JwtTokenService.DeviceIdClaim)?.Value;
+            if (string.IsNullOrEmpty(deviceId))
+                return;
+
+            var userId = context.Principal?.FindFirst("UserId")?.Value;
+            var db = context.HttpContext.RequestServices.GetRequiredService<ApplicationDbContext>();
+            var sessionActive = await db.RefreshTokens
+                .AsNoTracking()
+                .AnyAsync(rt => rt.UserId == userId && rt.DeviceId == deviceId && !rt.IsRevoked);
+
+            if (!sessionActive)
+                context.Fail(SessionRevokedReason);
+        },
         OnChallenge = context =>
         {
             // Skip the default logic
@@ -130,6 +150,18 @@ builder.Services.AddAuthentication(options =>
 
             context.Response.StatusCode = 401;
             context.Response.ContentType = "application/json";
+
+            if (context.AuthenticateFailure?.Message == SessionRevokedReason)
+            {
+                context.Response.Headers["Session-Revoked"] = "true";
+                return context.Response.WriteAsync(System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    error = "Unauthorized",
+                    code = "SESSION_REVOKED",
+                    message = "You have been logged out on this device. Please log in again.",
+                    statusCode = 401
+                }));
+            }
 
             var errorMessage = "Authentication failed. ";
             if (context.Error == "invalid_token")
