@@ -757,11 +757,7 @@ namespace BillingManagementSystem.Api.Controllers
                 {
                     BranchName = branch?.BranchName,
                     Address = string.Join(", ", parts),
-                    ReadyText = settings.PickupReadyMinutes is int m && m > 0
-                        ? "Ready in " + (m >= 60 && m % 60 == 0
-                            ? DeliveryRules.TimeText(m / 60, null, DeliveryTimeUnits.Hours)
-                            : DeliveryRules.TimeText(m, null, DeliveryTimeUnits.Minutes))
-                        : null
+                    ReadyText = DeliveryRules.PickupReadyText(settings.PickupReadyMinutes)
                 };
             }
 

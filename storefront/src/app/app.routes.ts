@@ -12,5 +12,6 @@ export const routes: Routes = [
   { path: 'cart', canMatch: [branchSite], loadComponent: () => import('./features/cart/cart.component').then((m) => m.CartComponent) },
   { path: 'login', canMatch: [branchSite], loadComponent: () => import('./features/login/login.component').then((m) => m.LoginComponent) },
   { path: 'checkout', canMatch: [branchSite], loadComponent: () => import('./features/checkout/delivery.component').then((m) => m.DeliveryComponent) },
+  { path: 'checkout/review', canMatch: [branchSite], loadComponent: () => import('./features/checkout/review.component').then((m) => m.ReviewComponent) },
   { path: '**', redirectTo: '' },
 ];
