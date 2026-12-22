@@ -210,6 +210,7 @@ jobs:
           echo "REL_PATH=${REL}" >> $GITHUB_ENV
           cd ${{ env.SRC }}
           dotnet sln BillingManagementSystem.sln remove _fonttest/_fonttest.csproj 2>/dev/null || true
+          rm -rf ${{ env.EF_PROJECT }}/Migrations
           dotnet publish ${{ env.PROJECT }} -c Release -o "${NEW}"
           cp ${{ env.SETTINGS }} "${NEW}/appsettings.json"
           [ -f "${NEW}/${{ env.DLL }}" ] || { echo "::error::Publish produced no ${{ env.DLL }}"; exit 1; }
