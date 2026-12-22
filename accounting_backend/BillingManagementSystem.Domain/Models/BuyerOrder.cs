@@ -50,6 +50,31 @@ namespace BillingManagementSystem.Domain.Models
         [Column(TypeName = "decimal(18,2)")]
         public decimal TotalAmount { get; set; }
 
+        /// <summary>GST added on top of the item prices (items priced without tax). Part of <see cref="TotalAmount"/>.</summary>
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal TaxAmount { get; set; } = 0;
+
+        /// <summary>GST already inside the item prices (tax-inclusive items). For the bill only; not added again.</summary>
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal TaxIncludedAmount { get; set; } = 0;
+
+        // How the order reaches the shopper
+        /// <summary><see cref="BuyerOrderFulfilment"/>: Delivery (to the address below) or Pickup (shopper collects at the branch).</summary>
+        [Required]
+        [MaxLength(20)]
+        public string Fulfilment { get; set; } = BuyerOrderFulfilment.Delivery;
+
+        /// <summary>Delivery orders: the delivery rule used (DeliveryAreas.Id).</summary>
+        public int? DeliveryAreaId { get; set; }
+
+        /// <summary>Delivery orders: LocalDelivery or Courier (<see cref="DeliveryMethods"/>).</summary>
+        [MaxLength(20)]
+        public string? DeliveryMethod { get; set; }
+
+        /// <summary>Promised time as shown to the shopper, e.g. "30–45 minutes", "2–3 days"; for pickup, "Ready in 2 hours".</summary>
+        [MaxLength(50)]
+        public string? DeliveryTimeText { get; set; }
+
         // Delivery address snapshot (copied at checkout so history is preserved)
         [MaxLength(200)]
         public string ReceiverName { get; set; } = string.Empty;
@@ -97,6 +122,12 @@ namespace BillingManagementSystem.Domain.Models
         public virtual ICollection<BuyerOrderItem> Items { get; set; } = new List<BuyerOrderItem>();
     }
 
+    public static class BuyerOrderFulfilment
+    {
+        public const string Delivery = "Delivery";
+        public const string Pickup = "Pickup";
+    }
+
     public class BuyerOrderItem
     {
         [Key]
@@ -124,6 +155,13 @@ namespace BillingManagementSystem.Domain.Models
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal LineTotal { get; set; }
+
+        /// <summary>GST rate of the line at order time (0 when the item has none).</summary>
+        [Column(TypeName = "decimal(5,2)")]
+        public decimal TaxPercent { get; set; } = 0;
+
+        /// <summary>True when <see cref="UnitPrice"/> already includes GST.</summary>
+        public bool TaxInclusive { get; set; } = false;
 
         public virtual BuyerOrder BuyerOrder { get; set; } = null!;
     }

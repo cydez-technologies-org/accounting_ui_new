@@ -186,7 +186,9 @@ namespace BillingManagementSystem.Api.Controllers
                     UnitLabel = i.UnitLabel,
                     UnitPrice = i.UnitPrice,
                     Quantity = i.Quantity,
-                    LineTotal = i.LineTotal
+                    LineTotal = i.LineTotal,
+                    TaxPercent = i.TaxPercent,
+                    TaxInclusive = i.TaxInclusive
                 }).ToList()
             });
         }
@@ -255,6 +257,11 @@ namespace BillingManagementSystem.Api.Controllers
                 DeliveryFee = order.DeliveryFee,
                 HandlingFee = order.HandlingFee,
                 TotalAmount = order.TotalAmount,
+                TaxAmount = order.TaxAmount,
+                TaxIncludedAmount = order.TaxIncludedAmount,
+                Fulfilment = order.Fulfilment,
+                DeliveryMethod = order.DeliveryMethod,
+                DeliveryTimeText = order.DeliveryTimeText,
                 StoreName = storeName,
                 BranchName = branchName,
                 StorePhoneNumber = storePhone,
@@ -273,7 +280,9 @@ namespace BillingManagementSystem.Api.Controllers
                     UnitLabel = i.UnitLabel,
                     UnitPrice = i.UnitPrice,
                     Quantity = i.Quantity,
-                    LineTotal = i.LineTotal
+                    LineTotal = i.LineTotal,
+                    TaxPercent = i.TaxPercent,
+                    TaxInclusive = i.TaxInclusive
                 }).ToList()
             });
         }
