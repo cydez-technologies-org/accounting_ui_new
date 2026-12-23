@@ -39,7 +39,7 @@ namespace BillingManagementSystem.Api.Controllers
             var query = context.OnlineCatalogItems
                 .Where(c => c.StoreId == storeId && c.BranchId == branchId)
                 .Include(c => c.Item)
-                .Include(c => c.Category)
+                .Include(c => c.Item!.Category)
                 .Include(c => c.Images)
                 .Include(c => c.Highlights)
                 .Include(c => c.Variants!)
@@ -47,7 +47,7 @@ namespace BillingManagementSystem.Api.Controllers
                 .AsQueryable();
 
             if (categoryId.HasValue)
-                query = query.Where(c => c.CategoryId == categoryId.Value);
+                query = query.Where(c => c.Item!.CategoryId == categoryId.Value);
 
             var items = await query.OrderBy(c => c.DisplayOrder).ToListAsync();
 
@@ -55,8 +55,8 @@ namespace BillingManagementSystem.Api.Controllers
             {
                 Id = c.Id,
                 ItemId = c.ItemId,
-                CategoryId = c.CategoryId,
-                CategoryName = c.Category?.CategoryName ?? "",
+                CategoryId = CategoryIdOf(c),
+                CategoryName = CategoryNameOf(c),
                 ItemName = c.Item?.ItemName ?? "",
                 OnlineName = c.OnlineName,
                 ShortDescription = c.ShortDescription,
@@ -113,7 +113,7 @@ namespace BillingManagementSystem.Api.Controllers
             var c = await context.OnlineCatalogItems
                 .Where(x => x.Id == id && x.StoreId == storeId)
                 .Include(x => x.Item)
-                .Include(x => x.Category)
+                .Include(x => x.Item!.Category)
                 .Include(x => x.Images)
                 .Include(x => x.Highlights)
                 .Include(x => x.Variants!)
@@ -127,8 +127,8 @@ namespace BillingManagementSystem.Api.Controllers
             {
                 Id = c.Id,
                 ItemId = c.ItemId,
-                CategoryId = c.CategoryId,
-                CategoryName = c.Category?.CategoryName ?? "",
+                CategoryId = CategoryIdOf(c),
+                CategoryName = CategoryNameOf(c),
                 ItemName = c.Item?.ItemName ?? "",
                 OnlineName = c.OnlineName,
                 ShortDescription = c.ShortDescription,
@@ -471,7 +471,7 @@ namespace BillingManagementSystem.Api.Controllers
         {
             var categories = await context.OnlineCatalogItems
                 .Where(c => c.BranchId == branchId && c.IsAvailable && c.Item != null && c.Item.IsActive)
-                .GroupBy(c => new { c.CategoryId, c.Category!.CategoryName })
+                .GroupBy(c => new { c.Item!.CategoryId, c.Item.Category!.CategoryName })
                 .Select(g => new PublicCategoryDto
                 {
                     CategoryId = g.Key.CategoryId,
@@ -480,6 +480,9 @@ namespace BillingManagementSystem.Api.Controllers
                 })
                 .OrderBy(c => c.CategoryName)
                 .ToListAsync();
+
+            foreach (var category in categories)
+                category.CategoryName = CategoryText(category.CategoryName);
 
             return Ok(categories);
         }
@@ -503,14 +506,14 @@ namespace BillingManagementSystem.Api.Controllers
             var query = context.OnlineCatalogItems
                 .Where(c => c.BranchId == branchId && c.IsAvailable && c.Item != null && c.Item.IsActive)
                 .Include(c => c.Item)
-                .Include(c => c.Category)
+                .Include(c => c.Item!.Category)
                 .Include(c => c.Images)
                 .Include(c => c.Variants!)
                     .ThenInclude(v => v.ItemVariant)
                 .AsQueryable();
 
             if (categoryId.HasValue)
-                query = query.Where(c => c.CategoryId == categoryId.Value);
+                query = query.Where(c => c.Item!.CategoryId == categoryId.Value);
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -523,14 +526,14 @@ namespace BillingManagementSystem.Api.Controllers
             var totalItems = await query.CountAsync();
 
             var items = await query
-                .OrderBy(c => c.Category!.CategoryName)
+                .OrderBy(c => c.Item!.Category!.CategoryName)
                 .ThenBy(c => c.DisplayOrder)
                 .ThenBy(c => c.Id)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
 
-            var grouped = items.GroupBy(c => new { c.CategoryId, CategoryName = c.Category?.CategoryName ?? "" })
+            var grouped = items.GroupBy(c => new { CategoryId = CategoryIdOf(c), CategoryName = CategoryNameOf(c) })
                 .Select(g => new
                 {
                     categoryId = g.Key.CategoryId,
@@ -600,7 +603,7 @@ namespace BillingManagementSystem.Api.Controllers
             var query = context.OnlineCatalogItems
                 .Where(c => c.BranchId == branchId && c.IsAvailable && c.Item != null && c.Item.IsActive)
                 .Include(c => c.Item)
-                .Include(c => c.Category)
+                .Include(c => c.Item!.Category)
                 .Include(c => c.Images)
                 .Include(c => c.Variants!)
                     .ThenInclude(v => v.ItemVariant)
@@ -610,12 +613,12 @@ namespace BillingManagementSystem.Api.Controllers
                     (c.Description ?? "").ToLower().Contains(queryLower));
 
             if (categoryId.HasValue)
-                query = query.Where(c => c.CategoryId == categoryId.Value);
+                query = query.Where(c => c.Item!.CategoryId == categoryId.Value);
 
             var totalItems = await query.CountAsync();
 
             var items = await query
-                .OrderBy(c => c.Category!.CategoryName)
+                .OrderBy(c => c.Item!.Category!.CategoryName)
                 .ThenBy(c => c.DisplayOrder)
                 .ThenBy(c => c.Id)
                 .Skip((page - 1) * pageSize)
@@ -632,8 +635,8 @@ namespace BillingManagementSystem.Api.Controllers
                 return new
                 {
                     id = c.Id,
-                    categoryId = c.CategoryId,
-                    categoryName = c.Category?.CategoryName ?? "",
+                    categoryId = CategoryIdOf(c),
+                    categoryName = CategoryNameOf(c),
                     name = c.OnlineName ?? c.Item?.ItemName ?? "",
                     shortDescription = c.ShortDescription,
                     price,
@@ -672,6 +675,18 @@ namespace BillingManagementSystem.Api.Controllers
         /// </summary>
         private static IEnumerable<OnlineCatalogItemVariant> LiveVariants(OnlineCatalogItem c) =>
             StorefrontPricing.LiveVariants(c);
+
+        /// <summary>
+        /// A catalog entry's category is the item's current category in the item master. The
+        /// entry's own CategoryId is only a copy taken when it was added, and goes stale when
+        /// the item is moved to another category.
+        /// </summary>
+        private static int CategoryIdOf(OnlineCatalogItem c) => c.Item?.CategoryId ?? c.CategoryId;
+
+        private static string CategoryNameOf(OnlineCatalogItem c) => CategoryText(c.Item?.Category?.CategoryName);
+
+        /// <summary>Some category names are saved HTML-escaped ("TEA &amp;amp; COFFEE"); show them as typed.</summary>
+        private static string CategoryText(string? name) => System.Net.WebUtility.HtmlDecode(name ?? "").Trim();
 
         /// <summary>
         /// Price shown in the public lists. An item sold in variants shows its cheapest available
