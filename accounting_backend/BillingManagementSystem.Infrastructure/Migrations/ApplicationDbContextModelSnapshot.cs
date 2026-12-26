@@ -3080,6 +3080,9 @@ namespace BillingManagementSystem.Infrastructure.Migrations
                     b.Property<bool>("CashDiscount")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("CashDiscountInGenerateBill")
+                        .HasColumnType("bit");
+
                     b.Property<int>("CashReceiptPrintCount")
                         .HasColumnType("int");
 
