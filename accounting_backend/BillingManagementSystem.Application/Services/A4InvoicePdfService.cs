@@ -659,6 +659,9 @@ namespace BillingManagementSystem.Application.Services
 
                                 if (template?.ShowOldBalanceAmount ?? true)
                                     col.Item().AlignRight().Text($"{T("Old Balance Amount", lang)} : {Amt(oldBalance):N2}").FontSize(10);
+                                // Service charge is already included in Total (Current Bill Amount); shown for reference
+                                if (sale.ServiceCharge > 0m)
+                                    col.Item().AlignRight().Text($"{T("Service Charge", lang)} : {sale.ServiceCharge:N2}").FontSize(10);
                                 if (template?.ShowCurrentBillAmount ?? true)
                                     col.Item().AlignRight().Text($"{T("Current Bill Amount", lang)} : {Amt(currentBill):N2}").FontSize(10);
                                 if (template?.ShowTotalAmount ?? true)
@@ -1472,6 +1475,7 @@ namespace BillingManagementSystem.Application.Services
             ["Total Tax"] = "إجمالي الضريبة",
             ["TnC"] = "الشروط والأحكام",
             ["Old Balance Amount"] = "الرصيد السابق",
+            ["Service Charge"] = "رسوم الخدمة",
             ["Current Bill Amount"] = "الفاتورة الحالية",
             ["Total Amount"] = "الإجمالي",
             ["Paid Amount"] = "المدفوع",
