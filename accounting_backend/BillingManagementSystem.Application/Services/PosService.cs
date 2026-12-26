@@ -29,6 +29,7 @@ namespace BillingManagementSystem.Application.Services
         private const string BANK_ACCOUNT_GROUP = "Bank";
         private const string CURRENT_ASSET_GROUP = "Current Asset";
         private const string INDIRECT_EXPENSES_GROUP = "Indirect Expenses";
+        private const string INDIRECT_INCOME_GROUP = "Indirect Income";
 
         /// <summary>
         /// Checks if the payment method is a split payment.
@@ -479,6 +480,11 @@ namespace BillingManagementSystem.Application.Services
                 invoiceDiscountAmount = Math.Round(recalcSubtotal * (invoiceItemsDiscountPercent / 100m), 2);
                 recalcTotal = Math.Round(recalcTotal - invoiceDiscountAmount, 2);
             }
+
+            // Service charge is part of Total for sales saved since it was added to the total.
+            // Older bills stored it for display only, so add it only when the saved Total includes it.
+            if (sale.ServiceCharge > 0m && (sale.Total ?? 0m) - recalcTotal >= sale.ServiceCharge - 0.01m)
+                recalcTotal = Math.Round(recalcTotal + sale.ServiceCharge, 2);
 
             // Calculate total savings
             var totalSavings = items.Sum(i => i.Savings);
@@ -1281,6 +1287,13 @@ namespace BillingManagementSystem.Application.Services
                 computedTotal = RoundCurrency(computedTotal - itemsDiscountAmount);
             }
 
+            // Service charge is added after the discounts (it is not discounted) and is part of Total.
+            // When the client omits it, the saved service charge is kept.
+            decimal serviceCharge = sale.ServiceCharge.HasValue
+                ? RoundCurrency(Math.Max(0m, sale.ServiceCharge.Value))
+                : existingHeader.ServiceCharge;
+            computedTotal = RoundCurrency(computedTotal + serviceCharge);
+
             // Validate split payment total
             if (IsSplitPayment(sale.PaymentMethod))
             {
@@ -1442,8 +1455,7 @@ namespace BillingManagementSystem.Application.Services
             existingHeader.VehicleNumber = sale.VehicleNumber;
             existingHeader.DeliveryLocation = sale.DeliveryLocation;
             existingHeader.DeliveryDate = sale.DeliveryDate;
-            if (sale.ServiceCharge.HasValue)
-                existingHeader.ServiceCharge = RoundCurrency(Math.Max(0m, sale.ServiceCharge.Value));
+            existingHeader.ServiceCharge = serviceCharge;
             existingHeader.UpdatedByUserId = _tenantService.GetCurrentUserId();
             existingHeader.UpdatedAt = DateTimeHelper.Now(_tenantService.GetCountryCode());
             existingHeader.SalesItems = salesItems;
@@ -1935,6 +1947,10 @@ namespace BillingManagementSystem.Application.Services
                     computedTotal = RoundCurrency(computedTotal - itemsDiscountAmount);
                 }
 
+                // Service charge is added after the discounts (it is not discounted) and is part of Total
+                decimal serviceCharge = RoundCurrency(Math.Max(0m, sale.ServiceCharge ?? 0m));
+                computedTotal = RoundCurrency(computedTotal + serviceCharge);
+
                 // Post-calc validations that depend on totals (for split payments)
                 if (IsSplitPayment(sale.PaymentMethod))
                 {
@@ -2208,7 +2224,7 @@ namespace BillingManagementSystem.Application.Services
                     VehicleNumber = sale.VehicleNumber,
                     DeliveryLocation = sale.DeliveryLocation,
                     DeliveryDate = sale.DeliveryDate,
-                    ServiceCharge = RoundCurrency(Math.Max(0m, sale.ServiceCharge ?? 0m)),
+                    ServiceCharge = serviceCharge,
                     IceProductionRack = sale.IceProductionRack != null && sale.IceProductionRack.Count > 0
                         ? string.Join(",", sale.IceProductionRack)
                         : null,
@@ -2991,9 +3007,48 @@ namespace BillingManagementSystem.Application.Services
             if (subtotalAmount < 0m)
                 subtotalAmount = 0m;
 
+            // Service charge is included in Total; it is credited to its own income ledger, not to Sales
+            var serviceChargeAmount = Math.Max(0m, salesHeader.ServiceCharge);
+
             var hasTax = taxAmountTotal > 0m && (cgstLedger != null || sgstLedger != null || igstLedger != null);
-            var salesCreditAmount = hasTax ? subtotalAmount : (totalAmount + invoiceDiscountAmount);
-            
+            var salesCreditAmount = hasTax ? subtotalAmount : (totalAmount - serviceChargeAmount + invoiceDiscountAmount);
+
+            // Get or create Service Charge ledger if the sale has a service charge
+            BillingManagementSystem.Domain.Models.Ledger? serviceChargeLedger = null;
+            if (serviceChargeAmount > 0m)
+            {
+                var indirectIncomeGroup = await _db.AccountGroups
+                    .FirstOrDefaultAsync(ag => ag.GroupName == INDIRECT_INCOME_GROUP && ag.StoreId == null);
+
+                if (indirectIncomeGroup != null)
+                {
+                    serviceChargeLedger = await _db.Ledgers
+                        .Where(l => l.Title == "Service Charge" && l.AccountGroup != null &&
+                               l.AccountGroup.GroupName == INDIRECT_INCOME_GROUP &&
+                               l.AccountGroup.StoreId == null && l.StoreId == storeId && l.BranchId == branchId)
+                        .FirstOrDefaultAsync();
+
+                    if (serviceChargeLedger == null)
+                    {
+                        var serviceChargeLedgerCode = await GenerateLedgerCodeAsync(storeId);
+                        serviceChargeLedger = new BillingManagementSystem.Domain.Models.Ledger
+                        {
+                            LedgerCode = serviceChargeLedgerCode,
+                            StoreId = storeId,
+                            BranchId = branchId,
+                            Title = "Service Charge",
+                            AccountGroupId = indirectIncomeGroup.Id
+                        };
+                        _db.Ledgers.Add(serviceChargeLedger);
+                        await _db.SaveChangesAsync();
+                    }
+                }
+
+                // No ledger available: credit the service charge to Sales so the entry still balances
+                if (serviceChargeLedger == null)
+                    salesCreditAmount += serviceChargeAmount;
+            }
+
             // Get or create Discount Allowed ledger if there's invoice discount
             BillingManagementSystem.Domain.Models.Ledger? discountAllowedLedger = null;
             if (invoiceDiscountAmount > 0m)
@@ -3157,6 +3212,18 @@ namespace BillingManagementSystem.Application.Services
                 CreditAmount = salesCreditAmount,
                 Narration = $"Sale {salesHeader.BillNo}"
             });
+
+            // Add credit detail (Service Charge)
+            if (serviceChargeAmount > 0m && serviceChargeLedger != null)
+            {
+                journalEntry.Details.Add(new BillingManagementSystem.Domain.Models.JournalEntryDetail
+                {
+                    LedgerId = serviceChargeLedger.Id,
+                    DebitAmount = 0,
+                    CreditAmount = serviceChargeAmount,
+                    Narration = $"Service Charge {salesHeader.BillNo}"
+                });
+            }
 
             // Add credit entries for tax ledgers (CGST/SGST or IGST)
             // Determine payment method for narration
@@ -3330,6 +3397,9 @@ namespace BillingManagementSystem.Application.Services
                 
                 // Expense groups (for discount allowed)
                 ("GRP015", "Indirect Expenses", 4, BillingManagementSystem.Domain.Enums.AccountGroupCategory.Expense),
+
+                // Income group (for service charge collected on sales)
+                ("GRP016", INDIRECT_INCOME_GROUP, 8, BillingManagementSystem.Domain.Enums.AccountGroupCategory.Income),
             };
 
             foreach (var (code, name, baseGroupId, category) in requiredGroups)

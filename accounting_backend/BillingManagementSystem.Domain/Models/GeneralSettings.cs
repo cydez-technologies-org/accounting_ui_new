@@ -92,6 +92,8 @@ namespace BillingManagementSystem.Domain.Models
 
         public bool ServiceCharge { get; set; } = false;
 
+        public bool CashDiscountInGenerateBill { get; set; } = false;
+
         // "English", "Arabic" or "English And Arabic"
         [MaxLength(20)]
         public string InvoiceLanguage { get; set; } = "English";

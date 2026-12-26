@@ -62,7 +62,8 @@ namespace BillingManagementSystem.Api.Controllers
                     transportDetailsMode = settings?.TransportDetailsMode ?? false,
                     billAmountRoundOff = settings?.BillAmountRoundOff ?? false,
                     iceProductionMode = settings?.IceProductionMode ?? false,
-                    serviceCharge = settings?.ServiceCharge ?? false
+                    serviceCharge = settings?.ServiceCharge ?? false,
+                    cashDiscountInGenerateBill = settings?.CashDiscountInGenerateBill ?? false
                 };
             }).ToList();
 
@@ -99,6 +100,7 @@ namespace BillingManagementSystem.Api.Controllers
                     settings.BillAmountRoundOff = dto.BillAmountRoundOff;
                     settings.IceProductionMode = dto.IceProductionMode;
                     settings.ServiceCharge = dto.ServiceCharge ?? settings.ServiceCharge;
+                    settings.CashDiscountInGenerateBill = dto.CashDiscountInGenerateBill ?? settings.CashDiscountInGenerateBill;
                     settings.UpdatedAt = DateTimeHelper.Now(_tenantService.GetCountryCode());
                 }
                 else
@@ -117,6 +119,7 @@ namespace BillingManagementSystem.Api.Controllers
                         BillAmountRoundOff = dto.BillAmountRoundOff,
                         IceProductionMode = dto.IceProductionMode,
                         ServiceCharge = dto.ServiceCharge ?? false,
+                        CashDiscountInGenerateBill = dto.CashDiscountInGenerateBill ?? false,
                         CreatedAt = DateTimeHelper.Now(_tenantService.GetCountryCode()),
                         UpdatedAt = DateTimeHelper.Now(_tenantService.GetCountryCode())
                     };
@@ -147,7 +150,8 @@ namespace BillingManagementSystem.Api.Controllers
                 transportDetailsMode = s.TransportDetailsMode,
                 billAmountRoundOff = s.BillAmountRoundOff,
                 iceProductionMode = s.IceProductionMode,
-                serviceCharge = s.ServiceCharge
+                serviceCharge = s.ServiceCharge,
+                cashDiscountInGenerateBill = s.CashDiscountInGenerateBill
             }).ToList();
 
             return Ok(new { message = "POS sale settings updated successfully", data = result });
@@ -168,5 +172,6 @@ namespace BillingManagementSystem.Api.Controllers
         public bool IceProductionMode { get; set; } = false;
         // Nullable so older clients that don't send it don't reset the saved value
         public bool? ServiceCharge { get; set; }
+        public bool? CashDiscountInGenerateBill { get; set; }
     }
 }
