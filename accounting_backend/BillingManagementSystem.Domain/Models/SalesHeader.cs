@@ -22,7 +22,7 @@ namespace BillingManagementSystem.Domain.Models
         [Column(TypeName = "decimal(18,2)")]
         public decimal DeliveryCharge { get; set; } = 0; // Optional delivery charge included in Total
         [Column(TypeName = "decimal(18,2)")]
-        public decimal ServiceCharge { get; set; } = 0; // Optional service charge (stored for display; not added to Total)
+        public decimal ServiceCharge { get; set; } = 0; // Optional service charge, added to Total after discounts (bills saved before 2026-12-26 stored it for display only)
         [MaxLength(10)]
         public string? TaxType { get; set; } // "GST", "IGST" or "VAT"
         public decimal? CgstAmount { get; set; }
