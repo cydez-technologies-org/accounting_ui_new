@@ -478,13 +478,13 @@ namespace BillingManagementSystem.Api.Controllers
                     CategoryName = g.Key.CategoryName,
                     ItemCount = g.Count()
                 })
-                .OrderBy(c => c.CategoryName)
                 .ToListAsync();
 
+            // Sort after decoding, so "TEA &amp; COFFEE" sorts as "TEA & COFFEE".
             foreach (var category in categories)
                 category.CategoryName = CategoryText(category.CategoryName);
 
-            return Ok(categories);
+            return Ok(categories.OrderBy(c => c.CategoryName, StringComparer.OrdinalIgnoreCase).ToList());
         }
 
         /// <summary>

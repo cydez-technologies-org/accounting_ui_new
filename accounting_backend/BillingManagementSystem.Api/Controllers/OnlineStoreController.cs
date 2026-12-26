@@ -516,7 +516,10 @@ namespace BillingManagementSystem.Api.Controllers
                 BannerImageUrl = x.oss.BannerImageUrl,
                 MinimumOrderAmount = x.oss.MinimumOrderAmount,
                 AcceptCOD = x.oss.AcceptCOD,
-                AcceptOnlinePayment = x.oss.AcceptOnlinePayment,
+                // The switch alone isn't enough: the branch needs its own Razorpay account or the store's default.
+                AcceptOnlinePayment = x.oss.AcceptOnlinePayment
+                    && context.PaymentGatewayAccounts.Any(a => a.IsActive && a.StoreId == x.store.Id
+                        && (a.BranchId == x.branch.Id || a.BranchId == null)),
                 StoreOpenTime = x.oss.StoreOpenTime,
                 StoreCloseTime = x.oss.StoreCloseTime,
                 EstimatedDeliveryMinutes = x.oss.EstimatedDeliveryMinutes
