@@ -18,7 +18,7 @@ namespace BillingManagementSystem.Api.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize(Roles = "Buyer")]
-    public class StorefrontCheckoutController(ApplicationDbContext context) : ControllerBase
+    public class StorefrontCheckoutController(ApplicationDbContext context, ShopPaymentAccounts payments) : ControllerBase
     {
         private string? GetBuyerUserId() =>
             User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirst("sub")?.Value;
@@ -56,7 +56,8 @@ namespace BillingManagementSystem.Api.Controllers
                 Fulfilment = fulfilment,
                 MinimumOrderAmount = settings.MinimumOrderAmount,
                 AcceptCOD = settings.AcceptCOD,
-                AcceptOnlinePayment = settings.AcceptOnlinePayment,
+                // The switch alone isn't enough: the branch also needs a connected Razorpay account.
+                AcceptOnlinePayment = settings.AcceptOnlinePayment && await payments.CanTakeOnlinePaymentAsync(dto.BranchId),
             };
 
             await PriceLinesAsync(dto, quote);

@@ -28,6 +28,9 @@ namespace BillingManagementSystem.Api.Extensions
 
             // Storefront website addresses (host → store/branch), cached in memory
             services.AddScoped<BillingManagementSystem.Api.Services.StorefrontDomainService>();
+            services.AddSingleton<BillingManagementSystem.Api.Services.PaymentSecretProtector>();
+            services.AddScoped<BillingManagementSystem.Api.Services.ShopRazorpayClient>();
+            services.AddScoped<BillingManagementSystem.Api.Services.ShopPaymentAccounts>();
 
             services.AddScoped<IExecutiveRepository, ExecutiveRepository>();
             services.AddScoped<ISalesmanRepository, SalesmanRepository>();
