@@ -71,6 +71,7 @@ dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 12px; font-
 .total-v { font-size: 34px; font-weight: 800; letter-spacing: -0.8px; }
 .saved { margin-top: -6px; padding: 10px 14px; border-radius: 14px; background: var(--soft); color: var(--blue); font-size: 14px; font-weight: 700; text-align: center; }
 .place { width: 100%; height: 60px; font-size: 17px; }
+.pay-err { margin: 0; padding: 10px 14px; border-radius: 12px; background: #fff4ed; color: var(--danger); font-size: 14px; font-weight: 600; line-height: 1.5; }
 .soon { margin: 0; font-size: 13px; line-height: 1.55; color: var(--muted); text-align: center; a { font-weight: 700; color: var(--blue); } }
 .confirm { display: flex; gap: 14px; padding: 20px 22px; border-radius: 24px; background: var(--navy); color: #fff;
   b { font-size: 15px; }

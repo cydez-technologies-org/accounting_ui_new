@@ -6,13 +6,15 @@ import { AuthService } from '../../core/auth/auth.service';
 import { CartService, lineKey } from '../../core/cart/cart.service';
 import { InrPipe, initialOf } from '../../core/catalog/format';
 import { CheckoutService } from '../../core/checkout/checkout.service';
-import { BuyerAddress, CheckoutQuote, QuoteLine } from '../../core/checkout/checkout.models';
+import { openRazorpay } from '../../core/checkout/razorpay';
+import { BuyerAddress, CheckoutQuote, PayStart, QuoteLine, QuoteRequest } from '../../core/checkout/checkout.models';
 import { ShopContextService } from '../../core/shop/shop-context.service';
 
 /**
  * `/checkout/review`: step 4. The server prices the cart with the chosen delivery or pickup
  * (`POST /api/StorefrontCheckout/quote`) and the shopper checks everything before ordering.
- * Placing the order waits for the payment decision (`orderingOpen`).
+ * Placing the order opens Razorpay on the shop's own account; the order exists once the server has
+ * confirmed the payment (`/order/:reference`).
  */
 @Component({
   selector: 'app-review',
@@ -29,8 +31,11 @@ export class ReviewComponent {
   private readonly router = inject(Router);
   private readonly branchId = this.context.branch()!.branchId;
 
-  /** Turn on once payment for online orders is decided and the place-order endpoint exists. */
-  protected readonly orderingOpen = false;
+  /** Orders are paid online, so the shop needs a connected Razorpay account with online payment switched on. */
+  protected readonly orderingOpen = computed(() => !!this.quote()?.acceptOnlinePayment);
+  /** From tapping the button until the payment window has closed and the result is known. */
+  protected readonly paying = signal(false);
+  protected readonly payError = signal<string | null>(null);
 
   protected readonly quote = signal<CheckoutQuote | null>(null);
   protected readonly loading = signal(true);
@@ -62,22 +67,17 @@ export class ReviewComponent {
       }
       this.note = this.checkout.note(this.branchId);
       this.load();
+      this.resumePayment();
     });
   }
 
   protected load(): void {
-    const choice = this.checkout.choice(this.branchId);
-    if (!choice) return;
+    const request = this.request();
+    if (!request) return;
     this.loading.set(true);
     this.error.set(null);
     this.checkout
-      .quote({
-        branchId: this.branchId,
-        fulfilment: choice.mode === 'pickup' ? 'Pickup' : 'Delivery',
-        addressId: choice.mode === 'delivery' ? choice.addressId : null,
-        deliveryAreaId: choice.mode === 'delivery' ? choice.ruleId : null,
-        lines: this.cart.lines().map((l) => ({ catalogItemId: l.itemId, variantId: l.variantId, quantity: l.qty })),
-      })
+      .quote(request)
       .subscribe({
         next: (q) => {
           this.quote.set(q);
@@ -96,9 +96,82 @@ export class ReviewComponent {
   }
 
   protected placeOrder(): void {
-    if (!this.orderingOpen || !this.quote()?.isValid) return;
+    const q = this.quote();
+    const request = this.request();
+    if (!request || !q?.isValid || !this.orderingOpen() || this.paying()) return;
     this.saveNote();
-    // Next: POST the order, then go to its status page.
+    this.paying.set(true);
+    this.payError.set(null);
+    this.checkout.pay({ ...request, expectedTotal: q.totalAmount, note: this.note.trim() || null }).subscribe({
+      next: (start) => void this.openPayment(start),
+      error: (e: unknown) => {
+        this.paying.set(false);
+        const body = e instanceof HttpErrorResponse ? e.error : null;
+        if (body?.quote) {
+          this.quote.set(body.quote);
+          this.syncCart(body.quote);
+        }
+        this.payError.set(typeof body?.message === 'string' ? body.message : "Couldn't start the payment. You have not been charged. Please try again.");
+      },
+    });
+  }
+
+  private async openPayment(start: PayStart): Promise<void> {
+    this.checkout.savePendingPayment(this.branchId, start.reference);
+    if (start.alreadyPaid) {
+      this.showOrder(start.reference);
+      return;
+    }
+    try {
+      if ((await openRazorpay(start)) === 'paid') {
+        this.showOrder(start.reference);
+        return;
+      }
+    } catch {
+      this.paying.set(false);
+      this.payError.set("Couldn't open the payment window. Check your internet connection and try again.");
+      return;
+    }
+    // Closed: the shopper may still have paid in their UPI app just before.
+    this.checkout.payStatus(start.reference).subscribe({
+      next: (s) => {
+        if (s.status === 'Paid') {
+          this.showOrder(start.reference);
+          return;
+        }
+        this.paying.set(false);
+        this.payError.set('Payment not completed. If you have already paid, wait a moment and tap the button again: you will not be charged twice for this order.');
+      },
+      error: () => this.showOrder(start.reference),
+    });
+  }
+
+  /** Back on this page after paying in another app or reloading: go to the order if the payment went through. */
+  private resumePayment(): void {
+    const reference = this.checkout.pendingPayment(this.branchId);
+    if (!reference) return;
+    this.checkout.payStatus(reference).subscribe({
+      next: (s) => {
+        if (s.status === 'Paid') this.showOrder(reference);
+      },
+      error: () => undefined,
+    });
+  }
+
+  private showOrder(reference: string): void {
+    void this.router.navigate(['/order', reference], { replaceUrl: true });
+  }
+
+  private request(): QuoteRequest | null {
+    const choice = this.checkout.choice(this.branchId);
+    if (!choice) return null;
+    return {
+      branchId: this.branchId,
+      fulfilment: choice.mode === 'pickup' ? 'Pickup' : 'Delivery',
+      addressId: choice.mode === 'delivery' ? choice.addressId : null,
+      deliveryAreaId: choice.mode === 'delivery' ? choice.ruleId : null,
+      lines: this.cart.lines().map((l) => ({ catalogItemId: l.itemId, variantId: l.variantId, quantity: l.qty })),
+    };
   }
 
   /** The website's own label for the variant ("Option 2" when the shop named every variant the same). */

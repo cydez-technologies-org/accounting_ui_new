@@ -113,6 +113,7 @@ namespace BillingManagementSystem.Infrastructure
         public DbSet<DeliveryArea> DeliveryAreas { get; set; }
         public DbSet<StorefrontDomain> StorefrontDomains { get; set; }
         public DbSet<PaymentGatewayAccount> PaymentGatewayAccounts { get; set; }
+        public DbSet<StorefrontPayment> StorefrontPayments { get; set; }
         public DbSet<OnlineCatalogItem> OnlineCatalogItems { get; set; }
         public DbSet<OnlineCatalogItemImage> OnlineCatalogItemImages { get; set; }
         public DbSet<OnlineCatalogItemHighlight> OnlineCatalogItemHighlights { get; set; }
@@ -678,6 +679,15 @@ namespace BillingManagementSystem.Infrastructure
                 e.HasIndex(a => a.WebhookToken);
                 e.HasOne(a => a.Store).WithMany().HasForeignKey(a => a.StoreId).OnDelete(DeleteBehavior.Cascade);
                 e.HasOne(a => a.Branch).WithMany().HasForeignKey(a => a.BranchId).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // StorefrontPayment - a website order waiting for, or paid by, online payment
+            modelBuilder.Entity<StorefrontPayment>(e =>
+            {
+                e.HasIndex(p => p.Reference).IsUnique();
+                e.HasIndex(p => p.RazorpayOrderId).IsUnique();
+                e.HasIndex(p => new { p.Status, p.NextCheckAt });
+                e.HasIndex(p => p.BuyerUserId);
             });
 
             base.OnModelCreating(modelBuilder);

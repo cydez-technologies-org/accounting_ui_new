@@ -31,6 +31,7 @@ namespace BillingManagementSystem.Api.Extensions
             services.AddSingleton<BillingManagementSystem.Api.Services.PaymentSecretProtector>();
             services.AddScoped<BillingManagementSystem.Api.Services.ShopRazorpayClient>();
             services.AddScoped<BillingManagementSystem.Api.Services.ShopPaymentAccounts>();
+            services.AddScoped<BillingManagementSystem.Api.Services.StorefrontPaymentService>();
 
             services.AddScoped<IExecutiveRepository, ExecutiveRepository>();
             services.AddScoped<ISalesmanRepository, SalesmanRepository>();

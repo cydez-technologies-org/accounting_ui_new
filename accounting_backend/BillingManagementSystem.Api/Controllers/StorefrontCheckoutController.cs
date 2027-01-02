@@ -18,7 +18,10 @@ namespace BillingManagementSystem.Api.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize(Roles = "Buyer")]
-    public class StorefrontCheckoutController(ApplicationDbContext context, ShopPaymentAccounts payments) : ControllerBase
+    public class StorefrontCheckoutController(
+        ApplicationDbContext context,
+        ShopPaymentAccounts payments,
+        StorefrontPaymentService storefrontPayments) : ControllerBase
     {
         private string? GetBuyerUserId() =>
             User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirst("sub")?.Value;
@@ -38,10 +41,189 @@ namespace BillingManagementSystem.Api.Controllers
             if (string.IsNullOrWhiteSpace(buyerUserId))
                 return Unauthorized(new { Message = "Buyer context not found in token." });
 
+            var (quote, error) = await BuildQuoteAsync(dto, buyerUserId);
+            return error ?? Ok(quote);
+        }
+
+        /// <summary>
+        /// Place order: checks everything again and starts the payment on the shop's Razorpay account.
+        /// The order is created only when the payment is confirmed. 409 with the new quote when something
+        /// changed since the shopper's screen was loaded; nothing is charged then.
+        /// </summary>
+        [HttpPost("pay")]
+        public async Task<IActionResult> Pay([FromBody] StorefrontPayRequestDto dto, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var buyerUserId = GetBuyerUserId();
+            if (string.IsNullOrWhiteSpace(buyerUserId))
+                return Unauthorized(new { Message = "Buyer context not found in token." });
+
+            var (quote, error) = await BuildQuoteAsync(dto, buyerUserId);
+            if (error != null) return error;
+            if (!quote!.IsValid)
+                return Conflict(new { Message = "Something in your order changed. Please check it and try again.", Quote = quote });
+            if (quote.TotalAmount != dto.ExpectedTotal)
+                return Conflict(new { Message = $"The total is now ₹{quote.TotalAmount:0.##}. Please check your order and try again.", Quote = quote });
+            if (!quote.AcceptOnlinePayment)
+                return Conflict(new { Message = "This shop can't take online payments right now.", Quote = quote });
+            if (quote.TotalAmount < 1)
+                return BadRequest(new { Message = "The order must be at least ₹1 to pay online." });
+
+            var account = await payments.UsableAccountAsync(dto.BranchId, ct);
+            var branch = await context.Branches.AsNoTracking().Where(b => b.Id == dto.BranchId)
+                .Select(b => new { b.StoreId, StoreName = context.Stores.Where(s => s.Id == b.StoreId).Select(s => s.StoreName).FirstOrDefault() })
+                .FirstOrDefaultAsync(ct);
+            var buyer = await context.Users.AsNoTracking().Where(u => u.Id == buyerUserId)
+                .Select(u => new { u.FullName, u.PhoneNumber })
+                .FirstOrDefaultAsync(ct);
+            if (account == null || branch?.StoreId == null || buyer == null)
+                return Conflict(new { Message = "This shop can't take online payments right now.", Quote = quote });
+
+            var order = ToOrder(quote, dto, buyerUserId, branch.StoreId.Value, buyer.FullName, buyer.PhoneNumber);
+            var payment = await storefrontPayments.StartAsync(order, account, ct);
+            if (payment == null)
+                return StatusCode(502, new { Message = "Couldn't start the payment. You have not been charged. Please try again in a minute." });
+
+            return Ok(new StorefrontPayStartDto
+            {
+                Reference = payment.Reference,
+                AlreadyPaid = payment.Status == StorefrontPaymentStatus.Paid,
+                KeyId = account.KeyId,
+                RazorpayOrderId = payment.RazorpayOrderId,
+                AmountPaise = StorefrontPaymentService.Paise(payment.Amount),
+                ShopName = branch.StoreName ?? string.Empty,
+                CustomerName = buyer.FullName,
+                CustomerPhone = buyer.PhoneNumber,
+            });
+        }
+
+        /// <summary>
+        /// Where a payment stands. While it isn't paid, each call asks Razorpay, so the website can call
+        /// this right after the payment window closes and keep asking until it is Paid.
+        /// </summary>
+        [HttpGet("pay/{reference}")]
+        public async Task<IActionResult> PayStatus(string reference, CancellationToken ct)
+        {
+            var buyerUserId = GetBuyerUserId();
+            var payment = await context.StorefrontPayments
+                .FirstOrDefaultAsync(p => p.Reference == reference && p.BuyerUserId == buyerUserId, ct);
+            if (payment == null)
+                return NotFound(new { Message = "Order not found." });
+
+            await storefrontPayments.ConfirmAsync(payment, ct);
+
+            return Ok(new StorefrontPayStatusDto
+            {
+                Reference = payment.Reference,
+                Status = payment.Status,
+                Amount = payment.Amount,
+                RazorpayPaymentId = payment.RazorpayPaymentId,
+                Order = payment.BuyerOrderId == null ? null : await OrderAsync(payment.BuyerOrderId.Value, ct),
+            });
+        }
+
+        /// <summary>The order to create when paid. Number and times are set then, so the same cart gives the same order.</summary>
+        private static BuyerOrder ToOrder(StorefrontQuoteDto quote, StorefrontPayRequestDto dto, string buyerUserId, int storeId, string? buyerName, string? buyerPhone)
+        {
+            var a = quote.Address;
+            return new BuyerOrder
+            {
+                BuyerUserId = buyerUserId,
+                StoreId = storeId,
+                BranchId = dto.BranchId,
+                PaymentMethod = StorefrontPaymentService.OnlineMethod,
+                Status = BuyerOrderStatus.Pending,
+                SubTotal = quote.SubTotal,
+                DeliveryFee = quote.DeliveryFee,
+                HandlingFee = quote.HandlingFee,
+                TaxAmount = quote.TaxAmount,
+                TaxIncludedAmount = quote.TaxIncludedAmount,
+                TotalAmount = quote.TotalAmount,
+                Fulfilment = quote.Fulfilment,
+                DeliveryAreaId = quote.DeliveryAreaId,
+                DeliveryMethod = quote.DeliveryMethod,
+                DeliveryTimeText = quote.DeliveryTimeText,
+                ReceiverName = a?.ReceiverName ?? buyerName ?? string.Empty,
+                ReceiverPhone = a?.ReceiverPhone ?? buyerPhone ?? string.Empty,
+                HouseFlatFloor = a?.HouseFlatFloor ?? string.Empty,
+                BuildingStreet = a?.BuildingStreet,
+                AreaLocality = a?.AreaLocality ?? string.Empty,
+                City = a?.City,
+                State = a?.State,
+                Pincode = a?.Pincode,
+                Latitude = a?.Latitude,
+                Longitude = a?.Longitude,
+                DeliveryInstructions = a?.DeliveryInstructions,
+                DeliveryNote = string.IsNullOrWhiteSpace(dto.Note) ? null : dto.Note.Trim(),
+                Items = quote.Lines.Select(l => new BuyerOrderItem
+                {
+                    OnlineCatalogItemId = l.CatalogItemId,
+                    OnlineCatalogItemVariantId = l.VariantId,
+                    ItemName = Cut(l.Name, 200)!,
+                    VariantLabel = Cut(l.VariantLabel, 100),
+                    UnitLabel = Cut(l.UnitLabel, 50),
+                    UnitPrice = l.UnitPrice,
+                    Quantity = l.Quantity,
+                    LineTotal = l.LineTotal,
+                    TaxPercent = l.TaxPercent,
+                    TaxInclusive = l.TaxInclusive,
+                }).ToList(),
+            };
+        }
+
+        /// <summary>Fits a catalog text in the order's column: a paid order must never fail to save.</summary>
+        private static string? Cut(string? text, int max) => text?.Length > max ? text[..max] : text;
+
+        private async Task<BuyerOrderResponseDto?> OrderAsync(int id, CancellationToken ct)
+        {
+            var o = await context.BuyerOrders.AsNoTracking().Include(x => x.Items).FirstOrDefaultAsync(x => x.Id == id, ct);
+            if (o == null) return null;
+            return new BuyerOrderResponseDto
+            {
+                Id = o.Id,
+                OrderNumber = o.OrderNumber,
+                PaymentMethod = o.PaymentMethod,
+                Status = o.Status.ToString(),
+                SubTotal = o.SubTotal,
+                DeliveryFee = o.DeliveryFee,
+                HandlingFee = o.HandlingFee,
+                TotalAmount = o.TotalAmount,
+                TaxAmount = o.TaxAmount,
+                TaxIncludedAmount = o.TaxIncludedAmount,
+                Fulfilment = o.Fulfilment,
+                DeliveryMethod = o.DeliveryMethod,
+                DeliveryTimeText = o.DeliveryTimeText,
+                ReceiverName = o.ReceiverName,
+                ReceiverPhone = o.ReceiverPhone,
+                DeliveryAddress = string.Join(", ", new[] { o.HouseFlatFloor, o.BuildingStreet, o.AreaLocality, o.City, o.State, o.Pincode }
+                    .Where(p => !string.IsNullOrWhiteSpace(p))),
+                DeliveryInstructions = o.DeliveryInstructions,
+                DeliveryNote = o.DeliveryNote,
+                PlacedAt = o.PlacedAt,
+                Items = o.Items.Select(i => new BuyerOrderItemDto
+                {
+                    OnlineCatalogItemId = i.OnlineCatalogItemId,
+                    OnlineCatalogItemVariantId = i.OnlineCatalogItemVariantId,
+                    ItemName = i.ItemName,
+                    VariantLabel = i.VariantLabel,
+                    UnitLabel = i.UnitLabel,
+                    UnitPrice = i.UnitPrice,
+                    Quantity = i.Quantity,
+                    LineTotal = i.LineTotal,
+                    TaxPercent = i.TaxPercent,
+                    TaxInclusive = i.TaxInclusive,
+                }).ToList(),
+            };
+        }
+
+        private async Task<(StorefrontQuoteDto? Quote, IActionResult? Error)> BuildQuoteAsync(StorefrontQuoteRequestDto dto, string buyerUserId)
+        {
             var settings = await context.OnlineStoreSettings
                 .FirstOrDefaultAsync(s => s.BranchId == dto.BranchId && s.IsOnlineStoreEnabled);
             if (settings == null)
-                return NotFound(new { Message = "This branch is not taking online orders." });
+                return (null, NotFound(new { Message = "This branch is not taking online orders." }));
 
             var fulfilment = string.Equals(dto.Fulfilment, BuyerOrderFulfilment.Pickup, StringComparison.OrdinalIgnoreCase)
                 ? BuyerOrderFulfilment.Pickup
@@ -49,7 +231,7 @@ namespace BillingManagementSystem.Api.Controllers
                     ? BuyerOrderFulfilment.Delivery
                     : null;
             if (fulfilment == null)
-                return BadRequest(new { Message = "Choose delivery or pickup." });
+                return (null, BadRequest(new { Message = "Choose delivery or pickup." }));
 
             var quote = new StorefrontQuoteDto
             {
@@ -74,7 +256,7 @@ namespace BillingManagementSystem.Api.Controllers
 
             quote.TotalAmount = quote.SubTotal + quote.TaxAmount + quote.DeliveryFee + quote.HandlingFee;
             quote.IsValid = linesOk && quote.Problems.Count == 0;
-            return Ok(quote);
+            return (quote, null);
         }
 
         /// <summary>Most of one item + option a shopper can order at once (the per-line limit of the request).</summary>
