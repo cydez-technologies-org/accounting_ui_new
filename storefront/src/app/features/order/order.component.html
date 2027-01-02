@@ -1,0 +1,74 @@
+<section class="wrap page">
+  @if (error()) {
+    <div class="empty-state rise">
+      <h2>{{ error() }}</h2>
+      <a routerLink="/shop" class="btn btn-blue cta">Go to the shop</a>
+    </div>
+  } @else if (order()) {
+    @let o = order()!;
+    <div class="rise head" [class.bad]="o.status === 'Cancelled'" role="status">
+      <span class="h-ico" aria-hidden="true">{{ o.status === 'Cancelled' ? '!' : '✓' }}</span>
+      <div>
+        <h1 class="d">{{ headline().title }}</h1>
+        <p>{{ headline().text }}</p>
+      </div>
+    </div>
+
+    <div class="rise card-box block" style="animation-delay: 0.1s">
+      <dl>
+        <dt>Order number</dt>
+        <dd>{{ o.orderNumber }}</dd>
+        <dt>Placed</dt>
+        <dd>{{ o.placedAt | date: 'd MMM yyyy, h:mm a' }}</dd>
+        <dt>Paid online</dt>
+        <dd>{{ o.totalAmount | inr }}</dd>
+        @if (status()!.razorpayPaymentId) {
+          <dt>Payment ID</dt>
+          <dd>{{ status()!.razorpayPaymentId }}</dd>
+        }
+        <dt>{{ isPickup() ? 'Pickup' : 'Deliver to' }}</dt>
+        <dd>
+          @if (isPickup()) { At the shop } @else { {{ o.receiverName }}, {{ o.deliveryAddress }} }
+          @if (o.deliveryTimeText) { <small>{{ isPickup() ? o.deliveryTimeText : 'In ' + o.deliveryTimeText + ' after the shop accepts' }}</small> }
+        </dd>
+      </dl>
+    </div>
+
+    <div class="rise card-box block" style="animation-delay: 0.15s">
+      <h2 class="d">Items</h2>
+      <ul>
+        @for (i of o.items; track $index) {
+          <li>
+            <span>{{ i.itemName }}@if (i.variantLabel) { · {{ i.variantLabel }} } <small>× {{ i.quantity }}</small></span>
+            <b>{{ i.lineTotal | inr }}</b>
+          </li>
+        }
+        @if (o.taxAmount > 0) { <li class="muted"><span>GST</span><b>{{ o.taxAmount | inr }}</b></li> }
+        @if (o.deliveryFee + o.handlingFee > 0) { <li class="muted"><span>Delivery and handling</span><b>{{ o.deliveryFee + o.handlingFee | inr }}</b></li> }
+        <li class="sum"><span>Total</span><b>{{ o.totalAmount | inr }}</b></li>
+      </ul>
+    </div>
+
+    <div class="btns">
+      <a routerLink="/shop" class="btn btn-blue">Continue shopping</a>
+      @if (context.shop()!.contactPhone) {
+        <a [href]="'tel:' + context.shop()!.contactPhone" class="btn btn-white">Call the shop</a>
+      }
+    </div>
+  } @else if (asking()) {
+    <div class="empty-state rise" role="status">
+      <span class="spin" aria-hidden="true"></span>
+      <h2>Checking your payment…</h2>
+      <p>This usually takes a few seconds. Please don't pay again.</p>
+    </div>
+  } @else {
+    <div class="empty-state rise" role="status">
+      <h2>Your payment isn't confirmed yet</h2>
+      <p>If money left your account, we keep checking and your order is placed as soon as the payment is confirmed. Please don't pay again. If you didn't pay, you can go back to your order.</p>
+      <div class="btns center">
+        <button type="button" class="btn btn-blue" (click)="askAgain()">Check again</button>
+        <a routerLink="/checkout/review" class="btn btn-white">Back to my order</a>
+      </div>
+    </div>
+  }
+</section>

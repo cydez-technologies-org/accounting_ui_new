@@ -237,7 +237,9 @@ namespace BillingManagementSystem.Api.Controllers
 
             return Ok(new
             {
-                Message = $"Order status updated to {dto.Status}.",
+                Message = dto.Status == BuyerOrderStatus.Cancelled && order.PaymentMethod == Services.StorefrontPaymentService.OnlineMethod
+                    ? "Order cancelled. The customer paid online: please refund them from your Razorpay dashboard."
+                    : $"Order status updated to {dto.Status}.",
                 OrderId = order.Id,
                 OrderNumber = order.OrderNumber,
                 Status = order.Status.ToString()
@@ -318,13 +320,17 @@ namespace BillingManagementSystem.Api.Controllers
             }
             var billNo = $"{prefix}{Math.Max(configuredLastNumber, maxNumber) + 1}";
 
-            // ── Create SalesHeader (COD = Cash, fully paid) ─────────────
+            // Online orders were paid into the shop's bank through Razorpay; the rest are cash on delivery.
+            var paidOnline = order.PaymentMethod == Services.StorefrontPaymentService.OnlineMethod;
+            var salePaymentMethod = paidOnline ? "Bank" : "Cash";
+
+            // ── Create SalesHeader (fully paid) ─────────────────────────
             var sale = new SalesHeader
             {
                 StoreId = storeId,
                 BranchId = order.BranchId,
                 CustomerId = customer.Id,
-                PaymentMethod = "Cash",
+                PaymentMethod = salePaymentMethod,
                 Subtotal = order.SubTotal,
                 Tax = 0,
                 Total = order.TotalAmount,
@@ -407,11 +413,11 @@ namespace BillingManagementSystem.Api.Controllers
                 }
             }
 
-            // ── PaymentDetail record for the cash payment ───────────────
+            // ── PaymentDetail record for the payment ────────────────────
             context.PaymentDetails.Add(new PaymentDetail
             {
                 SalesHeaderId = sale.Id,
-                PaymentMethod = "Cash",
+                PaymentMethod = salePaymentMethod,
                 Amount = order.TotalAmount
             });
 
@@ -471,9 +477,9 @@ namespace BillingManagementSystem.Api.Controllers
                 {
                     BranchId = order.BranchId,
                     VoucherDate = now,
-                    PaymentMethod = "Cash",
+                    PaymentMethod = salePaymentMethod,
                     TransactionType = "Debit",
-                    Remarks = $"COD collection — Order {order.OrderNumber} (Bill: {billNo})",
+                    Remarks = $"{(paidOnline ? "Online payment" : "COD collection")} — Order {order.OrderNumber} (Bill: {billNo})",
                     Entries = new List<CreateReceiptVoucherEntryDto>
                     {
                         new CreateReceiptVoucherEntryDto

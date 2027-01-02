@@ -13,5 +13,6 @@ export const routes: Routes = [
   { path: 'login', canMatch: [branchSite], loadComponent: () => import('./features/login/login.component').then((m) => m.LoginComponent) },
   { path: 'checkout', canMatch: [branchSite], loadComponent: () => import('./features/checkout/delivery.component').then((m) => m.DeliveryComponent) },
   { path: 'checkout/review', canMatch: [branchSite], loadComponent: () => import('./features/checkout/review.component').then((m) => m.ReviewComponent) },
+  { path: 'order/:reference', canMatch: [branchSite], loadComponent: () => import('./features/order/order.component').then((m) => m.OrderComponent) },
   { path: '**', redirectTo: '' },
 ];

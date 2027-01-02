@@ -210,6 +210,7 @@ builder.Services.AddScoped<ICrmService, CrmService>();
 
 // Background services
 builder.Services.AddHostedService<BillingManagementSystem.Api.Services.SubscriptionBackgroundService>();
+builder.Services.AddHostedService<BillingManagementSystem.Api.Services.StorefrontPaymentBackgroundService>();
 
 // CORS: trusted origins from appsettings + wildcard subdomain support
 var trustedOrigins = new HashSet<string>(StringComparer.OrdinalIgnoreCase)

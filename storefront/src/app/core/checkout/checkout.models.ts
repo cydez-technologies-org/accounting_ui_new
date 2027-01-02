@@ -118,3 +118,48 @@ export interface QuoteRequest {
   deliveryAreaId: number | null;
   lines: { catalogItemId: number; variantId: number | null; quantity: number }[];
 }
+
+/** `POST /api/StorefrontCheckout/pay`: the quote request plus what the shopper saw and wrote. */
+export interface PayRequest extends QuoteRequest {
+  expectedTotal: number;
+  note: string | null;
+}
+
+/** What Razorpay's payment window needs. */
+export interface PayStart {
+  reference: string;
+  /** This same order was just paid already: show it, don't pay again. */
+  alreadyPaid: boolean;
+  keyId: string;
+  razorpayOrderId: string;
+  amountPaise: number;
+  currency: string;
+  shopName: string;
+  customerName: string | null;
+  customerPhone: string | null;
+}
+
+/** `GET /api/StorefrontCheckout/pay/{reference}`. */
+export interface PayStatus {
+  reference: string;
+  status: 'Created' | 'Paid' | 'Expired';
+  amount: number;
+  razorpayPaymentId: string | null;
+  order: PlacedOrder | null;
+}
+
+export interface PlacedOrder {
+  id: number;
+  orderNumber: string;
+  status: 'Pending' | 'Confirmed' | 'Processing' | 'OutForDelivery' | 'Delivered' | 'Cancelled';
+  deliveryFee: number;
+  handlingFee: number;
+  taxAmount: number;
+  totalAmount: number;
+  fulfilment: 'Delivery' | 'Pickup';
+  deliveryTimeText: string | null;
+  receiverName: string;
+  deliveryAddress: string;
+  placedAt: string;
+  items: { itemName: string; variantLabel: string | null; quantity: number; lineTotal: number }[];
+}

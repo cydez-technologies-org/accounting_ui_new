@@ -90,6 +90,17 @@ export class DeliveryComponent {
   protected readonly total = computed(() => this.cart.total() + (this.fee() ?? 0));
   protected readonly taxRates = computed(() => [...new Set(this.cart.lines().map((l) => l.taxPercent ?? 0).filter((r) => r > 0))].sort((a, b) => a - b));
 
+  /**
+   * Set when the shop delivers to this address but the cart is below every option's minimum, so no
+   * option can be picked: the lowest minimum, and how much more the shopper has to add.
+   */
+  protected readonly belowMinimum = computed(() => {
+    const delivery = this.options()?.delivery ?? [];
+    if (this.mode() !== 'delivery' || this.editing() || !delivery.length || delivery.some((d) => d.meetsMinimum)) return null;
+    const minimum = Math.min(...delivery.map((d) => d.minimumOrderAmount));
+    return { minimum, more: Math.max(0, minimum - this.cart.subtotal()) };
+  });
+
   /** Everything needed for the next step is chosen. */
   protected readonly complete = computed(() => {
     if (this.mode() === 'pickup') return this.pickupOffered();
