@@ -513,7 +513,7 @@ namespace BillingManagementSystem.Api.Controllers
             var customers = await _db.Customers
                 .FilterByTenant(_tenantService)
                 .Where(c => c.LedgerId.HasValue)
-                .Select(c => new { c.Id, c.Name, c.CustomersId, c.LedgerId })
+                .Select(c => new { c.Id, c.Name, c.CustomersId, c.MobileNumber, c.LedgerId })
                 .ToListAsync();
 
             var customerList = new List<OutstandingCustomerListDto>();
@@ -551,6 +551,7 @@ namespace BillingManagementSystem.Api.Controllers
                         CustomerId = customer.Id,
                         CustomerName = customer.Name,
                         CustomerCode = customer.CustomersId ?? "",
+                        CustomerNumber = customer.MobileNumber ?? "",
                         TotalCreditAmount = totalCreditAmount,
                         TotalOutstandingAmount = ledgerBalance
                     });
@@ -9088,6 +9089,7 @@ namespace BillingManagementSystem.Api.Controllers
         public int CustomerId { get; set; }
         public string CustomerName { get; set; } = string.Empty;
         public string CustomerCode { get; set; } = string.Empty;
+        public string CustomerNumber { get; set; } = string.Empty;
         public decimal TotalCreditAmount { get; set; }
         public decimal TotalOutstandingAmount { get; set; }
     }
